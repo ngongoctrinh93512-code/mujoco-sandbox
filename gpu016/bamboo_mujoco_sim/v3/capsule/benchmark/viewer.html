@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>屏山 · 实测航迹与独立仿真</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#13221f;color:#f7f7ef;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;overflow:hidden}#view{position:fixed;inset:0;z-index:-1}header{background:linear-gradient(#071b22b9,transparent);padding:26px 3vw 54px;pointer-events:none}small{letter-spacing:2px;font-weight:600;color:#bce4da}h1{margin:9px 0;font-size:clamp(21px,2.2vw,32px);font-weight:550}p{margin:5px 0;line-height:1.5}aside,footer{background:#0a1d20e8;backdrop-filter:blur(16px);border:1px solid #ffffff24;border-radius:16px;padding:16px 20px}aside{position:absolute;right:3vw;top:28px;width:min(34vw,410px)}#line{width:100%;display:block}footer{position:absolute;bottom:3vh;left:3vw;right:3vw}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}button,select{cursor:pointer;border:1px solid #ffffff20;border-radius:9px;color:#f8ffff;background:#ffffff0d;font:inherit;padding:7px 12px}option{background:#162c2d}button:hover,button.on{background:#cdede1;color:#0a302b}#phase{font-size:17px;color:#ffe3a2}#tele{margin-left:auto;font-variant-numeric:tabular-nums}#seek{accent-color:#ffcc6c;width:100%;margin:14px 0}.sub{color:#aec6c6;font-size:12px}#clock{font-variant-numeric:tabular-nums}#error{position:absolute;top:46%;left:6%;background:#172c30}a{color:inherit}@media(max-width:760px){header{padding:14px}aside{top:112px;width:220px;padding:10px}footer{padding:10px}.sub,button,select{font-size:11px}button,select{padding:6px}#tele{margin:0;font-size:12px}#phase{font-size:13px}aside p{font-size:10px}}
+</style>
+<canvas id="view"></canvas><header><small>FIELD REPLAY　/　SITE A　　2026.05.20</small><h1>屏山竹山 · 单趟吊运</h1><p>R4210033698　 ·　459.7 m　 ·　63.01 kg</p><p>拖动旋转，滚轮缩放 · 植被为示意</p></header>
+<aside><div class="row"><span style="color:#77d5e6">━ 实测 4 趟</span><span style="color:#ffbf60">━ 仿真 1 趟</span></div><canvas id="line" width="760" height="215"></canvas><p class="sub">横向偏差放大 3 倍 · A 集散点 → B 采伐点</p><p class="sub">实测只有平面线。动点、时间轴、高度、摆角均为仿真。</p></aside>
+<div id="error">正在载入本地三维模型…</div>
+<footer><div class="row"><b id="phase"></b><span id="clock"></span><span id="tele"></span></div>
+<input id="seek" type="range" min="0" value="0" step=".02" aria-label="时间">
+<div class="row"><button id="play">播放</button><button id="reset">从头</button><select id="speed"><option value="1">1×</option><option selected value="3">3×</option><option value="6">6×</option></select><button data-c="all" class="on">全景跟拍</button><button data-c="air">机身</button><button data-c="load">吊载</button><button data-c="site">地形</button><span class="sub">示意机模 T100 系列　·　FABDEM / Esri World Imagery</span></div></footer>
+<script>/*ENGINE*/</script><script>
+const D=/*DATA*/,T=D.t,$=id=>document.getElementById(id),V=(...p)=>new THREE.Vector3(...p);
+window.onerror=msg=>{$('error').hidden=false;$('error').textContent=msg}
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.08,4000),render=new THREE.WebGLRenderer({canvas:$('view'),antialias:true});
+render.outputEncoding=THREE.sRGBEncoding;render.setPixelRatio(Math.min(1.6,devicePixelRatio));cam.up.set(0,0,1);
+const ctl=new THREE.OrbitControls(cam,render.domElement);ctl.enablePan=false;ctl.maxDistance=1060;ctl.minDistance=2.8;
+function resize(){render.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}resize();window.onresize=resize;
+scene.background=new THREE.Color(0xdfe9ed);scene.fog=new THREE.FogExp2(0xc2d6dc,.00133);
+const sun=new THREE.DirectionalLight(0xffedd1,1.24);sun.position.set(300,-200,350);scene.add(sun);let hemi=new THREE.HemisphereLight(0xf7fbff,0x778666,.94);hemi.position.set(0,0,5);scene.add(hemi);
+const geo=new THREE.BufferGeometry(),ps=[],uv=[],ids=[],cols=[],W=D.land[0].length;
+D.land.forEach((l,j)=>l.forEach(([x,y,z,u,v],i)=>{ps.push(x,y,z);uv.push(u,v);if(i*j){let n=i+j*W;ids.push(n-W-1,n-W,n,n,n-1,n-W-1)}}));
+geo.setIndex(ids);geo.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+const tex=new THREE.TextureLoader().load('data:image/jpeg;base64,'+D.photo);tex.encoding=THREE.sRGBEncoding;
+scene.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:1})));
+// Fixed visual detail only. Separate from the FABDEM collision surface.
+let rnd=481,rand=()=>{rnd=(1664525*rnd+1013904223)>>>0;return rnd/4294967296};
+let canopy=new THREE.TextureLoader().load('data:image/png;base64,'+D.stand);canopy.encoding=THREE.sRGBEncoding;
+const stems=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshLambertMaterial({map:canopy,alphaTest:.31,side:THREE.DoubleSide}),10400);
+const trunk=new THREE.Object3D();
+for(let i=0;i<5200;i++){
+ let x=rand()*840-180,y=(10+rand()*155),u=(x+540)/10,v=(y+650)/10,a=Math.floor(u),b=Math.floor(v);u-=a;v-=b;
+ let z=(D.land[b][a][2]*(1-u)+D.land[b][a+1][2]*u)*(1-v)+(D.land[b+1][a][2]*(1-u)+D.land[b+1][a+1][2]*u)*v;
+ let h=9+rand()*8,green=.35+rand()*.41,angle=rand()*Math.PI;
+ trunk.position.set(x,y,z+h*.41);trunk.scale.set(h*.76,h,1);
+ for(let j=0;j<2;j++){trunk.rotation.set(Math.PI/2,0,angle+j*Math.PI/2,'ZXY');trunk.updateMatrix();stems.setMatrixAt(2*i+j,trunk.matrix);stems.setColorAt(2*i+j,new THREE.Color(green*.84,green,green*.96))}
+}
+scene.add(stems);
+
+let air=new THREE.Group(),load=new THREE.Group(),rotors=[];scene.add(air,load);
+new THREE.GLTFLoader().parse(Uint8Array.from(atob(D.air),c=>c.charCodeAt(0)).buffer,'',g=>{g.scene.rotation.x=Math.PI/2;g.scene.position.z=-.49;air.add(g.scene);g.scene.traverse(o=>{if(o.name.startsWith('ROTOR_'))rotors.push(o)});$('error').hidden=true;window.ready=true},e=>{$('error').textContent=e});
+function rod(parent,r,len,color){let m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,16),new THREE.MeshStandardMaterial({color:new THREE.Color(color).convertSRGBToLinear(),roughness:.64}));parent.add(m);return m}
+for(let k=0;k<7;k++){let y=k ? .166*Math.cos(k*Math.PI/3):0,z=k ? .166*Math.sin(k*Math.PI/3):0;
+let o=rod(load,.081,4.46+.055*Math.sin(7*k),[0x78913c,0x58672a,0x97934b][k%3]);o.rotation.z=Math.PI/2;o.position.set(0,y,z);
+for(let x=-2.02;x<2.12;x+=.38){let n=rod(load,.085,.015,0xb0a553);n.rotation.z=Math.PI/2;n.position.set(x+.055*k,y,z)}}
+for(let x of [-1.28,1.28]){let n=rod(load,.254,.088,0x703c25);n.rotation.z=Math.PI/2;n.position.x=x}
+for(let k=0;k<7;k++){let y=k ? .166*Math.cos(k*Math.PI/3):0,z=k ? .166*Math.sin(k*Math.PI/3):0;
+for(let sign of [-1,1]){for(let j=0;j<2;j++){let m=rod(load,j ? .060:.081,.004,j?0x382813:0xc8a564);m.rotation.z=Math.PI/2;m.position.set(sign*((4.46+.055*Math.sin(7*k))/2+.002+.004*j),y,z)}}}
+for(let x of [-1.28,1.28]){let r=rod(load,.015,1.28,0xb96728);r.rotation.z=Math.PI/2;r.position.set(x/2,0,.254)}
+let cables=Array.from({length:8},()=>rod(scene,.032,1,0xfaa234)),axis=V(0,1,0);
+const cn=$('line'),ctx=cn.getContext('2d'),px=x=>36+x*1.49,py=y=>106-4.47*y;
+const sim=T.uav_pos;
+function chart(p){ctx.clearRect(0,0,760,215);function line(a,c,w){ctx.beginPath();a.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](px(x),py(y)));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+D.legs.forEach(l=>l.forEach(j=>line(j,'#72d8eeaa',2)));line(sim,'#ffc364',3);ctx.fillStyle='white';ctx.font='23px sans-serif';ctx.fillText('A',3,111);ctx.fillText('B',734,111);ctx.beginPath();ctx.arc(px(p.x),py(p.y),8,0,7);ctx.fill()}
+const labels={TAKEOFF_A:'集散点起飞',CRUISE_TO_B:'空载上山',DESCEND_HOOK_B:'对位挂载',LIFT_OFF_B:'起吊',CLIMB_CRUISE_TO_A:'重载下山',SETTLE_RELEASE_A:'卸载',LAND_A:'降落'};
+let time=T.t[T.phase.indexOf('CLIMB_CRUISE_TO_A')]+13,playing=false,prev=performance.now(),shot='all',jump=true;
+const total=T.t[T.t.length-1];$('seek').max=total;
+function draw(t){
+ let i=Math.min(Math.floor(t*10),T.t.length-2),u=Math.min(1,Math.max(0,(t-T.t[i])/(T.t[i+1]-T.t[i]))),vec=a=>V(...a[i]).lerp(V(...a[i+1]),u);
+ function quat(a){let q=([w,x,y,z])=>new THREE.Quaternion(x,y,z,w);return q(a[i]).slerp(q(a[i+1]),u)}
+ air.position.copy(vec(T.uav_pos));air.quaternion.copy(quat(T.uav_quat));load.position.copy(vec(T.bundle_pos));load.quaternion.copy(quat(T.bundle_quat));
+ rotors.forEach((o,j)=>{o.rotation.y=t*(j%2?-1:1)*19});
+ let pts=T.sling[i].map((v,j)=>V(...v).lerp(V(...T.sling[i+1][j]),u));pts.push(vec(T.hook));
+ cables.forEach((o,j)=>{let dir=pts[j+1].clone().sub(pts[j]);o.position.copy(pts[j]).addScaledVector(dir,.5);o.scale.y=dir.length;o.quaternion.setFromUnitVectors(axis,dir.normalize())});
+ stems.visible=shot!="site";let target=air.position.clone(),off=V(25,-35,6);
+ if(shot=='all')target.z-=6.75;
+ if(shot=='load'){target.copy(load.position);off=V(4,-6,1.4)}
+ if(shot=='air')off=V(3,-4,1.6);
+ if(shot=='site'){target=V(220,0,170);off=V(20,-550,330)}
+ if(jump){cam.position.copy(target).add(off);jump=false}else cam.position.add(target.clone().sub(ctl.target));ctl.target.copy(target);ctl.update();render.render(scene,cam);chart(air.position);
+ $('phase').textContent=labels[T.phase[i]];$('clock').textContent=t.toFixed(1)+' / '+total.toFixed(1)+' s';$('seek').value=t;
+ $('tele').textContent='离地 '+T.agl[i].toFixed(1)+' m　摆角 '+T.swing_deg[i].toFixed(1)+'°　功率 '+T.power_kW[i].toFixed(1)+' kW　累计 '+Math.round(T.energy_Wh[i])+' Wh';
+}
+function frame(now){if(playing){time+=Math.min(.4,(now-prev)/1000)*Number($('speed').value);if(time>total){time=total;pause()}}prev=now;draw(time);requestAnimationFrame(frame)}
+function pause(){playing=false;$('play').textContent='播放'}
+$('play').onclick=()=>{if(playing)pause();else{if(time>=total)time=0;playing=true;$('play').textContent='暂停'}};
+$('reset').onclick=()=>{time=0;pause()};$('seek').oninput=e=>{time=Number(e.target.value);pause()};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{shot=b.dataset.c;jump=true;document.querySelectorAll('[data-c]').forEach(q=>q.classList.toggle('on',q===b))});
+requestAnimationFrame(frame)
+</script></html>

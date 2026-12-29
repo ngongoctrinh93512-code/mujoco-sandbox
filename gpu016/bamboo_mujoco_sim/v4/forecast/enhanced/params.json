@@ -1,0 +1,14 @@
+{
+  "no_history": {
+    "sigma": 0.65,
+    "cross": 0.025,
+    "shrink": 0,
+    "history": 0
+  },
+  "enhanced": {
+    "sigma": 0,
+    "cross": 0,
+    "shrink": 0,
+    "history": 0.25
+  }
+}

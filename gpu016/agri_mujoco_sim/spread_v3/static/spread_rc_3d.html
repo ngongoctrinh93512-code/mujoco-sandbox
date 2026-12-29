@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agri-Spread V3 · 真实地块 3D MuJoCo 撒肥数字孪生</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --pine:#0a6650;--pine2:#0d7e63;--ink:#132b26;--muted:#556f68;--line:#dce5df;
+  --paper:#f4f7f3;--mint:#e7f5ee;--gold:#ffd45b;--red:#e54d3f;--cyan:#38d9c0;
+  --hud:#0c201de6;--hud2:#102a25ee;--hud-line:#ffffff28;
+}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
+button,select,input{font:inherit;color:inherit;accent-color:var(--pine)}
+button,select{cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 14px;min-height:38px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:hover{border-color:#5a9d8b}
+.btn.primary{background:var(--pine);border-color:var(--pine);color:#fff}
+.btn.primary:hover{background:var(--pine2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1d2e28}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+
+/* Header */
+header{height:60px;background:#fff;border-bottom:1px solid var(--line);padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.brand .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--mint);color:var(--pine);border:1px solid #b8e0ce}
+.brand small{font-size:12px;font-weight:500;color:var(--muted);padding-left:10px;border-left:1px solid var(--line)}
+.tabs{display:flex;gap:4px;background:#eef3ef;padding:4px;border-radius:11px}
+.tabs button{border:0;background:transparent;padding:0 16px;min-height:34px;border-radius:8px;font-weight:600;color:#425f57}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--pine);box-shadow:0 1px 4px #102a2320}
+.status-pill{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#18b67a}
+
+/* Stage 1: Planner */
+#stagePlan{height:calc(100dvh - 60px);display:grid;grid-template-columns:minmax(0,1fr) 410px}
+#planLeft{padding:16px;display:flex;flex-direction:column;gap:10px;min-height:0}
+#planToolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sceneSelect{flex:1;min-width:240px;min-height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-weight:600}
+#mapBox{position:relative;flex:1;min-height:280px;border-radius:16px;overflow:hidden;background:#122521;border:1px solid #c9d8d0}
+#planCanvas{width:100%;height:100%;display:block;cursor:grab}
+#planCanvas:active{cursor:grabbing}
+.map-float{position:absolute;z-index:3;background:#0e2420e8;color:#ecf5f1;border:1px solid #ffffff26;border-radius:10px;padding:8px 12px;font-size:12px;backdrop-filter:blur(8px)}
+#mapLayers{top:12px;right:12px;display:flex;flex-direction:column;gap:6px}
+#mapLayers label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+#mapLegend{left:12px;bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.leg-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+#planAside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#planPanel{padding:18px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fafcfa}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.kpi small{display:block;font-size:11px;color:var(--muted)}
+.kpi b{font-size:16px;color:var(--ink)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:600}
+.field select,.field input[type=range]{width:100%}
+.field select{min-height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff}
+.cf-table{width:100%;border-collapse:collapse;font-size:12px}
+.cf-table th,.cf-table td{padding:5px 6px;border-bottom:1px solid #e7eee9;text-align:right}
+.cf-table th:first-child,.cf-table td:first-child{text-align:left;font-weight:600}
+.cf-table tr.hi td{background:#e9f7f0;color:#0a5c48;font-weight:700}
+#planFooter{padding:14px 18px;border-top:1px solid var(--line);background:#fff;display:flex;gap:8px}
+
+/* Stage 2: 3D RC Plus Cockpit */
+#stageCockpit{position:relative;height:calc(100dvh - 60px);background:#0c1c19;overflow:hidden;color:#f3f9f6}
+#glWrap{position:absolute;inset:0}
+#glWrap canvas{width:100%;height:100%;display:block}
+.hud-box{position:absolute;background:var(--hud);border:1px solid var(--hud-line);border-radius:13px;backdrop-filter:blur(10px);box-shadow:0 8px 28px #02110e55;z-index:5}
+#rcTop{top:12px;left:12px;right:12px;padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rc-group{display:flex;align-items:center;gap:6px}
+.rc-btn{border:1px solid #ffffff38;background:#ffffff14;color:#f2faf7;border-radius:8px;padding:0 11px;min-height:34px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.rc-btn:hover{background:#ffffff28}
+.rc-btn[aria-pressed=true]{background:var(--gold);color:#142823;border-color:transparent}
+.rc-btn.green[aria-pressed=true]{background:#3ae09d;color:#0d2720}
+.rc-telemetry{margin-left:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.tele-item small{display:block;font-size:10px;color:#a5c7bd;text-transform:uppercase;letter-spacing:.4px}
+.tele-item b{font-size:16px;font-family:ui-monospace,Menlo,monospace}
+
+#rcLeft{top:74px;left:12px;width:236px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bar-wrap{height:6px;background:#ffffff22;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar-fill{height:100%;background:linear-gradient(90deg,#3ae09d,#ffd45b);transition:width .12s}
+.slider-row{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.slider-row .sl-head{display:flex;justify-content:space-between;color:#cde3dc}
+.slider-row input[type=range]{width:100%;accent-color:var(--gold)}
+
+#rcRight{top:74px;right:12px;width:248px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ledger-row{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px solid #ffffff16}
+.ledger-row b{font-family:ui-monospace,Menlo,monospace}
+.alert-chip{padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;text-align:center}
+.alert-crop{background:#12594188;color:#7df7c5;border:1px solid #3ae09d55}
+.alert-bund{background:#b82c22aa;color:#ffd3cc;border:1px solid #ff6b57}
+.alert-out{background:#80570daa;color:#ffe6a3;border:1px solid #ffd45b}
+
+#rcHorizon{position:absolute;left:50%;top:74px;transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:#0b201ce0;border:1px solid #ffffff26;font-size:12px;display:flex;align-items:center;gap:12px;z-index:5;pointer-events:none}
+#rcBottom{left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:96%}
+.gate-btn{min-width:168px;min-height:42px;font-size:15px;font-weight:800;border-radius:10px;border:0;background:#ffffff24;color:#fff}
+.gate-btn.active{background:#3ae09d;color:#0b271f;box-shadow:0 0 18px #3ae09d66}
+.kbd{font-size:10px;padding:1px 5px;border:1px solid currentColor;border-radius:4px;opacity:.75;margin-left:4px}
+
+/* Virtual Sticks */
+#rcSticks{position:absolute;left:14px;right:14px;bottom:76px;display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+.dpad{display:grid;grid-template-columns:repeat(3,42px);gap:4px;pointer-events:auto}
+.dpad button{height:40px;border-radius:9px;border:1px solid #ffffff38;background:#0e2521cc;color:#fff;font-weight:700;font-size:13px;user-select:none}
+.dpad button:active,.dpad button.held{background:var(--gold);color:#142823}
+.dpad .sp{visibility:hidden}
+
+/* Stage 3: Scientific Benchmarks */
+#stageBench{height:calc(100dvh - 60px);overflow:auto;padding:20px 28px}
+.bench-grid{max-width:1360px;margin:0 auto;display:grid;gap:18px}
+.bench-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px #0b241d08}
+.bench-card h2{margin:0 0 6px;font-size:16px;color:var(--pine)}
+.bench-card p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.sci-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.sci-table th,.sci-table td{padding:7px 9px;border-bottom:1px solid #e6eee9;text-align:right;font-family:ui-monospace,Menlo,monospace}
+.sci-table th{background:#f2f7f4;color:var(--ink);font-family:inherit;font-weight:700;position:sticky;top:0}
+.sci-table th:first-child,.sci-table td:first-child,.sci-table th:nth-child(2),.sci-table td:nth-child(2){text-align:left;font-family:inherit}
+.pill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.irl-box{background:#f7fbf8;border:1px solid #d5e6dc;border-radius:10px;padding:12px 14px}
+.irl-box h4{margin:0 0 8px;font-size:14px;color:var(--pine)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>Agri-Spread V3</span>
+    <span class="badge">MuJoCo 500 Hz</span>
+    <small>真实吉林一号 z18 农田 · 分模式物理闭环与 1:1 RC Plus 驾驶舱</small>
+  </div>
+  <nav class="tabs">
+    <button id="tabPlan" aria-pressed="true" onclick="switchTab('plan')">1. 真实地块与规划</button>
+    <button id="tabCockpit" aria-pressed="false" onclick="switchTab('cockpit')">2. 3D RC Plus 驾驶舱</button>
+    <button id="tabBench" aria-pressed="false" onclick="switchTab('bench')">3. 物理校准与 IRL 验收</button>
+  </nav>
+  <div class="status-pill"><span class="status-dot" id="srvDot"></span><span id="srvStatus">连接引擎中...</span></div>
+</header>
+
+<!-- ==================== STAGE 1: REAL FARMLAND PLANNER ==================== -->
+<section id="stagePlan">
+  <div id="planLeft">
+    <div id="planToolbar">
+      <select id="sceneSelect" onchange="loadSelectedScene()"></select>
+      <button class="btn" onclick="resetMapView()">重置视野</button>
+    </div>
+    <div id="mapBox">
+      <canvas id="planCanvas"></canvas>
+      <div id="mapLayers" class="map-float">
+        <label><input type="checkbox" id="chkBund" checked onchange="drawPlanMap()"> mix_pseudo 田埂/道路</label>
+        <label><input type="checkbox" id="chkReal" checked onchange="drawPlanMap()"> 真实 10 Hz 实飞轨迹</label>
+        <label><input type="checkbox" id="chkAuto" checked onchange="drawPlanMap()"> 自动规划往返航线</label>
+        <label><input type="checkbox" id="chkPoly" checked onchange="drawPlanMap()"> 地块外包边界</label>
+      </div>
+      <div id="mapLegend" class="map-float">
+        <span><i class="leg-dot" style="background:#ff5242"></i>田埂 (t040)</span>
+        <span><i class="leg-dot" style="background:#ffc832"></i>道路</span>
+        <span><i class="leg-dot" style="background:#38d9c0"></i>真实 10 Hz 实飞</span>
+        <span><i class="leg-dot" style="background:#ffe066"></i>自动往返航线</span>
+      </div>
+    </div>
+  </div>
+
+  <aside id="planAside">
+    <div id="planPanel">
+      <div class="card">
+        <h3><span id="scTitle">加载样区中...</span><span class="mono" id="scDate" style="font-size:11px;color:var(--muted)"></span></h3>
+        <div class="kpi-grid">
+          <div class="kpi"><small>样区面积</small><b id="scArea">-</b></div>
+          <div class="kpi"><small>真实田埂占比</small><b id="scBund" style="color:var(--red)">-</b></div>
+          <div class="kpi"><small>真实10Hz架次</small><b id="scFlights">-</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>仿真配置（真 500 Hz MuJoCo）</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>进入模式</label>
+            <select id="cfgMode">
+              <option value="manual">🎮 全手动微操飞（亲手控航线/高/盘速/绞龙/闸）</option>
+              <option value="v3_avoid">✨ V3 预测避埂（变盘速+变高+变流）</option>
+              <option value="auto_baseline">🤖 大疆自动整块基线（1000rpm 匀速）</option>
+              <option value="real_replay">📼 真实 10 Hz 实飞回放（驱动真实颗粒弹道）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>机型平台</label>
+            <select id="cfgAirframe">
+              <option value="T70P">DJI T70P（60 kg）</option>
+              <option value="T100S">DJI T100S（75 kg）</option>
+              <option value="T60">DJI T60（48 kg）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>目标亩用量：<b class="mono" id="lblDose">20</b> kg/亩</label>
+            <input type="range" id="cfgDose" min="10" max="40" step="2" value="20" oninput="document.getElementById('lblDose').textContent=this.value">
+          </div>
+          <div class="field">
+            <label>规划航距：<b class="mono" id="lblSwath">6.2</b> m</label>
+            <input type="range" id="cfgSwath" min="4.5" max="8.5" step="0.1" value="6.2" oninput="document.getElementById('lblSwath').textContent=this.value">
+          </div>
+          <div class="field">
+            <label>侧风风速：<b class="mono" id="lblWind">1.5</b> m/s</label>
+            <input type="range" id="cfgWind" min="0" max="6" step="0.5" value="1.5" oninput="document.getElementById('lblWind').textContent=this.value">
+          </div>
+          <div class="field">
+            <label>实飞参照架次</label>
+            <select id="cfgFlightIdx"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>本样区 500 Hz 工作日并集反事实对照</h3>
+        <div id="scCfWrap" style="font-size:12px;color:var(--muted)">载入中...</div>
+      </div>
+    </div>
+    <div id="planFooter">
+      <button class="btn primary" style="flex:1;min-height:44px;font-size:15px" onclick="launchCockpit()">进入 3D RC Plus 驾驶舱开飞 →</button>
+    </div>
+  </aside>
+</section>
+
+<!-- ==================== STAGE 2: 3D RC PLUS COCKPIT ==================== -->
+<section id="stageCockpit" hidden>
+  <div id="glWrap"></div>
+
+  <!-- Top RC Plus Bar -->
+  <div id="rcTop" class="hud-box">
+    <div class="rc-group">
+      <button class="rc-btn" id="m_manual" onclick="setMode('manual')">🎮 全手动</button>
+      <button class="rc-btn" id="m_auto_baseline" onclick="setMode('auto_baseline')">🤖 自动基线</button>
+      <button class="rc-btn green" id="m_v3_avoid" onclick="setMode('v3_avoid')">✨ V3 避埂</button>
+      <button class="rc-btn" id="m_real_replay" onclick="setMode('real_replay')">📼 实飞回放</button>
+    </div>
+    <div class="rc-group">
+      <button class="rc-btn" id="cam_chase" aria-pressed="true" onclick="setCam('chase')">追尾</button>
+      <button class="rc-btn" id="cam_fpv" onclick="setCam('fpv')">机头FPV</button>
+      <button class="rc-btn" id="cam_top" onclick="setCam('top')">俯视</button>
+      <button class="rc-btn" id="cam_orbit" onclick="setCam('orbit')">轨道</button>
+    </div>
+    <div class="rc-telemetry">
+      <div class="tele-item"><small>雷达高</small><b id="tAlt">4.0 m</b></div>
+      <div class="tele-item"><small>地速</small><b id="tSpd">0.0 m/s</b></div>
+      <div class="tele-item"><small>甩盘转速</small><b id="tDisc" style="color:var(--gold)">0 rpm</b></div>
+      <div class="tele-item"><small>绞龙代理</small><b id="tAuger">0 rpm</b></div>
+      <div class="tele-item"><small>瞬时流率</small><b id="tFlow">0.00 kg/s</b></div>
+      <div class="tele-item"><small>余料</small><b id="tRem" style="color:#7df7c5">60.0 kg</b></div>
+      <div class="tele-item"><small>电量 SOC</small><b id="tSoc">96.0%</b></div>
+    </div>
+  </div>
+
+  <!-- Center Attitude & Bund Proximity Pill -->
+  <div id="rcHorizon">
+    <span>姿态 <b class="mono" id="tAtt">R 0.0° · P 0.0° · 倾角 0.0°</b></span>
+    <span>|</span>
+    <span>距最近田埂 <b class="mono" id="tBundDist" style="color:var(--gold)">- m</b></span>
+    <span>|</span>
+    <span>耗时 <b class="mono" id="tClock">0.0 s</b></span>
+  </div>
+
+  <!-- Left Actuator & Physics Control Panel -->
+  <div id="rcLeft" class="hud-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="font-size:13px" id="hudSceneName">样区</strong>
+      <span class="mono" style="font-size:11px;color:#9cd4c3" id="hudAirframe">T70P</span>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#b8d7ce"><span>料箱余料</span><span class="mono" id="remPct">100%</span></div>
+      <div class="bar-wrap"><div class="bar-fill" id="remBar" style="width:100%"></div></div>
+    </div>
+    <div class="slider-row">
+      <div class="sl-head"><span>甩盘转速 (1/2)</span><b class="mono" id="slDiscVal">750 rpm</b></div>
+      <input type="range" id="slDisc" min="400" max="1300" step="25" value="750" oninput="onManualSlider()">
+    </div>
+    <div class="slider-row">
+      <div class="sl-head"><span>绞龙转速 (3/4)</span><b class="mono" id="slAugerVal">95 rpm</b></div>
+      <input type="range" id="slAuger" min="25" max="300" step="5" value="95" oninput="onManualSlider()">
+    </div>
+    <div class="slider-row">
+      <div class="sl-head"><span>环境风速</span><b class="mono" id="slWindVal">1.5 m/s</b></div>
+      <input type="range" id="slWind" min="0" max="8" step="0.5" value="1.5" oninput="sendParams()">
+    </div>
+    <div class="slider-row">
+      <div class="sl-head"><span>仿真倍速</span><b class="mono" id="slSpeedVal">1.0×</b></div>
+      <input type="range" id="slSpeed" min="0.5" max="3.0" step="0.5" value="1.0" oninput="sendParams()">
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="rc-btn" style="flex:1" id="btnBund3d" aria-pressed="true" onclick="toggleBund3d()">田埂层</button>
+      <button class="rc-btn" style="flex:1" id="btnGhost" aria-pressed="true" onclick="toggleGhost()">幽灵机</button>
+    </div>
+    <div style="font-size:11px;color:#9cc2b7;line-height:1.5">
+      WASD/方向键飞航线 · R/F 调高<br>Space 开关闸 · 1/2 盘速 · 3/4 绞龙
+    </div>
+  </div>
+
+  <!-- Right Real-time Agronomic & Economic Ledger -->
+  <div id="rcRight" class="hud-box">
+    <div id="underAlert" class="alert-chip alert-crop">当前位于：作物田内</div>
+    <div class="ledger-row"><span>已撒总量</span><b id="lDis">0.00 kg</b></div>
+    <div class="ledger-row"><span>落田有效率</span><b id="lEff" style="color:#69f0ae">100.0%</b></div>
+    <div class="ledger-row"><span>落埂浪费</span><b id="lBund" style="color:#ff867c">0.00 kg (0.0%)</b></div>
+    <div class="ledger-row"><span>区外漂失</span><b id="lOut" style="color:#ffd45b">0.0%</b></div>
+    <div class="ledger-row"><span>浪费折算</span><b id="lRmb" style="color:#ffab91">¥ 0.00</b></div>
+    <div class="ledger-row"><span>达标覆盖率(≥50%)</span><b id="lCov">0.0%</b></div>
+    <div class="ledger-row"><span>质量守恒误差</span><b id="lCons" style="font-size:11px;color:#9cc2b7">0.0e+00 kg</b></div>
+    <div style="font-size:11px;color:#a5c7bd;margin-top:4px;line-height:1.45">
+      热图：<span style="color:#45e898">■ 达标作物</span> · <span style="color:#ffd45b">■ 过/欠施</span> · <span style="color:#ff5242">■ 落埂浪费</span>
+    </div>
+  </div>
+
+  <!-- Touch / Mouse Virtual RC Plus Sticks -->
+  <div id="rcSticks">
+    <div class="dpad">
+      <button class="sp"></button><button data-k="KeyW">W ↑</button><button class="sp"></button>
+      <button data-k="KeyA">A ←</button><button data-k="KeyS">S ↓</button><button data-k="KeyD">D →</button>
+    </div>
+    <div class="dpad">
+      <button class="sp"></button><button data-k="KeyR">升 R</button><button class="sp"></button>
+      <button data-k="Digit1">盘-</button><button data-k="KeyF">降 F</button><button data-k="Digit2">盘+</button>
+    </div>
+  </div>
+
+  <!-- Bottom Action Dock -->
+  <div id="rcBottom" class="hud-box">
+    <button id="btnGate" class="gate-btn" onclick="toggleGate()">撒肥闸门：关 <span class="kbd">Space</span></button>
+    <button class="rc-btn" id="btnPause" onclick="togglePause()">暂停 <span class="kbd">P</span></button>
+    <button class="rc-btn" onclick="resetCockpit()">重置/满料 <span class="kbd">X</span></button>
+    <button class="rc-btn" onclick="switchTab('plan')">← 换地块</button>
+  </div>
+</section>
+
+<!-- ==================== STAGE 3: SCIENTIFIC BENCHMARKS ==================== -->
+<section id="stageBench" hidden>
+  <div class="bench-grid" id="benchRoot">
+    <div class="bench-card"><h2>正在载入 V3 全套硬门禁验证数据...</h2></div>
+  </div>
+</section>
+
+<script src="/static/three.min.js"></script>
+<script>
+let SCENES = [], CUR_SCENE = null, CUR_BUNDLE = null;
+let PLAN_IMG = null, PLAN_BUND_IMG = null;
+let planCam = {scale: 1, ox: 0, oy: 0, drag: false, lx: 0, ly: 0};
+
+// ---- Tab Switching ----
+function switchTab(t){
+  document.getElementById('stagePlan').hidden = (t !== 'plan');
+  document.getElementById('stageCockpit').hidden = (t !== 'cockpit');
+  document.getElementById('stageBench').hidden = (t !== 'bench');
+  document.getElementById('tabPlan').setAttribute('aria-pressed', t === 'plan');
+  document.getElementById('tabCockpit').setAttribute('aria-pressed', t === 'cockpit');
+  document.getElementById('tabBench').setAttribute('aria-pressed', t === 'bench');
+  if (t === 'plan') setTimeout(drawPlanMap, 30);
+  if (t === 'cockpit') { resizeGL(); if (!ws || ws.readyState !== 1) launchCockpit(); }
+  if (t === 'bench') loadBenchmarks();
+}
+
+// ---- Boot & Scene Planner ----
+async function initApp(){
+  try{
+    const h = await (await fetch('/api/health')).json();
+    document.getElementById('srvStatus').textContent = `MuJoCo ${h.mujoco_version} · ${h.n_scenes} 真实样区在线`;
+  }catch(e){
+    document.getElementById('srvDot').style.background = '#e54d3f';
+    document.getElementById('srvStatus').textContent = '服务未连接';
+  }
+  const s = await (await fetch('/api/scenes')).json();
+  SCENES = s.scenes || [];
+  const sel = document.getElementById('sceneSelect');
+  sel.innerHTML = SCENES.map(m =>
+    `<option value="${m.scene_id}">${m.title} · 面积 ${m.field_area_mu}亩 · 田埂 ${m.bund_share_pct}%</option>`
+  ).join('');
+  if (SCENES.length){
+    // Prefer a clean high-bund scene as default
+    const pref = SCENES.find(m => m.bund_share_pct >= 12 && m.bund_share_pct <= 35 && m.field_area_mu >= 8) || SCENES[0];
+    sel.value = pref.scene_id;
+    await loadSelectedScene();
+  }
+  initPlanEvents();
+}
+
+async function loadSelectedScene(){
+  const sid = document.getElementById('sceneSelect').value;
+  CUR_BUNDLE = await (await fetch(`/api/scene/${sid}/bundle`)).json();
+  CUR_SCENE = CUR_BUNDLE.meta;
+  document.getElementById('scTitle').textContent = CUR_SCENE.title;
+  document.getElementById('scDate').textContent = CUR_SCENE.work_date;
+  document.getElementById('scArea').textContent = CUR_SCENE.field_area_mu + ' 亩';
+  document.getElementById('scBund').textContent = CUR_SCENE.bund_share_pct + '%';
+  document.getElementById('scFlights').textContent = CUR_SCENE.n_real_flights + ' 架次';
+  document.getElementById('cfgAirframe').value = ['T100S','T70P','T60'].includes(CUR_SCENE.airframe) ? CUR_SCENE.airframe : 'T70P';
+
+  const flSel = document.getElementById('cfgFlightIdx');
+  flSel.innerHTML = (CUR_BUNDLE.real_flights || []).map((f, i) =>
+    `<option value="${i}">#${i+1} ${f.drone_type} (${f.mode==='manual'?'手动':'自动'}, ${f.n_points}帧)</option>`
+  ).join('') || '<option value="0">无实飞记录</option>';
+
+  // Render scene counterfactual table
+  const cfs = CUR_BUNDLE.counterfactuals || [];
+  const wrap = document.getElementById('scCfWrap');
+  if (cfs.length){
+    const nameMap = {Auto_WholeBlock:'自动整块基线', Manual_TightLow:'手动低高窄幅', V3_VarDisc_Predictive:'V3 变盘速避埂', V3_Subfield_Buffered:'V3 田埂缓冲'};
+    wrap.innerHTML = `<table class="cf-table"><thead><tr><th>策略</th><th>落田%</th><th>落埂kg</th><th>区外%</th><th>欠施%</th></tr></thead><tbody>` +
+      cfs.map(r => `<tr class="${r.policy==='V3_VarDisc_Predictive'?'hi':''}"><td>${nameMap[r.policy]||r.policy}</td><td>${r.crop_eff_pct}%</td><td>${r.bund_loss_kg}</td><td>${r.outside_loss_pct}%</td><td>${r.under50_pct}%</td></tr>`).join('') +
+      `</tbody></table>`;
+  } else {
+    wrap.textContent = '本样区反事实正在汇总或田埂占比在常规阈值外，可直接进入 3D 实时试飞。';
+  }
+
+  // Load real JL1 ortho & bund overlay images
+  PLAN_IMG = new Image(); PLAN_IMG.src = `/api/scene/${sid}/ortho.jpg`;
+  PLAN_BUND_IMG = new Image(); PLAN_BUND_IMG.src = `/api/scene/${sid}/bund_overlay.png`;
+  PLAN_IMG.onload = () => { resetMapView(); drawPlanMap(); };
+  PLAN_BUND_IMG.onload = () => drawPlanMap();
+}
+
+function resetMapView(){
+  planCam = {scale: 1, ox: 0, oy: 0, drag: false, lx: 0, ly: 0};
+  drawPlanMap();
+}
+
+function initPlanEvents(){
+  const c = document.getElementById('planCanvas');
+  c.addEventListener('wheel', e => {
+    e.preventDefault();
+    const f = e.deltaY < 0 ? 1.15 : 0.87;
+    planCam.scale = Math.max(0.6, Math.min(8, planCam.scale * f));
+    drawPlanMap();
+  }, {passive: false});
+  c.addEventListener('mousedown', e => { planCam.drag = true; planCam.lx = e.clientX; planCam.ly = e.clientY; });
+  window.addEventListener('mouseup', () => planCam.drag = false);
+  window.addEventListener('mousemove', e => {
+    if (!planCam.drag) return;
+    planCam.ox += e.clientX - planCam.lx; planCam.oy += e.clientY - planCam.ly;
+    planCam.lx = e.clientX; planCam.ly = e.clientY;
+    drawPlanMap();
+  });
+  window.addEventListener('resize', () => { drawPlanMap(); resizeGL(); });
+}
+
+function drawPlanMap(){
+  const c = document.getElementById('planCanvas');
+  if (!c || !CUR_SCENE || !PLAN_IMG || !PLAN_IMG.complete) return;
+  const r = c.parentElement.getBoundingClientRect();
+  if (r.width < 10) return;
+  c.width = r.width * devicePixelRatio; c.height = r.height * devicePixelRatio;
+  const ctx = c.getContext('2d');
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.fillStyle = '#0f201d'; ctx.fillRect(0, 0, r.width, r.height);
+
+  const [xmin, xmax, ymin, ymax] = CUR_SCENE.bounds_enu;
+  const mw = xmax - xmin, mh = ymax - ymin;
+  const baseScale = Math.min((r.width - 36) / mw, (r.height - 36) / mh);
+  const sc = baseScale * planCam.scale;
+  const cx = r.width / 2 + planCam.ox, cy = r.height / 2 + planCam.oy;
+  const wPx = mw * sc, hPx = mh * sc;
+  const x0 = cx - wPx / 2, y0 = cy - hPx / 2;
+  const toPx = (x, y) => [x0 + (x - xmin) * sc, y0 + (ymax - y) * sc];
+
+  ctx.drawImage(PLAN_IMG, x0, y0, wPx, hPx);
+  if (document.getElementById('chkBund').checked && PLAN_BUND_IMG && PLAN_BUND_IMG.complete){
+    ctx.drawImage(PLAN_BUND_IMG, x0, y0, wPx, hPx);
+  }
+  if (document.getElementById('chkPoly').checked && CUR_SCENE.outer_polygon_xy){
+    ctx.beginPath();
+    CUR_SCENE.outer_polygon_xy.forEach(([x, y], i) => {
+      const [px, py] = toPx(x, y);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.closePath(); ctx.strokeStyle = '#6effbe'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  if (document.getElementById('chkReal').checked && CUR_BUNDLE.real_flights){
+    CUR_BUNDLE.real_flights.forEach(f => {
+      const pts = f.track_xy || [];
+      ctx.lineWidth = 1.6;
+      for (let i = 1; i < pts.length; i++){
+        const [x1, y1] = toPx(pts[i-1][0], pts[i-1][1]);
+        const [x2, y2] = toPx(pts[i][0], pts[i][1]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.strokeStyle = pts[i][2] ? '#38d9c0dd' : '#ffffff44';
+        ctx.stroke();
+      }
+    });
+  }
+  if (document.getElementById('chkAuto').checked && CUR_BUNDLE.auto_route){
+    const wps = CUR_BUNDLE.auto_route;
+    ctx.lineWidth = 2;
+    for (let i = 1; i < wps.length; i++){
+      const [x1, y1] = toPx(wps[i-1][0], wps[i-1][1]);
+      const [x2, y2] = toPx(wps[i][0], wps[i][1]);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      ctx.strokeStyle = wps[i][2] ? '#ffe066ee' : '#ffe06655';
+      ctx.stroke();
+    }
+  }
+}
+
+// ==================== STAGE 2: THREE.JS 3D COCKPIT & WEBSOCKET ====================
+let glScene, glCam, glRenderer, droneGrp, rotorMeshes = [], discMesh, ghostGrp, cloudGeo, cloudPts;
+let groundMesh, bundMesh3d, heatMesh3d, routeLine3d;
+let heatCanvas, heatCtx, heatTex, depBounds = null, depNx = 100, depNy = 100;
+let ws = null, curMode = 'manual', camMode = 'chase', showBund3d = true, showGhost = true, isPaused = false;
+let manualGate = false, keysHeld = new Set();
+let lastFrame = null, smoothPos = new THREE.Vector3(0, 4, 0), smoothEuler = new THREE.Vector3(0, 0, 0);
+let orbitYaw = 0.6, orbitPitch = 0.65, orbitDist = 65, orbitDrag = false, olx = 0, oly = 0;
+
+function initThree(){
+  if (glRenderer) return;
+  const wrap = document.getElementById('glWrap');
+  glScene = new THREE.Scene();
+  glScene.background = new THREE.Color(0x88b9c8);
+  glScene.fog = new THREE.FogExp2(0x98c2cf, 0.0022);
+
+  glCam = new THREE.PerspectiveCamera(56, wrap.clientWidth / Math.max(wrap.clientHeight, 1), 0.2, 1200);
+  glRenderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+  glRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  glRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  wrap.appendChild(glRenderer.domElement);
+
+  // Daylight sky + sun lighting
+  const hemi = new THREE.HemisphereLight(0xdff4ff, 0x3b4d37, 0.85);
+  glScene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff5dc, 1.05);
+  sun.position.set(80, 140, 60);
+  glScene.add(sun);
+
+  // Build Detailed Coaxial-Quad Agricultural Drone (DJI T70P/T100S silhouette)
+  droneGrp = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({color: 0x222930, roughness: 0.45, metalness: 0.35});
+  const accMat = new THREE.MeshStandardMaterial({color: 0xf47b16, roughness: 0.35, metalness: 0.2});
+  const hopMat = new THREE.MeshStandardMaterial({color: 0xf2f5f7, roughness: 0.3});
+  const rotorMat = new THREE.MeshBasicMaterial({color: 0x111518, transparent: true, opacity: 0.35, side: THREE.DoubleSide});
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.38, 0.78), bodyMat);
+  droneGrp.add(body);
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.14, 0.56), accMat);
+  canopy.position.y = 0.24; droneGrp.add(canopy);
+  const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.52, 14), hopMat);
+  hopper.position.y = -0.32; droneGrp.add(hopper);
+
+  // Spinning centrifugal disc underneath!
+  discMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 16), accMat);
+  discMesh.position.y = -0.64;
+  // Add visual vanes on disc so spin is unmistakable
+  const vane = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.04), bodyMat);
+  discMesh.add(vane);
+  droneGrp.add(discMesh);
+
+  // 4 arms + coaxial rotor discs + LED nose marker
+  const armAngles = [Math.PI/4, 3*Math.PI/4, 5*Math.PI/4, 7*Math.PI/4];
+  armAngles.forEach(ang => {
+    const ax = Math.cos(ang) * 1.15, az = Math.sin(ang) * 1.15;
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.35, 8), bodyMat);
+    arm.rotation.z = Math.PI / 2;
+    arm.rotation.y = -ang;
+    arm.position.set(ax * 0.5, 0.05, az * 0.5);
+    droneGrp.add(arm);
+    const rDisc = new THREE.Mesh(new THREE.CircleGeometry(0.72, 20), rotorMat);
+    rDisc.rotation.x = -Math.PI / 2;
+    rDisc.position.set(ax, 0.16, az);
+    droneGrp.add(rDisc);
+    rotorMeshes.push(rDisc);
+  });
+  // Green nose indicator (+X in ENU)
+  const noseLed = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshBasicMaterial({color: 0x3ae09d}));
+  noseLed.position.set(0.56, 0.15, 0); droneGrp.add(noseLed);
+  glScene.add(droneGrp);
+
+  // Real-Pilot Ghost Shadow Drone (cyan wireframe)
+  ghostGrp = new THREE.Group();
+  const gMat = new THREE.MeshBasicMaterial({color: 0x38d9c0, wireframe: true, transparent: true, opacity: 0.72});
+  ghostGrp.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.45, 0.9), gMat));
+  const gBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 1.8, 4.0, 12, 1, true),
+    new THREE.MeshBasicMaterial({color: 0x38d9c0, transparent: true, opacity: 0.15, side: THREE.DoubleSide}));
+  gBeam.position.y = -2.0; ghostGrp.add(gBeam);
+  ghostGrp.visible = false;
+  glScene.add(ghostGrp);
+
+  // 3D Ballistic Granule Cloud (THREE.Points)
+  cloudGeo = new THREE.BufferGeometry();
+  const maxP = 300;
+  cloudGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(maxP * 3), 3));
+  cloudGeo.setDrawRange(0, 0);
+  const cloudMat = new THREE.PointsMaterial({color: 0xfff08a, size: 0.48, sizeAttenuation: true, transparent: true, opacity: 0.95});
+  cloudPts = new THREE.Points(cloudGeo, cloudMat);
+  glScene.add(cloudPts);
+
+  // Orbit mouse controls on canvas
+  const el = glRenderer.domElement;
+  el.addEventListener('mousedown', e => { orbitDrag = true; olx = e.clientX; oly = e.clientY; });
+  window.addEventListener('mouseup', () => orbitDrag = false);
+  window.addEventListener('mousemove', e => {
+    if (!orbitDrag || camMode !== 'orbit') return;
+    orbitYaw -= (e.clientX - olx) * 0.007;
+    orbitPitch = Math.max(0.15, Math.min(1.48, orbitPitch + (e.clientY - oly) * 0.006));
+    olx = e.clientX; oly = e.clientY;
+  });
+  el.addEventListener('wheel', e => {
+    if (camMode !== 'orbit') return;
+    e.preventDefault();
+    orbitDist = Math.max(12, Math.min(260, orbitDist * (e.deltaY > 0 ? 1.1 : 0.9)));
+  }, {passive: false});
+
+  animate3D();
+}
+
+function resizeGL(){
+  if (!glRenderer) return;
+  const wrap = document.getElementById('glWrap');
+  if (!wrap || wrap.clientWidth < 10) return;
+  glCam.aspect = wrap.clientWidth / wrap.clientHeight;
+  glCam.updateProjectionMatrix();
+  glRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+}
+
+// ENU (x=East, y=North, z=Up) -> Three.js (X=East, Y=Up, Z=-North)
+function enuTo3D(x, y, z){ return [x, z, -y]; }
+
+function build3DTerrain(sceneMeta, dnx, dny, wps){
+  [groundMesh, bundMesh3d, heatMesh3d, routeLine3d].forEach(m => { if (m) glScene.remove(m); });
+  const [xmin, xmax, ymin, ymax] = sceneMeta.bounds_enu;
+  const w = xmax - xmin, h = ymax - ymin;
+  const cx = 0.5 * (xmin + xmax), cy = 0.5 * (ymin + ymax);
+  const loader = new THREE.TextureLoader();
+
+  const orthoTex = loader.load(`/api/scene/${sceneMeta.scene_id}/ortho.jpg`);
+  orthoTex.minFilter = THREE.LinearFilter;
+  const planeGeo = new THREE.PlaneGeometry(w, h);
+  groundMesh = new THREE.Mesh(planeGeo, new THREE.MeshLambertMaterial({map: orthoTex}));
+  groundMesh.rotation.x = -Math.PI / 2;
+  groundMesh.position.set(cx, 0, -cy);
+  glScene.add(groundMesh);
+
+  const bundTex = loader.load(`/api/scene/${sceneMeta.scene_id}/bund_overlay.png`);
+  bundMesh3d = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: bundTex, transparent: true, opacity: 0.78, depthWrite: false}));
+  bundMesh3d.rotation.x = -Math.PI / 2;
+  bundMesh3d.position.set(cx, 0.06, -cy);
+  bundMesh3d.visible = showBund3d;
+  glScene.add(bundMesh3d);
+
+  // Live dynamic deposition heatmap canvas texture!
+  depBounds = sceneMeta.bounds_enu; depNx = dnx; depNy = dny;
+  heatCanvas = document.createElement('canvas');
+  heatCanvas.width = dnx; heatCanvas.height = dny;
+  heatCtx = heatCanvas.getContext('2d');
+  heatCtx.clearRect(0, 0, dnx, dny);
+  heatTex = new THREE.CanvasTexture(heatCanvas);
+  heatTex.magFilter = THREE.NearestFilter;
+  heatMesh3d = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: heatTex, transparent: true, opacity: 0.85, depthWrite: false}));
+  heatMesh3d.rotation.x = -Math.PI / 2;
+  heatMesh3d.position.set(cx, 0.14, -cy);
+  glScene.add(heatMesh3d);
+
+  // Route guide line
+  if (wps && wps.length >= 2){
+    const pts = wps.map(([x, y]) => new THREE.Vector3(x, 0.35, -y));
+    const lg = new THREE.BufferGeometry().setFromPoints(pts);
+    routeLine3d = new THREE.Line(lg, new THREE.LineBasicMaterial({color: 0xffe066, transparent: true, opacity: 0.65}));
+    glScene.add(routeLine3d);
+  }
+}
+
+function paintHeatCells(cells){
+  if (!heatCtx || !cells || !cells.length) return;
+  const targetDose = Number(document.getElementById('cfgDose').value) || 20;
+  for (const [ix, iy, dose, cls] of cells){
+    const py = depNy - 1 - iy;  // canvas y=0 is North (ymax)
+    if (cls === 2 || cls === 3){
+      const a = Math.min(0.92, 0.25 + (dose / targetDose) * 0.7);
+      heatCtx.fillStyle = `rgba(255,58,48,${a.toFixed(2)})`;
+    } else if (cls === 0){
+      const a = Math.min(0.85, 0.2 + (dose / targetDose) * 0.65);
+      heatCtx.fillStyle = `rgba(255,196,46,${a.toFixed(2)})`;
+    } else {
+      const r = dose / targetDose;
+      if (r < 0.5){
+        heatCtx.fillStyle = `rgba(255,212,91,${(0.2 + r * 0.6).toFixed(2)})`;
+      } else if (r <= 1.5){
+        heatCtx.fillStyle = `rgba(52,232,148,${Math.min(0.82, 0.38 + r * 0.3).toFixed(2)})`;
+      } else {
+        heatCtx.fillStyle = `rgba(255,136,48,0.82)`;
+      }
+    }
+    heatCtx.fillRect(ix, py, 1, 1);
+  }
+  heatTex.needsUpdate = true;
+}
+
+function launchCockpit(){
+  if (!CUR_SCENE) return;
+  switchTab('cockpit');
+  initThree();
+  resizeGL();
+  curMode = document.getElementById('cfgMode').value;
+  const airframe = document.getElementById('cfgAirframe').value;
+  const swath = Number(document.getElementById('cfgSwath').value);
+  const dose = Number(document.getElementById('cfgDose').value);
+  const wind = Number(document.getElementById('cfgWind').value);
+  const fidx = Number(document.getElementById('cfgFlightIdx').value) || 0;
+
+  document.getElementById('hudSceneName').textContent = CUR_SCENE.title;
+  document.getElementById('hudAirframe').textContent = airframe;
+  document.getElementById('slWind').value = wind;
+  document.getElementById('slWindVal').textContent = wind.toFixed(1) + ' m/s';
+  updateModeButtons();
+
+  if (ws) { try { ws.close(); } catch(_){} }
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${proto}//${location.host}/ws/sim`);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({
+      type: 'start', scene_id: CUR_SCENE.scene_id, airframe, control_mode: curMode,
+      swath_m: swath, target_dose: dose, wind_ms: wind, flight_idx: fidx,
+    }));
+  };
+  ws.onmessage = ev => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === 'started'){
+      build3DTerrain(CUR_SCENE, msg.dnx, msg.dny, msg.wps);
+      isPaused = false;
+      manualGate = false;
+      updateGateUI();
+    } else if (msg.type === 'reset_ok'){
+      if (heatCtx) { heatCtx.clearRect(0, 0, depNx, depNy); heatTex.needsUpdate = true; }
+      manualGate = false; updateGateUI();
+    } else if (msg.type === 'frame'){
+      onFrame(msg);
+    }
+  };
+}
+
+function onFrame(f){
+  lastFrame = f;
+  // Update HUD readings
+  document.getElementById('tAlt').textContent = f.pos[2].toFixed(1) + ' m';
+  document.getElementById('tSpd').textContent = f.vxy.toFixed(1) + ' m/s';
+  document.getElementById('tDisc').textContent = Math.round(f.disc_rpm) + ' rpm';
+  document.getElementById('tAuger').textContent = Math.round(f.auger_rpm) + ' rpm';
+  document.getElementById('tFlow').textContent = f.flow_kg_s.toFixed(2) + ' kg/s';
+  document.getElementById('tRem').textContent = f.remain_kg.toFixed(1) + ' kg';
+  document.getElementById('tSoc').textContent = f.soc_pct.toFixed(1) + '%';
+  document.getElementById('tAtt').textContent = `R ${f.euler_deg[0].toFixed(1)}° · P ${f.euler_deg[1].toFixed(1)}° · 倾角 ${f.tilt_deg.toFixed(1)}°`;
+  document.getElementById('tBundDist').textContent = f.d_bund_m.toFixed(1) + ' m';
+  document.getElementById('tClock').textContent = f.t_s.toFixed(1) + ' s';
+
+  const rpct = Math.max(0, Math.min(100, (f.remain_kg / Math.max(f.init_kg, 1)) * 100));
+  document.getElementById('remPct').textContent = rpct.toFixed(0) + '%';
+  document.getElementById('remBar').style.width = rpct.toFixed(1) + '%';
+
+  const al = document.getElementById('underAlert');
+  if (f.under_class === 2 || f.under_class === 3){
+    al.className = 'alert-chip alert-bund'; al.textContent = f.under_class === 2 ? '⚠ 正飞越田埂！(落埂高风险)' : '⚠ 正飞越道路！';
+  } else if (f.under_class === 0){
+    al.className = 'alert-chip alert-out'; al.textContent = '⚠ 位于地块区外';
+  } else {
+    al.className = 'alert-chip alert-crop'; al.textContent = f.d_bund_m < 3.5 ? `作物田内 · 距田埂 ${f.d_bund_m.toFixed(1)}m` : '当前位于：作物田内';
+  }
+
+  const L = f.ledger;
+  document.getElementById('lDis').textContent = L.discharged_kg.toFixed(2) + ' kg';
+  document.getElementById('lEff').textContent = L.crop_eff_pct.toFixed(1) + '%';
+  document.getElementById('lBund').textContent = `${L.bund_loss_kg.toFixed(2)} kg (${L.bund_loss_pct.toFixed(1)}%)`;
+  document.getElementById('lOut').textContent = L.outside_loss_pct.toFixed(1) + '%';
+  document.getElementById('lRmb').textContent = '¥ ' + L.waste_rmb.toFixed(2);
+  document.getElementById('lCov').textContent = L.crop_cov_pct.toFixed(1) + '%';
+  document.getElementById('lCons').textContent = L.cons_err_kg.toExponential(1) + ' kg';
+
+  // Sync gate button display for autonomous modes
+  if (curMode !== 'manual'){
+    const gb = document.getElementById('btnGate');
+    gb.className = 'gate-btn' + (f.gate_on ? ' active' : '');
+    gb.innerHTML = `撒肥闸门：${f.gate_on ? '开 (自动)' : '关 (自动)'}`;
+  }
+
+  // Update 3D ballistic granule cloud
+  if (cloudGeo && f.cloud){
+    const attr = cloudGeo.attributes.position;
+    const n = Math.min(f.cloud.length, 300);
+    for (let i = 0; i < n; i++){
+      attr.setXYZ(i, f.cloud[i][0], f.cloud[i][2], -f.cloud[i][1]);
+    }
+    attr.needsUpdate = true;
+    cloudGeo.setDrawRange(0, n);
+  }
+
+  // Update ghost real-pilot shadow
+  if (ghostGrp){
+    if (showGhost && f.ghost){
+      ghostGrp.visible = true;
+      ghostGrp.position.set(f.ghost[0], f.ghost[2], -f.ghost[1]);
+    } else {
+      ghostGrp.visible = false;
+    }
+  }
+
+  paintHeatCells(f.landed_cells);
+}
+
+function animate3D(){
+  requestAnimationFrame(animate3D);
+  if (!glRenderer || document.getElementById('stageCockpit').hidden) return;
+  if (lastFrame){
+    const tx = lastFrame.pos[0], ty = lastFrame.pos[2], tz = -lastFrame.pos[1];
+    smoothPos.lerp(new THREE.Vector3(tx, ty, tz), 0.35);
+    droneGrp.position.copy(smoothPos);
+    const roll = THREE.MathUtils.degToRad(lastFrame.euler_deg[0]);
+    const pitch = THREE.MathUtils.degToRad(lastFrame.euler_deg[1]);
+    const yaw = THREE.MathUtils.degToRad(lastFrame.euler_deg[2]);
+    droneGrp.rotation.set(roll, yaw, -pitch, 'YXZ');
+
+    // Spin rotors & centrifugal disc visually
+    rotorMeshes.forEach(r => r.rotation.z += 0.45);
+    discMesh.rotation.y += (lastFrame.disc_rpm / 600.0) * 0.35;
+
+    // Camera modes
+    const fwd = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    if (camMode === 'chase'){
+      const targetCam = smoothPos.clone().addScaledVector(fwd, -11.5).add(new THREE.Vector3(0, 6.2, 0));
+      glCam.position.lerp(targetCam, 0.14);
+      glCam.lookAt(smoothPos.clone().addScaledVector(fwd, 5.0));
+    } else if (camMode === 'fpv'){
+      const camP = smoothPos.clone().addScaledVector(fwd, 0.7).add(new THREE.Vector3(0, -0.25, 0));
+      glCam.position.copy(camP);
+      glCam.lookAt(smoothPos.clone().addScaledVector(fwd, 14.0).add(new THREE.Vector3(0, -4.5, 0)));
+    } else if (camMode === 'top'){
+      glCam.position.lerp(new THREE.Vector3(smoothPos.x, smoothPos.y + 42, smoothPos.z + 0.1), 0.15);
+      glCam.lookAt(smoothPos.x, 0, smoothPos.z);
+    } else {
+      const cx = smoothPos.x + orbitDist * Math.cos(orbitPitch) * Math.sin(orbitYaw);
+      const cy = Math.max(2, orbitDist * Math.sin(orbitPitch));
+      const cz = smoothPos.z + orbitDist * Math.cos(orbitPitch) * Math.cos(orbitYaw);
+      glCam.position.set(cx, cy, cz);
+      glCam.lookAt(smoothPos.x, 1.0, smoothPos.z);
+    }
+  }
+  glRenderer.render(glScene, glCam);
+}
+
+// ---- Controls & WebSocket Commands ----
+function updateModeButtons(){
+  ['manual', 'auto_baseline', 'v3_avoid', 'real_replay'].forEach(m => {
+    const b = document.getElementById('m_' + m);
+    if (b) b.setAttribute('aria-pressed', m === curMode);
+  });
+}
+function setMode(m){
+  curMode = m; updateModeButtons();
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({type: 'set_mode', mode: m}));
+}
+function setCam(c){
+  camMode = c;
+  ['chase', 'fpv', 'top', 'orbit'].forEach(k => document.getElementById('cam_' + k).setAttribute('aria-pressed', k === c));
+}
+function toggleBund3d(){
+  showBund3d = !showBund3d;
+  if (bundMesh3d) bundMesh3d.visible = showBund3d;
+  document.getElementById('btnBund3d').setAttribute('aria-pressed', showBund3d);
+}
+function toggleGhost(){
+  showGhost = !showGhost;
+  document.getElementById('btnGhost').setAttribute('aria-pressed', showGhost);
+}
+function togglePause(){
+  isPaused = !isPaused;
+  document.getElementById('btnPause').setAttribute('aria-pressed', isPaused);
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({type: 'update_params', paused: isPaused}));
+}
+function resetCockpit(){
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({type: 'reset'}));
+}
+function sendParams(){
+  const w = Number(document.getElementById('slWind').value);
+  const s = Number(document.getElementById('slSpeed').value);
+  document.getElementById('slWindVal').textContent = w.toFixed(1) + ' m/s';
+  document.getElementById('slSpeedVal').textContent = s.toFixed(1) + '×';
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({type: 'update_params', wind_ms: w, sim_speed: s}));
+}
+function updateGateUI(){
+  const gb = document.getElementById('btnGate');
+  gb.className = 'gate-btn' + (manualGate ? ' active' : '');
+  gb.innerHTML = `撒肥闸门：${manualGate ? '开' : '关'} <span class="kbd">Space</span>`;
+}
+function toggleGate(){
+  if (curMode !== 'manual') setMode('manual');
+  manualGate = !manualGate;
+  updateGateUI();
+  pushManualInput();
+}
+function onManualSlider(){
+  document.getElementById('slDiscVal').textContent = document.getElementById('slDisc').value + ' rpm';
+  document.getElementById('slAugerVal').textContent = document.getElementById('slAuger').value + ' rpm';
+  pushManualInput();
+}
+function pushManualInput(){
+  if (!ws || ws.readyState !== 1) return;
+  let vx = 0, vy = 0, vz = 0;
+  const spd = 6.2;
+  if (keysHeld.has('KeyW') || keysHeld.has('ArrowUp')) vy += spd;
+  if (keysHeld.has('KeyS') || keysHeld.has('ArrowDown')) vy -= spd;
+  if (keysHeld.has('KeyD') || keysHeld.has('ArrowRight')) vx += spd;
+  if (keysHeld.has('KeyA') || keysHeld.has('ArrowLeft')) vx -= spd;
+  if (keysHeld.has('KeyR')) vz += 2.2;
+  if (keysHeld.has('KeyF')) vz -= 2.2;
+  ws.send(JSON.stringify({
+    type: 'manual_input', vx, vy, vz,
+    gate_on: manualGate,
+    disc_rpm: Number(document.getElementById('slDisc').value),
+    auger_rpm: Number(document.getElementById('slAuger').value),
+  }));
+}
+
+window.addEventListener('keydown', e => {
+  if (document.getElementById('stageCockpit').hidden) return;
+  if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.code === 'Space' && !e.repeat) { toggleGate(); return; }
+  if (e.code === 'KeyP' && !e.repeat) { togglePause(); return; }
+  if (e.code === 'KeyX' && !e.repeat) { resetCockpit(); return; }
+  if (e.code === 'Digit1') { const s=document.getElementById('slDisc'); s.value=Math.max(400, Number(s.value)-50); onManualSlider(); return; }
+  if (e.code === 'Digit2') { const s=document.getElementById('slDisc'); s.value=Math.min(1300, Number(s.value)+50); onManualSlider(); return; }
+  if (e.code === 'Digit3') { const s=document.getElementById('slAuger'); s.value=Math.max(25, Number(s.value)-10); onManualSlider(); return; }
+  if (e.code === 'Digit4') { const s=document.getElementById('slAuger'); s.value=Math.min(300, Number(s.value)+10); onManualSlider(); return; }
+  keysHeld.add(e.code);
+  if (curMode === 'manual') pushManualInput();
+});
+window.addEventListener('keyup', e => {
+  keysHeld.delete(e.code);
+  if (curMode === 'manual') pushManualInput();
+});
+document.querySelectorAll('.dpad button[data-k]').forEach(btn => {
+  const k = btn.dataset.k;
+  const down = e => { e.preventDefault(); btn.classList.add('held');
+    if (k==='Digit1'){const s=document.getElementById('slDisc');s.value=Math.max(400,Number(s.value)-50);onManualSlider();return;}
+    if (k==='Digit2'){const s=document.getElementById('slDisc');s.value=Math.min(1300,Number(s.value)+50);onManualSlider();return;}
+    if (curMode !== 'manual') setMode('manual');
+    keysHeld.add(k); pushManualInput();
+  };
+  const up = () => { btn.classList.remove('held'); keysHeld.delete(k); if (curMode==='manual') pushManualInput(); };
+  btn.addEventListener('pointerdown', down);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointerleave', up);
+});
+
+// ==================== STAGE 3: SCIENTIFIC BENCHMARKS ====================
+let benchLoaded = false;
+function mkTable(rows, cols){
+  if (!rows || !rows.length) return '<p>暂无数据</p>';
+  const keys = cols || Object.keys(rows[0]);
+  return `<div style="overflow:auto"><table class="sci-table"><thead><tr>${keys.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(r => `<tr>${keys.map(k => {
+      let v = r[k]; if (typeof v === 'number') v = Math.abs(v) < 0.001 && v !== 0 ? v.toExponential(2) : (Number.isInteger(v) ? v : v.toFixed(3));
+      return `<td>${v ?? '-'}</td>`;
+    }).join('')}</tr>`).join('') + '</tbody></table></div>';
+}
+
+async function loadBenchmarks(){
+  if (benchLoaded) return;
+  const b = await (await fetch('/api/benchmarks')).json();
+  benchLoaded = true;
+  const irl = b.structural_irl || {};
+  const irlHtml = ['auto', 'manual'].filter(k => irl[k]).map(k => {
+    const d = irl[k];
+    const w = d.weights || {};
+    return `<div class="irl-box">
+      <h4>${k === 'auto' ? '自动模式（Auto）' : '手动模式（Manual）'} · ${d.n_decisions.toLocaleString()} 因果决策点（${d.n_devices} 机身）</h4>
+      <div class="ledger-row" style="border-color:#d8e6de"><span>5折跨账号留出准确率</span><b>${(d.oof_acc_with_bund*100).toFixed(2)}%</b></div>
+      <div class="ledger-row" style="border-color:#d8e6de"><span>加入田埂图对数损失改善</span><b>+${d.oof_nll_gain.toFixed(5)}</b></div>
+      <div class="ledger-row" style="border-color:#d8e6de"><span>田埂厌恶权重 θ_bund</span><b>${(w.theta_bund_aversion||0).toFixed(3)}</b></div>
+      <div class="ledger-row" style="border-color:#d8e6de"><span>操作切换惯性成本 θ_switch</span><b>${(w.theta_switch_cost||0).toFixed(3)}</b></div>
+      <div class="ledger-row" style="border-color:#d8e6de"><span>隐含边际替代率 MRS (避埂/时间)</span><b style="color:var(--pine)">${d.mrs_bund_over_time.toFixed(2)}</b></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('benchRoot').innerHTML = `
+    <div class="bench-card">
+      <h2>1. 500 Hz MuJoCo 自主闭环验证（严禁逐帧喂入未来轨迹，仅给 9–20 个粗航点 + 标量设置）</h2>
+      <p>与 V2 开环硬跟不同，此处完全靠 MuJoCo SE(3) + V3 机电执行器（死区+一阶滞后+甩盘惯量）+ 3D 颗粒弹道自主闭环飞完全程。</p>
+      ${mkTable(b.closed_loop_summary)}
+    </div>
+    <div class="bench-card">
+      <h2>2. 分机型 × 分模式料箱称重标定（跨账号零样本 vs 因果首趟物料在线校准）</h2>
+      <p>解释了 V2 绞龙误差高达 14.9–26.5 kg 的根源：不同肥型/绞龙套筒的每转出料系数存在作业日间差异；引入因果首趟物料校准后，T70P 手动绞龙 MAE 由 8.99 kg 降至 2.38 kg（中位 1.47 kg），T60 自动降至 2.13 kg（中位 1.03 kg）。</p>
+      ${mkTable(b.mass_calibration, ['drone_type','mode','n_flights','k_auger_med','auger_oof_mae_kg','auger_online_mae_kg','auger_online_medae_kg','flow_online_medae_kg'])}
+    </div>
+    <div class="bench-card">
+      <h2>3. 真实地块工作日并集反事实前沿（500 Hz MuJoCo × mix_pseudo/step1500 田埂掩膜）</h2>
+      <p>在同一批真实浦城/鄱阳地块上，按完整作业并集对比自动整块基线、手动低高窄幅、V3 变盘速预测避埂与田埂缓冲策略。</p>
+      ${mkTable(b.counterfactual_summary)}
+    </div>
+    <div class="bench-card">
+      <h2>4. 零泄漏分模式结构化 IRL（自动 vs 手动联合微操机理）</h2>
+      <p>剔除一切当期执行器泄漏，仅基于 t-1 因果状态与局部田埂物理落肥预测恢复经济效用权重。手动模式的隐含避埂/时间替代率（MRS）接近自动模式的 2 倍，但高昂的切换惯性成本（θ_switch ≈ 2.7–2.9）主导了高频微操边界。</p>
+      <div class="pill-grid">${irlHtml}</div>
+    </div>
+    <div class="bench-card">
+      <h2>5. 无模型原始分布：距田埂距离事件响应（45.1 万帧，零回归原始中位数）</h2>
+      <p>先看原始数据再谈模型：展示自动与手动在距田埂 0–1 m 直至 >10 m 田内的开闸率、速度、高度、盘速与绞龙原始中位数。</p>
+      ${mkTable(b.event_study_raw)}
+    </div>
+    <div class="bench-card">
+      <h2>6. 事前规划适应检验：按地块真实田埂份额 λ 四分位分组（零适应直接证据）</h2>
+      <p>自动模式下从最低田埂组（0.3%）到最高田埂组（22.2%），设定行距（6.40 vs 6.40 m）、实际航距（6.43 vs 6.37 m）与雷达高度（5.00 vs 5.00 m）几乎完全不变。</p>
+      ${mkTable(b.ex_ante_quartiles)}
+    </div>
+  `;
+}
+
+initApp();
+</script>
+</body>
+</html>

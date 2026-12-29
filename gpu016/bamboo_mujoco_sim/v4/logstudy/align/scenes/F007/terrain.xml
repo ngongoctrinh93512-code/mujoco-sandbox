@@ -1,0 +1,22 @@
+<mujoco model="terrain_F007">
+  <asset>
+    <hfield name="terrain_hfield" file="hfield.bin" size="250.000000 130.000000 143.000580 10.00"/>
+    <texture name="terrain_tex" type="2d" file="texture.png"/>
+    <material name="terrain_mat" texture="terrain_tex" texuniform="false" texrepeat="1 1" specular="0.08" shininess="0.1" reflectance="0.0"/>
+  </asset>
+  <worldbody>
+    <geom name="terrain_geom" type="hfield" hfield="terrain_hfield" material="terrain_mat" pos="120.000000 0.000000 0.000000" condim="3" friction="0.9 0.05 0.01" group="0"/>
+    <site name="pad_A" pos="0.0000 0.0000 96.1352" size="1.5 0.05" type="cylinder" rgba="0.15 0.85 0.25 0.65"/>
+    <site name="pad_B" pos="238.6882 0.0000 60.9803" size="1.5 0.05" type="cylinder" rgba="0.95 0.45 0.10 0.65"/>
+    <geom name="pad_A_pad_disk" type="cylinder" size="1.8 0.015" pos="0.0000 0.0000 96.1452" quat="0.999459 0.000681 0.032879 -0.000000" rgba="0.18 0.82 0.28 0.92" contype="0" conaffinity="0" group="1"/>
+    <geom name="pad_A_tick_0" type="box" size="0.95 0.32 0.04" pos="3.2000 0.0000 96.1652" quat="0.999459 0.000681 0.032879 -0.000000" rgba="0.95 0.95 0.95 0.95" contype="0" conaffinity="0" group="1"/>
+    <geom name="pad_A_tick_1" type="box" size="0.95 0.32 0.04" pos="-3.2000 0.0000 96.1652" quat="0.999459 0.000681 0.032879 -0.000000" rgba="0.95 0.95 0.95 0.95" contype="0" conaffinity="0" group="1"/>
+    <geom name="pad_A_tick_2" type="box" size="0.32 0.95 0.04" pos="0.0000 3.2000 96.1652" quat="0.999459 0.000681 0.032879 -0.000000" rgba="0.95 0.95 0.95 0.95" contype="0" conaffinity="0" group="1"/>
+    <geom name="pad_A_tick_3" type="box" size="0.32 0.95 0.04" pos="0.0000 -3.2000 96.1652" quat="0.999459 0.000681 0.032879 -0.000000" rgba="0.95 0.95 0.95 0.95" contype="0" conaffinity="0" group="1"/>
+    <geom name="pad_B_pad_disk" type="cylinder" size="1.8 0.015" pos="238.6882 0.0000 60.9903" quat="0.993429 -0.017114 -0.113159 0.000000" rgba="0.95 0.48 0.12 0.92" contype="0" conaffinity="0" group="1"/>
+    <geom name="pad_B_tick_0" type="box" size="0.95 0.32 0.04" pos="241.8882 0.0000 61.0103" quat="0.993429 -0.017114 -0.113159 0.000000" rgba="0.98 0.88 0.20 0.95" contype="0" conaffinity="0" group="1"/>
+    <geom name="pad_B_tick_1" type="box" size="0.95 0.32 0.04" pos="235.4882 0.0000 61.0103" quat="0.993429 -0.017114 -0.113159 0.000000" rgba="0.98 0.88 0.20 0.95" contype="0" conaffinity="0" group="1"/>
+    <geom name="pad_B_tick_2" type="box" size="0.32 0.95 0.04" pos="238.6882 3.2000 61.0103" quat="0.993429 -0.017114 -0.113159 0.000000" rgba="0.98 0.88 0.20 0.95" contype="0" conaffinity="0" group="1"/>
+    <geom name="pad_B_tick_3" type="box" size="0.32 0.95 0.04" pos="238.6882 -3.2000 61.0103" quat="0.993429 -0.017114 -0.113159 0.000000" rgba="0.98 0.88 0.20 0.95" contype="0" conaffinity="0" group="1"/>
+  </worldbody>
+</mujoco>

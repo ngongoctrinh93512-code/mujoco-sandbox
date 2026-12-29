@@ -1,0 +1,968 @@
+<mujoco model="terrain_A0048_S0015">
+  <visual>
+    <global offwidth="1920" offheight="1080"/>
+    <quality shadowsize="4096"/>
+    <map fogstart="220" fogend="920" znear="0.001" zfar="50.0"/>
+    <rgba haze="0.74 0.82 0.90 1"/>
+    <headlight ambient="0.28 0.30 0.33" diffuse="0.36 0.36 0.35" specular="0.06 0.06 0.06"/>
+  </visual>
+  <asset>
+    <texture name="valley_skybox" type="skybox" builtin="gradient" rgb1="0.46 0.66 0.88" rgb2="0.82 0.89 0.95" width="512" height="512"/>
+    <hfield name="terrain_hfield" file="hfield.bin" size="380.000000 220.000000 199.712784 10.00"/>
+    <texture name="terrain_tex" type="2d" file="texture.png"/>
+    <material name="terrain_mat" texture="terrain_tex" texuniform="false" texrepeat="1 1" specular="0.03" shininess="0.05" reflectance="0.0"/>
+    <material name="bamboo_leaf_mat_0" rgba="0.18 0.38 0.16 0.96" specular="0.02" shininess="0.02" roughness="0.95" reflectance="0.0"/>
+    <material name="bamboo_leaf_mat_1" rgba="0.22 0.44 0.18 0.96" specular="0.02" shininess="0.02" roughness="0.95" reflectance="0.0"/>
+    <material name="bamboo_leaf_mat_2" rgba="0.26 0.48 0.19 0.96" specular="0.02" shininess="0.02" roughness="0.95" reflectance="0.0"/>
+    <material name="bamboo_leaf_mat_3" rgba="0.16 0.36 0.15 0.96" specular="0.02" shininess="0.02" roughness="0.95" reflectance="0.0"/>
+    <material name="bamboo_leaf_mat_4" rgba="0.29 0.51 0.22 0.96" specular="0.02" shininess="0.02" roughness="0.95" reflectance="0.0"/>
+    <material name="bamboo_culm_mat_0" rgba="0.43 0.50 0.23 1.0" specular="0.05" shininess="0.08" roughness="0.85" reflectance="0.0"/>
+    <material name="bamboo_culm_mat_1" rgba="0.48 0.55 0.26 1.0" specular="0.05" shininess="0.08" roughness="0.85" reflectance="0.0"/>
+    <material name="bamboo_culm_mat_2" rgba="0.39 0.46 0.21 1.0" specular="0.05" shininess="0.08" roughness="0.85" reflectance="0.0"/>
+  </asset>
+  <worldbody>
+    <light name="sun_light" pos="18.32 -180.00 420.96" dir="0.38 0.44 -0.81" directional="true" diffuse="0.86 0.78 0.66" specular="0.18 0.15 0.12" castshadow="true"/>
+    <light name="fill_light" pos="318.32 180.00 420.96" dir="-0.32 -0.36 -0.87" directional="true" diffuse="0.32 0.40 0.52" specular="0.02 0.02 0.02" castshadow="false"/>
+    <geom name="terrain_geom" type="hfield" hfield="terrain_hfield" material="terrain_mat" pos="160.000000 0.000000 0.000000" condim="3" friction="0.9 0.05 0.01" group="0"/>
+    <site name="pad_A" pos="0.0000 0.0000 100.9570" size="1.5 0.05" type="cylinder" rgba="0.15 0.85 0.25 0.0"/>
+    <site name="pad_B" pos="316.6432 0.0000 47.7419" size="1.5 0.05" type="cylinder" rgba="0.95 0.45 0.10 0.0"/>
+    <body name="pad_A_deck" pos="0.0000 0.0000 100.9570" quat="0.979184 0.085081 0.184281 -0.000000">
+      <geom name="pad_A_gravel_apron" type="box" size="3.65 3.65 0.080" pos="0 0 -0.020" rgba="0.26 0.25 0.24 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_concrete_slab" type="box" size="2.95 2.95 0.045" pos="0 0 0.040" rgba="0.38 0.39 0.40 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_amber_ring" type="cylinder" size="2.18 0.008" pos="0 0 0.088" rgba="0.92 0.56 0.10 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_inner_slab" type="cylinder" size="1.94 0.009" pos="0 0 0.097" rgba="0.28 0.29 0.31 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_H_left" type="box" size="0.14 0.90 0.006" pos="-0.60 0 0.109" rgba="0.94 0.95 0.96 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_H_right" type="box" size="0.14 0.90 0.006" pos="0.60 0 0.109" rgba="0.94 0.95 0.96 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_H_bar" type="box" size="0.60 0.14 0.006" pos="0 0 0.109" rgba="0.94 0.95 0.96 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_tick_0" type="box" size="0.38 0.10 0.006" pos="2.52 0 0.090" rgba="0.92 0.56 0.10 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_tick_1" type="box" size="0.38 0.10 0.006" pos="-2.52 0 0.090" rgba="0.92 0.56 0.10 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_tick_2" type="box" size="0.10 0.38 0.006" pos="0 2.52 0.090" rgba="0.92 0.56 0.10 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_tick_3" type="box" size="0.10 0.38 0.006" pos="0 -2.52 0.090" rgba="0.92 0.56 0.10 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_bollard_base_0" type="cylinder" size="0.075 0.18" pos="-2.82 -2.82 0.25" rgba="0.20 0.22 0.25 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_bollard_top_0" type="cylinder" size="0.078 0.075" pos="-2.82 -2.82 0.48" rgba="0.96 0.45 0.08 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_bollard_base_1" type="cylinder" size="0.075 0.18" pos="2.82 -2.82 0.25" rgba="0.20 0.22 0.25 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_bollard_top_1" type="cylinder" size="0.078 0.075" pos="2.82 -2.82 0.48" rgba="0.96 0.45 0.08 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_bollard_base_2" type="cylinder" size="0.075 0.18" pos="2.82 2.82 0.25" rgba="0.20 0.22 0.25 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_bollard_top_2" type="cylinder" size="0.078 0.075" pos="2.82 2.82 0.48" rgba="0.96 0.45 0.08 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_bollard_base_3" type="cylinder" size="0.075 0.18" pos="-2.82 2.82 0.25" rgba="0.20 0.22 0.25 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_bollard_top_3" type="cylinder" size="0.078 0.075" pos="-2.82 2.82 0.48" rgba="0.96 0.45 0.08 1.0" contype="0" conaffinity="0" group="1"/>
+    </body>
+    <body name="pad_A_harvest_pile" pos="-4.9000 4.5000 103.8305" quat="0.963481 0.129347 0.161102 0.170352">
+      <geom name="pad_A_skid_0" type="box" size="0.09 0.85 0.06" pos="-1.25 0 0.05" rgba="0.38 0.28 0.18 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_skid_1" type="box" size="0.09 0.85 0.06" pos="1.25 0 0.05" rgba="0.38 0.28 0.18 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_culm_0" type="capsule" fromto="-2.05 -0.540 0.210 2.05 -0.540 0.210" size="0.095" rgba="0.52 0.58 0.26 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_culm_1" type="capsule" fromto="-2.05 -0.180 0.210 2.05 -0.180 0.210" size="0.095" rgba="0.60 0.59 0.30 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_culm_2" type="capsule" fromto="-2.05 0.180 0.210 2.05 0.180 0.210" size="0.095" rgba="0.52 0.58 0.26 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_culm_3" type="capsule" fromto="-2.05 0.540 0.210 2.05 0.540 0.210" size="0.095" rgba="0.60 0.59 0.30 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_culm_4" type="capsule" fromto="-2.05 -0.360 0.390 2.05 -0.360 0.390" size="0.095" rgba="0.52 0.58 0.26 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_culm_5" type="capsule" fromto="-2.05 0.000 0.390 2.05 0.000 0.390" size="0.095" rgba="0.60 0.59 0.30 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_culm_6" type="capsule" fromto="-2.05 0.360 0.390 2.05 0.360 0.390" size="0.095" rgba="0.52 0.58 0.26 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_strap_0" type="box" size="0.035 0.68 0.20" pos="-1.15 0 0.28" rgba="0.25 0.18 0.10 0.98" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_A_strap_1" type="box" size="0.035 0.68 0.20" pos="1.15 0 0.28" rgba="0.25 0.18 0.10 0.98" contype="0" conaffinity="0" group="1"/>
+    </body>
+    <body name="pad_B_clearing" pos="316.6432 0.0000 47.7419" quat="0.957354 0.024362 -0.287887 0.000000">
+      <geom name="pad_B_earth_outer" type="cylinder" size="3.15 0.070" pos="0 0 -0.020" rgba="0.44 0.35 0.25 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_earth_inner" type="cylinder" size="2.45 0.030" pos="0 0 0.045" rgba="0.54 0.43 0.31 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_orange_ring" type="cylinder" size="2.02 0.008" pos="0 0 0.078" rgba="0.96 0.46 0.08 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_center_soil" type="cylinder" size="1.74 0.009" pos="0 0 0.087" rgba="0.55 0.44 0.32 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_cross_x" type="box" size="0.90 0.12 0.006" pos="0 0 0.099" rgba="0.96 0.46 0.08 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_cross_y" type="box" size="0.12 0.90 0.006" pos="0 0 0.099" rgba="0.96 0.46 0.08 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_tick_0" type="box" size="0.52 0.13 0.006" pos="2.52 0 0.080" rgba="0.98 0.78 0.16 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_tick_1" type="box" size="0.52 0.13 0.006" pos="-2.52 0 0.080" rgba="0.98 0.78 0.16 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_tick_2" type="box" size="0.13 0.52 0.006" pos="0 2.52 0.080" rgba="0.98 0.78 0.16 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_tick_3" type="box" size="0.13 0.52 0.006" pos="0 -2.52 0.080" rgba="0.98 0.78 0.16 1.0" contype="0" conaffinity="0" group="1"/>
+    </body>
+    <body name="pad_B_staged_pile" pos="321.6432 -4.2000 51.0761" quat="0.925621 0.092444 -0.309445 -0.197289">
+      <geom name="pad_B_culm_0" type="capsule" fromto="-2.0 -0.320 0.140 2.0 -0.320 0.140" size="0.095" rgba="0.48 0.56 0.23 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_culm_1" type="capsule" fromto="-2.0 0.000 0.140 2.0 0.000 0.140" size="0.095" rgba="0.56 0.60 0.28 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_culm_2" type="capsule" fromto="-2.0 0.320 0.140 2.0 0.320 0.140" size="0.095" rgba="0.48 0.56 0.23 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_culm_3" type="capsule" fromto="-2.0 -0.160 0.300 2.0 -0.160 0.300" size="0.095" rgba="0.56 0.60 0.28 1.0" contype="0" conaffinity="0" group="1"/>
+      <geom name="pad_B_culm_4" type="capsule" fromto="-2.0 0.160 0.300 2.0 0.160 0.300" size="0.095" rgba="0.48 0.56 0.23 1.0" contype="0" conaffinity="0" group="1"/>
+    </body>
+    <geom name="bamboo_culm_000_0" type="capsule" fromto="-208.372 -211.712 107.215 -209.482 -211.415 117.305" size="0.104" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_000_1" type="capsule" fromto="-207.712 -212.365 106.902 -207.370 -213.759 117.063" size="0.107" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_000_2" type="capsule" fromto="-207.632 -211.649 107.120 -206.920 -210.924 117.191" size="0.121" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_000_0" type="ellipsoid" size="2.629 1.924 1.072" pos="-209.626 -211.168 118.214" euler="5.75 4.67 179.39" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_000_1" type="ellipsoid" size="2.517 2.083 1.293" pos="-206.882 -214.369 117.990" euler="0.57 -20.60 280.93" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_000_2" type="ellipsoid" size="2.048 2.105 0.983" pos="-205.997 -210.992 116.359" euler="-10.45 -2.85 417.94" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_001_0" type="capsule" fromto="262.390 -210.570 15.015 263.938 -209.532 27.710" size="0.109" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_001_1" type="capsule" fromto="261.676 -211.194 14.510 260.456 -212.532 26.262" size="0.137" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_001_0" type="ellipsoid" size="2.006 1.618 0.958" pos="264.408 -208.982 30.074" euler="20.74 17.53 25.49" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_001_1" type="ellipsoid" size="2.183 1.715 1.154" pos="259.548 -212.716 27.463" euler="16.93 20.22 260.81" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_002_0" type="capsule" fromto="281.969 -212.458 32.342 281.721 -210.590 43.891" size="0.119" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_002_1" type="capsule" fromto="282.040 -213.200 32.352 282.030 -214.493 43.835" size="0.137" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_002_0" type="ellipsoid" size="1.296 1.108 1.464" pos="281.491 -210.039 45.630" euler="11.64 -9.19 73.84" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_002_1" type="ellipsoid" size="1.441 1.269 1.291" pos="281.917 -215.531 45.589" euler="-20.36 -12.24 243.60" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_002_2" type="ellipsoid" size="1.862 1.183 1.292" pos="281.792 -210.149 43.796" euler="-9.56 14.00 128.19" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_003_0" type="capsule" fromto="319.528 -211.224 71.729 317.718 -211.447 81.779" size="0.140" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_003_1" type="capsule" fromto="320.475 -211.054 72.724 321.454 -210.805 83.092" size="0.121" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_003_0" type="ellipsoid" size="1.525 1.874 1.236" pos="317.265 -211.492 83.562" euler="6.55 17.08 171.41" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_003_1" type="ellipsoid" size="1.631 1.467 1.447" pos="321.740 -211.206 83.936" euler="6.78 -12.25 362.93" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_003_2" type="ellipsoid" size="2.122 1.926 1.183" pos="317.156 -211.561 80.627" euler="-1.62 12.67 213.98" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_004_0" type="capsule" fromto="221.806 -201.954 3.713 221.713 -200.326 13.743" size="0.129" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_004_1" type="capsule" fromto="221.685 -202.501 3.602 220.893 -203.323 13.677" size="0.132" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_004_2" type="capsule" fromto="222.163 -202.722 3.596 222.794 -203.419 14.242" size="0.112" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_004_0" type="ellipsoid" size="2.650 1.812 1.068" pos="221.265 -199.870 15.553" euler="0.68 1.34 68.19" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_004_1" type="ellipsoid" size="2.402 2.250 1.158" pos="220.033 -204.261 13.533" euler="-18.53 -16.59 244.07" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_005_0" type="capsule" fromto="246.781 -193.755 9.108 244.532 -193.359 22.411" size="0.105" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_005_1" type="capsule" fromto="247.803 -193.930 9.363 249.919 -194.280 21.630" size="0.118" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_005_0" type="ellipsoid" size="1.497 1.358 1.340" pos="244.029 -193.153 24.311" euler="-5.15 17.28 191.36" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_005_1" type="ellipsoid" size="1.532 1.621 1.420" pos="250.763 -194.020 22.757" euler="5.56 14.87 358.86" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_005_2" type="ellipsoid" size="1.286 1.188 1.129" pos="243.961 -193.168 21.803" euler="0.97 15.16 184.10" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_006_0" type="capsule" fromto="321.884 -197.738 74.678 320.162 -198.503 87.741" size="0.142" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_006_1" type="capsule" fromto="322.721 -197.394 75.518 323.681 -197.015 87.278" size="0.131" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_006_0" type="ellipsoid" size="1.912 2.042 1.300" pos="319.723 -198.674 89.797" euler="-13.71 -5.72 227.62" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_006_1" type="ellipsoid" size="2.309 1.851 1.519" pos="324.645 -196.676 87.340" euler="-19.85 -16.99 403.96" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_006_2" type="ellipsoid" size="1.981 1.528 1.356" pos="319.314 -198.278 87.649" euler="-5.81 -14.22 200.29" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_007_0" type="capsule" fromto="252.005 -187.900 11.504 253.814 -187.761 22.479" size="0.137" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_007_1" type="capsule" fromto="251.458 -188.075 11.284 250.323 -188.707 23.316" size="0.128" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_007_0" type="ellipsoid" size="2.528 1.454 1.417" pos="253.986 -188.025 23.902" euler="1.76 3.32 -24.81" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_007_1" type="ellipsoid" size="1.868 1.798 1.277" pos="249.918 -189.308 23.890" euler="-9.20 21.03 177.94" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_008_0" type="capsule" fromto="281.394 -182.825 33.758 280.833 -181.430 47.205" size="0.142" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_008_1" type="capsule" fromto="281.231 -183.238 33.570 279.473 -184.035 47.197" size="0.130" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_008_2" type="capsule" fromto="281.905 -183.314 34.278 283.930 -184.350 46.603" size="0.104" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_008_0" type="ellipsoid" size="1.860 1.457 0.991" pos="281.148 -181.077 49.116" euler="-0.54 -11.83 133.67" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_008_1" type="ellipsoid" size="1.952 1.246 0.978" pos="279.169 -183.964 47.686" euler="-17.18 -20.63 220.86" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_008_2" type="ellipsoid" size="2.001 1.175 1.140" pos="284.683 -184.827 46.228" euler="9.35 19.40 350.55" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_009_0" type="capsule" fromto="365.794 -184.576 108.048 366.037 -185.807 119.742" size="0.142" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_009_1" type="capsule" fromto="365.544 -183.897 108.308 364.938 -182.923 119.999" size="0.126" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_009_0" type="ellipsoid" size="1.879 1.683 1.081" pos="365.839 -186.079 122.093" euler="-14.64 -18.33 303.24" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_009_1" type="ellipsoid" size="1.994 1.451 1.546" pos="364.801 -182.960 120.374" euler="14.06 17.67 466.03" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_009_2" type="ellipsoid" size="1.531 1.732 0.964" pos="366.210 -186.784 119.294" euler="6.84 -10.21 267.53" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_010_0" type="capsule" fromto="336.294 -171.338 89.632 335.730 -172.212 102.410" size="0.143" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_010_1" type="capsule" fromto="336.808 -170.770 90.159 338.383 -169.309 102.939" size="0.144" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_010_0" type="ellipsoid" size="1.755 1.647 1.244" pos="335.429 -172.418 103.769" euler="-5.70 -1.55 217.11" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_010_1" type="ellipsoid" size="1.548 1.457 1.483" pos="338.265 -169.097 103.782" euler="6.12 -20.13 383.00" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_011_0" type="capsule" fromto="504.849 -167.588 149.449 506.547 -166.262 161.205" size="0.138" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_011_1" type="capsule" fromto="504.422 -167.957 149.467 503.194 -169.079 162.570" size="0.133" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_011_0" type="ellipsoid" size="1.632 1.349 1.318" pos="507.480 -165.882 163.326" euler="19.49 -17.69 9.18" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_011_1" type="ellipsoid" size="1.705 1.473 1.162" pos="502.739 -169.310 163.378" euler="2.76 3.09 232.75" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_011_2" type="ellipsoid" size="1.470 1.168 1.089" pos="506.866 -166.318 161.050" euler="-21.09 -5.37 28.17" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_012_0" type="capsule" fromto="226.006 -159.905 14.983 224.869 -159.951 25.057" size="0.138" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_012_1" type="capsule" fromto="226.719 -160.160 14.863 227.482 -160.902 24.870" size="0.136" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_012_2" type="capsule" fromto="226.616 -159.562 15.039 227.012 -158.841 24.216" size="0.114" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_012_0" type="ellipsoid" size="2.650 2.250 1.269" pos="224.706 -159.490 25.997" euler="12.49 -21.12 182.10" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_012_1" type="ellipsoid" size="2.650 2.174 1.513" pos="227.981 -161.325 24.694" euler="2.74 9.14 349.01" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_012_2" type="ellipsoid" size="2.284 1.534 1.270" pos="226.863 -158.817 23.113" euler="3.74 -8.84 417.24" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_013_0" type="capsule" fromto="248.352 -152.147 17.552 248.154 -151.085 29.685" size="0.129" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_013_1" type="capsule" fromto="248.505 -152.799 17.450 248.830 -153.944 29.598" size="0.138" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_013_0" type="ellipsoid" size="1.519 1.213 0.992" pos="248.321 -150.012 31.032" euler="-9.57 18.71 101.46" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_013_1" type="ellipsoid" size="1.562 1.475 1.346" pos="249.013 -154.775 31.755" euler="-8.53 -8.59 264.44" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_014_0" type="capsule" fromto="291.459 -158.313 41.135 289.910 -158.559 52.940" size="0.133" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_014_1" type="capsule" fromto="292.502 -158.297 42.033 293.635 -158.454 53.471" size="0.116" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_014_0" type="ellipsoid" size="2.650 1.816 1.163" pos="289.916 -158.420 54.816" euler="-6.71 -15.27 200.42" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_014_1" type="ellipsoid" size="1.982 2.250 0.971" pos="293.754 -158.008 54.211" euler="18.69 8.06 352.91" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_014_2" type="ellipsoid" size="2.650 1.620 1.453" pos="288.865 -158.786 52.696" euler="-10.51 -16.13 165.07" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_015_0" type="capsule" fromto="334.981 -155.295 84.261 335.183 -154.094 98.271" size="0.112" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_015_1" type="capsule" fromto="334.901 -155.875 84.383 334.771 -156.952 98.113" size="0.142" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_015_0" type="ellipsoid" size="1.725 1.785 1.030" pos="335.274 -153.008 99.971" euler="12.57 8.32 99.06" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_015_1" type="ellipsoid" size="1.662 1.624 1.064" pos="334.887 -157.917 98.791" euler="-18.22 -16.31 279.06" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_015_2" type="ellipsoid" size="2.529 2.126 1.061" pos="335.543 -153.104 97.888" euler="17.34 -5.22 85.00" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_016_0" type="capsule" fromto="344.067 -158.420 94.894 344.775 -158.318 104.341" size="0.116" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_016_1" type="capsule" fromto="343.497 -158.047 94.178 342.623 -156.418 105.673" size="0.117" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_016_2" type="capsule" fromto="343.513 -158.619 94.414 342.790 -159.132 104.402" size="0.130" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_016_0" type="ellipsoid" size="1.720 1.445 1.174" pos="344.971 -158.451 105.970" euler="-5.27 -4.52 374.11" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_016_1" type="ellipsoid" size="1.832 1.937 1.526" pos="342.804 -156.191 105.385" euler="-3.08 17.00 479.00" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_017_0" type="capsule" fromto="374.067 -156.174 115.258 374.377 -154.137 126.867" size="0.116" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_017_1" type="capsule" fromto="374.050 -156.823 115.280 374.144 -157.576 125.729" size="0.135" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_017_0" type="ellipsoid" size="1.631 1.439 1.507" pos="374.136 -153.074 128.867" euler="-19.86 -14.13 103.97" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_017_1" type="ellipsoid" size="1.869 1.249 1.289" pos="373.686 -157.690 125.345" euler="-9.60 -21.47 297.90" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_017_2" type="ellipsoid" size="1.459 1.244 1.219" pos="374.398 -153.183 125.977" euler="12.39 -21.38 112.98" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_018_0" type="capsule" fromto="417.005 -155.578 114.989 416.308 -157.013 129.183" size="0.118" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_018_1" type="capsule" fromto="417.376 -155.103 115.266 418.472 -154.059 127.990" size="0.132" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_018_0" type="ellipsoid" size="1.526 1.487 0.969" pos="416.016 -157.080 130.799" euler="-16.04 0.62 234.60" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_018_1" type="ellipsoid" size="2.298 1.837 1.448" pos="418.566 -153.609 129.421" euler="-8.37 9.57 437.63" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_018_2" type="ellipsoid" size="1.560 1.677 1.047" pos="415.772 -157.844 128.992" euler="-9.16 7.44 255.03" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_019_0" type="capsule" fromto="239.678 -144.178 18.403 239.693 -146.096 28.858" size="0.145" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_019_1" type="capsule" fromto="239.640 -143.605 18.547 239.445 -141.801 30.839" size="0.101" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_019_0" type="ellipsoid" size="2.160 1.793 1.084" pos="239.576 -146.228 30.497" euler="-0.98 -4.26 271.16" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_019_1" type="ellipsoid" size="2.152 1.401 1.385" pos="238.955 -141.441 31.209" euler="21.27 21.70 470.33" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_020_0" type="capsule" fromto="321.179 -137.823 61.134 320.420 -138.086 70.011" size="0.140" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_020_1" type="capsule" fromto="321.721 -138.190 61.871 322.276 -139.063 71.509" size="0.102" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_020_2" type="capsule" fromto="321.459 -137.443 61.265 321.578 -136.146 71.492" size="0.124" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_020_0" type="ellipsoid" size="1.589 1.831 1.430" pos="319.888 -138.395 71.292" euler="-1.36 14.31 203.16" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_020_1" type="ellipsoid" size="1.910 1.659 1.341" pos="322.085 -139.613 72.328" euler="-12.64 20.02 318.77" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_020_2" type="ellipsoid" size="2.014 1.694 1.498" pos="321.173 -135.958 71.574" euler="21.74 -10.52 440.54" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_021_0" type="capsule" fromto="248.757 -125.539 23.732 249.993 -124.571 34.083" size="0.120" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_021_1" type="capsule" fromto="247.886 -125.974 23.605 246.431 -126.294 33.160" size="0.129" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_021_0" type="ellipsoid" size="1.534 1.059 1.101" pos="250.940 -124.329 36.140" euler="5.58 14.97 11.87" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_021_1" type="ellipsoid" size="1.564 1.498 1.267" pos="246.426 -126.928 33.276" euler="7.93 -17.81 192.81" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_021_2" type="ellipsoid" size="1.776 1.313 1.340" pos="250.361 -124.434 34.115" euler="-9.14 6.42 31.50" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_022_0" type="capsule" fromto="374.864 -123.919 113.634 373.283 -123.958 125.574" size="0.142" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_022_1" type="capsule" fromto="375.688 -123.679 114.349 377.016 -122.875 125.535" size="0.120" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_022_0" type="ellipsoid" size="2.650 1.572 1.307" pos="372.293 -123.868 127.844" euler="9.78 -0.71 178.26" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_022_1" type="ellipsoid" size="2.650 1.789 1.244" pos="377.210 -122.568 126.609" euler="20.42 11.03 381.48" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_023_0" type="capsule" fromto="279.489 -116.036 27.446 277.752 -115.086 38.677" size="0.126" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_023_1" type="capsule" fromto="280.311 -116.610 27.686 281.826 -117.872 39.475" size="0.135" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_023_0" type="ellipsoid" size="1.956 1.971 1.515" pos="277.782 -114.771 40.362" euler="10.74 -10.61 179.39" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_023_1" type="ellipsoid" size="2.196 1.946 1.240" pos="282.675 -118.174 40.044" euler="-7.23 0.69 338.22" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_023_2" type="ellipsoid" size="1.663 1.773 1.377" pos="277.215 -114.455 39.588" euler="18.18 -2.65 186.08" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_024_0" type="capsule" fromto="348.322 -117.925 85.688 350.050 -118.795 96.620" size="0.109" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_024_1" type="capsule" fromto="347.796 -117.345 85.029 347.746 -116.100 95.358" size="0.114" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_024_2" type="capsule" fromto="347.639 -118.157 85.012 347.124 -119.646 96.215" size="0.106" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_024_0" type="ellipsoid" size="1.250 1.143 1.454" pos="350.273 -118.494 98.399" euler="1.61 12.45 364.68" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_024_1" type="ellipsoid" size="1.454 1.485 0.997" pos="348.021 -116.059 96.480" euler="21.03 -19.74 436.74" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_024_2" type="ellipsoid" size="1.250 1.055 1.028" pos="347.106 -120.026 96.053" euler="8.82 12.49 615.72" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_025_0" type="capsule" fromto="379.222 -113.280 117.509 379.125 -115.106 128.315" size="0.131" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_025_1" type="capsule" fromto="379.342 -112.352 117.656 379.689 -110.980 127.924" size="0.115" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_025_0" type="ellipsoid" size="2.366 2.250 1.345" pos="378.701 -115.672 129.533" euler="7.30 -8.69 281.58" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_025_1" type="ellipsoid" size="2.613 2.164 1.335" pos="379.539 -110.571 128.534" euler="7.07 -13.25 407.83" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_026_0" type="capsule" fromto="389.966 -118.173 125.741 391.513 -119.080 138.057" size="0.132" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_026_1" type="capsule" fromto="389.417 -117.981 125.392 387.371 -117.829 136.698" size="0.106" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_026_0" type="ellipsoid" size="1.844 2.145 1.503" pos="392.113 -119.043 139.608" euler="12.45 -15.02 311.39" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_026_1" type="ellipsoid" size="2.496 1.908 1.427" pos="386.565 -117.814 137.249" euler="-15.32 16.78 518.03" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_026_2" type="ellipsoid" size="2.032 1.703 1.056" pos="392.350 -119.354 136.901" euler="-1.34 -18.39 310.91" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_027_0" type="capsule" fromto="499.501 -110.644 124.940 497.732 -110.851 135.449" size="0.124" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_027_1" type="capsule" fromto="500.307 -110.534 125.126 501.669 -110.283 135.143" size="0.117" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_027_0" type="ellipsoid" size="2.031 1.717 1.461" pos="496.830 -110.422 136.971" euler="-1.60 -13.44 167.43" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_027_1" type="ellipsoid" size="2.081 1.360 1.266" pos="502.417 -110.113 135.386" euler="3.44 3.01 384.51" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_027_2" type="ellipsoid" size="1.662 1.400 1.356" pos="497.085 -110.370 135.588" euler="13.41 -7.75 192.51" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_028_0" type="capsule" fromto="-199.783 -101.913 131.927 -198.526 -101.723 145.996" size="0.142" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_028_1" type="capsule" fromto="-200.365 -101.783 132.021 -200.934 -100.082 145.847" size="0.125" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_028_2" type="capsule" fromto="-200.748 -102.301 131.914 -202.109 -103.232 143.323" size="0.128" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_028_0" type="ellipsoid" size="1.548 1.188 1.179" pos="-198.286 -102.062 147.982" euler="-16.60 -16.13 367.16" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_028_1" type="ellipsoid" size="2.216 1.345 1.545" pos="-201.467 -99.641 145.949" euler="6.76 -14.90 457.07" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_029_0" type="capsule" fromto="349.595 -101.840 84.477 350.307 -101.070 97.808" size="0.120" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_029_1" type="capsule" fromto="349.069 -102.575 84.006 348.166 -104.582 97.315" size="0.101" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_029_0" type="ellipsoid" size="1.456 1.591 1.446" pos="351.076 -100.616 100.277" euler="-18.85 -21.28 75.04" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_029_1" type="ellipsoid" size="1.551 1.195 1.151" pos="347.961 -105.045 98.408" euler="14.46 14.77 223.33" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_029_2" type="ellipsoid" size="1.808 1.742 1.229" pos="350.795 -100.975 97.208" euler="7.16 8.52 80.30" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_030_0" type="capsule" fromto="362.382 -104.291 98.489 361.219 -102.544 111.195" size="0.103" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_030_1" type="capsule" fromto="362.640 -104.820 98.803 363.006 -105.733 110.328" size="0.105" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_030_0" type="ellipsoid" size="1.990 1.577 1.231" pos="360.744 -102.181 113.581" euler="3.83 -2.24 143.80" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_030_1" type="ellipsoid" size="1.903 1.198 0.951" pos="362.766 -105.969 111.261" euler="-19.67 8.09 305.37" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_030_2" type="ellipsoid" size="1.563 1.665 1.217" pos="360.569 -102.218 111.941" euler="-12.15 6.16 156.10" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_031_0" type="capsule" fromto="393.121 -99.903 130.968 392.977 -98.847 140.401" size="0.103" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_031_1" type="capsule" fromto="392.998 -100.933 130.665 392.417 -102.366 139.529" size="0.107" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_031_0" type="ellipsoid" size="1.349 1.604 1.337" pos="392.521 -98.665 141.736" euler="21.53 -10.00 125.06" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_031_1" type="ellipsoid" size="2.006 1.112 1.033" pos="391.665 -102.536 140.404" euler="-18.53 2.50 225.75" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_032_0" type="capsule" fromto="401.384 -100.153 134.752 400.072 -100.761 147.609" size="0.106" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_032_1" type="capsule" fromto="401.988 -100.204 134.897 402.986 -100.797 147.594" size="0.135" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_032_2" type="capsule" fromto="401.671 -99.474 134.996 401.662 -98.128 146.729" size="0.132" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_032_0" type="ellipsoid" size="1.774 1.609 1.356" pos="399.896 -100.469 149.166" euler="-9.66 -5.58 183.99" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_032_1" type="ellipsoid" size="2.060 1.397 0.987" pos="403.292 -101.031 148.993" euler="-11.96 3.26 337.00" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_032_2" type="ellipsoid" size="2.181 1.671 1.274" pos="401.224 -97.821 146.502" euler="-14.74 -5.55 430.92" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_033_0" type="capsule" fromto="251.531 -83.828 35.392 251.523 -85.550 48.432" size="0.138" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_033_1" type="capsule" fromto="251.489 -82.865 35.588 251.382 -81.890 48.374" size="0.127" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_033_0" type="ellipsoid" size="2.628 1.735 0.986" pos="251.788 -85.787 50.765" euler="-9.75 -19.59 261.58" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_033_1" type="ellipsoid" size="1.834 1.543 1.471" pos="251.464 -81.598 48.888" euler="6.90 19.57 453.97" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_033_2" type="ellipsoid" size="2.115 1.744 1.382" pos="251.107 -85.672 49.186" euler="-10.03 -18.79 241.78" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_034_0" type="capsule" fromto="259.375 -81.594 33.807 258.925 -79.728 47.283" size="0.103" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_034_1" type="capsule" fromto="259.575 -82.553 33.596 259.912 -84.582 44.784" size="0.132" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_034_0" type="ellipsoid" size="2.650 2.250 1.517" pos="259.028 -78.709 49.078" euler="-11.06 -16.00 131.43" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_034_1" type="ellipsoid" size="1.867 2.250 1.063" pos="260.045 -84.592 46.272" euler="13.66 17.01 277.22" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_035_0" type="capsule" fromto="276.815 -86.400 30.734 278.465 -85.243 43.701" size="0.110" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_035_1" type="capsule" fromto="275.884 -86.956 30.665 274.399 -87.689 44.258" size="0.128" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_035_0" type="ellipsoid" size="1.938 1.964 1.358" pos="279.403 -84.574 46.414" euler="15.01 -0.61 29.52" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_035_1" type="ellipsoid" size="2.132 1.887 1.157" pos="273.903 -88.180 45.176" euler="13.37 7.03 197.11" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_035_2" type="ellipsoid" size="2.429 2.228 1.221" pos="278.892 -84.502 45.531" euler="3.38 11.91 9.90" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_036_0" type="capsule" fromto="320.980 -88.793 52.201 321.942 -89.264 61.097" size="0.129" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_036_1" type="capsule" fromto="320.835 -88.275 51.980 321.229 -87.535 61.603" size="0.126" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_036_2" type="capsule" fromto="320.130 -88.908 51.368 319.271 -89.371 60.835" size="0.111" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_036_0" type="ellipsoid" size="1.367 1.157 1.525" pos="321.947 -89.395 62.488" euler="-1.26 -16.01 306.81" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_036_1" type="ellipsoid" size="1.335 1.207 1.358" pos="321.859 -87.460 61.235" euler="-18.79 -0.79 456.14" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_036_2" type="ellipsoid" size="1.369 1.050 1.289" pos="318.564 -89.433 59.358" euler="-6.91 -2.31 565.64" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_037_0" type="capsule" fromto="338.204 -87.022 70.874 337.214 -88.509 82.591" size="0.140" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_037_1" type="capsule" fromto="338.516 -86.125 71.191 338.695 -84.460 83.738" size="0.112" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_037_0" type="ellipsoid" size="1.748 1.601 1.309" pos="336.877 -89.406 84.007" euler="-4.82 -9.68 240.71" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_037_1" type="ellipsoid" size="1.691 1.970 1.316" pos="338.854 -84.447 84.249" euler="-16.74 -5.06 423.75" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_038_0" type="capsule" fromto="434.995 -81.895 138.259 434.132 -82.367 148.021" size="0.112" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_038_1" type="capsule" fromto="435.822 -81.690 138.153 436.891 -81.726 147.776" size="0.127" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_038_0" type="ellipsoid" size="1.956 1.349 1.046" pos="434.162 -82.214 148.860" euler="-8.15 0.16 191.31" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_038_1" type="ellipsoid" size="1.519 1.671 1.242" pos="437.104 -81.217 148.199" euler="16.89 2.51 359.36" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_038_2" type="ellipsoid" size="2.099 1.694 1.048" pos="434.039 -83.083 147.488" euler="9.31 -9.63 177.42" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_039_0" type="capsule" fromto="484.828 -87.941 130.824 484.574 -89.007 140.099" size="0.118" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_039_1" type="capsule" fromto="484.944 -87.087 131.044 485.001 -85.555 139.846" size="0.118" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_039_0" type="ellipsoid" size="1.250 1.367 0.994" pos="484.211 -89.925 141.742" euler="-12.52 6.08 239.39" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_039_1" type="ellipsoid" size="1.434 1.346 1.230" pos="484.796 -84.942 140.349" euler="-11.44 -20.70 426.40" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_039_2" type="ellipsoid" size="1.403 1.483 1.343" pos="483.918 -89.495 140.212" euler="-12.18 -9.87 270.16" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_040_0" type="capsule" fromto="504.722 -89.823 131.825 506.208 -88.937 142.479" size="0.135" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_040_1" type="capsule" fromto="503.829 -89.719 131.748 503.202 -89.255 141.239" size="0.109" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_040_2" type="capsule" fromto="504.416 -90.382 131.644 504.846 -91.594 141.656" size="0.136" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_040_0" type="ellipsoid" size="1.684 2.014 1.383" pos="506.788 -88.831 144.418" euler="10.21 -4.81 38.86" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_040_1" type="ellipsoid" size="1.561 1.599 1.508" pos="503.040 -88.429 142.206" euler="-16.62 9.41 133.25" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_041_0" type="capsule" fromto="-181.124 -74.141 133.974 -181.531 -72.100 147.079" size="0.118" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_041_1" type="capsule" fromto="-181.104 -75.167 133.857 -181.268 -76.082 145.169" size="0.139" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_041_0" type="ellipsoid" size="1.839 1.192 1.018" pos="-181.196 -71.411 148.948" euler="-5.18 20.79 72.54" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_041_1" type="ellipsoid" size="1.809 1.219 1.334" pos="-181.358 -76.885 145.915" euler="19.87 -17.57 245.43" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_041_2" type="ellipsoid" size="1.898 1.629 1.434" pos="-181.747 -71.103 147.638" euler="2.56 13.13 125.20" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_042_0" type="capsule" fromto="15.830 -69.731 86.025 16.748 -71.137 97.470" size="0.134" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_042_1" type="capsule" fromto="15.534 -69.260 86.187 15.061 -68.459 97.927" size="0.108" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_042_0" type="ellipsoid" size="1.563 1.706 0.968" pos="17.456 -71.464 98.710" euler="10.67 19.86 274.90" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_042_1" type="ellipsoid" size="2.078 1.389 1.507" pos="14.324 -68.422 97.543" euler="-19.26 20.48 489.36" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_042_2" type="ellipsoid" size="2.275 1.831 1.105" pos="16.836 -71.476 97.562" euler="8.92 13.53 299.75" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_043_0" type="capsule" fromto="26.551 -70.580 83.085 25.468 -72.199 93.719" size="0.143" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_043_1" type="capsule" fromto="26.802 -69.943 83.139 26.653 -68.840 93.620" size="0.143" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_043_0" type="ellipsoid" size="2.052 1.403 0.960" pos="24.857 -72.933 95.799" euler="-10.52 -16.39 259.62" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_043_1" type="ellipsoid" size="2.274 1.629 1.356" pos="26.962 -68.569 93.597" euler="-19.06 -7.06 463.59" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_044_0" type="capsule" fromto="99.912 -70.684 68.669 100.055 -72.160 80.754" size="0.102" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_044_1" type="capsule" fromto="100.118 -70.321 68.734 102.124 -69.529 82.055" size="0.109" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_044_2" type="capsule" fromto="99.403 -70.187 68.909 97.850 -69.464 81.333" size="0.138" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_044_0" type="ellipsoid" size="1.250 1.252 1.003" pos="100.263 -72.605 82.552" euler="15.26 -10.29 279.38" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_044_1" type="ellipsoid" size="1.588 1.260 1.045" pos="102.447 -69.118 82.648" euler="8.56 -13.65 366.26" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_044_2" type="ellipsoid" size="1.250 1.112 1.315" pos="97.587 -69.405 81.751" euler="-11.84 14.41 508.71" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_045_0" type="capsule" fromto="193.206 -68.830 51.254 194.447 -70.151 62.722" size="0.135" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_045_1" type="capsule" fromto="192.798 -68.562 51.284 191.693 -68.202 63.265" size="0.101" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_045_0" type="ellipsoid" size="1.873 1.231 1.275" pos="195.013 -70.412 64.328" euler="9.62 16.66 339.47" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_045_1" type="ellipsoid" size="2.092 1.461 1.220" pos="191.058 -67.685 64.538" euler="-3.34 -19.96 534.08" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_045_2" type="ellipsoid" size="1.764 1.718 0.979" pos="194.428 -70.460 63.000" euler="13.07 0.46 320.05" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_046_0" type="capsule" fromto="295.198 -75.666 33.511 294.193 -74.261 46.230" size="0.137" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_046_1" type="capsule" fromto="295.492 -76.395 33.644 295.579 -77.717 45.961" size="0.113" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_046_0" type="ellipsoid" size="2.108 1.527 1.464" pos="293.610 -73.730 48.288" euler="-8.82 16.36 127.77" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_046_1" type="ellipsoid" size="2.108 1.844 1.176" pos="295.713 -78.136 45.920" euler="-5.92 -13.08 257.87" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_047_0" type="capsule" fromto="322.659 -73.676 52.306 320.881 -73.749 66.392" size="0.103" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_047_1" type="capsule" fromto="323.538 -73.502 53.236 324.966 -73.061 66.033" size="0.141" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_047_0" type="ellipsoid" size="1.739 1.463 1.009" pos="320.335 -73.889 68.542" euler="-15.04 -14.07 214.09" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_047_1" type="ellipsoid" size="2.444 2.151 1.396" pos="325.081 -72.999 66.270" euler="16.66 -7.70 342.62" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_047_2" type="ellipsoid" size="1.851 1.582 0.955" pos="320.107 -74.310 65.635" euler="-3.89 14.99 186.21" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_048_0" type="capsule" fromto="352.769 -70.250 87.490 354.555 -70.338 98.526" size="0.114" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_048_1" type="capsule" fromto="352.398 -69.956 87.032 352.155 -69.127 99.254" size="0.137" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_048_2" type="capsule" fromto="352.383 -70.721 87.077 352.081 -72.239 98.244" size="0.121" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_048_0" type="ellipsoid" size="1.679 1.563 1.063" pos="354.839 -70.276 100.509" euler="21.67 0.96 -10.05" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_048_1" type="ellipsoid" size="2.083 1.770 1.222" pos="352.162 -68.105 100.140" euler="-5.57 2.67 76.82" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_048_2" type="ellipsoid" size="1.602 1.550 1.371" pos="351.896 -72.310 97.656" euler="16.74 15.82 269.19" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_049_0" type="capsule" fromto="-185.939 -55.356 137.354 -184.943 -55.491 147.882" size="0.145" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_049_1" type="capsule" fromto="-186.731 -55.308 137.471 -188.242 -55.278 147.690" size="0.120" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_049_0" type="ellipsoid" size="2.148 1.838 1.390" pos="-184.452 -55.951 148.904" euler="19.22 -11.02 340.25" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_049_1" type="ellipsoid" size="2.518 1.707 1.233" pos="-189.165 -54.911 148.869" euler="20.49 9.48 560.44" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_050_0" type="capsule" fromto="-167.509 -55.677 134.652 -165.967 -55.737 147.244" size="0.141" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_050_1" type="capsule" fromto="-168.383 -55.598 134.794 -169.411 -55.456 146.587" size="0.108" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_050_0" type="ellipsoid" size="1.956 1.993 1.262" pos="-165.492 -56.179 149.097" euler="-14.15 4.93 -32.07" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_050_1" type="ellipsoid" size="2.184 1.608 1.320" pos="-169.640 -55.794 147.613" euler="-19.60 17.33 177.49" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_050_2" type="ellipsoid" size="1.594 1.263 0.987" pos="-165.473 -55.219 147.759" euler="5.75 -12.75 8.37" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_051_0" type="capsule" fromto="220.381 -61.876 49.470 220.940 -62.840 61.375" size="0.101" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_051_1" type="capsule" fromto="220.037 -61.300 49.599 219.114 -59.855 61.969" size="0.135" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_051_0" type="ellipsoid" size="1.703 1.816 1.389" pos="220.931 -63.423 63.616" euler="-2.26 20.16 281.82" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_051_1" type="ellipsoid" size="2.135 1.936 1.254" pos="218.740 -59.745 61.987" euler="-8.52 -17.50 481.01" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_051_2" type="ellipsoid" size="2.536 2.061 0.992" pos="221.691 -62.926 61.353" euler="20.81 10.15 328.22" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_052_0" type="capsule" fromto="308.230 -58.862 39.492 306.889 -58.382 49.509" size="0.117" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_052_1" type="capsule" fromto="308.641 -59.253 39.718 307.747 -60.920 50.367" size="0.132" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_052_2" type="capsule" fromto="309.065 -58.873 39.982 310.336 -58.161 50.097" size="0.116" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_052_0" type="ellipsoid" size="2.305 2.225 1.230" pos="306.388 -58.737 51.308" euler="21.56 17.85 129.06" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_052_1" type="ellipsoid" size="2.494 2.250 1.155" pos="307.443 -61.199 51.211" euler="-6.72 0.99 218.00" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_053_0" type="capsule" fromto="317.422 -61.542 46.643 318.425 -60.323 57.037" size="0.136" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_053_1" type="capsule" fromto="317.005 -62.162 46.256 316.719 -62.995 56.416" size="0.104" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_053_0" type="ellipsoid" size="1.811 1.255 1.449" pos="318.732 -60.011 58.069" euler="4.78 19.21 31.28" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_053_1" type="ellipsoid" size="1.576 1.555 1.081" pos="316.646 -63.000 57.292" euler="16.74 -16.38 281.86" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_053_2" type="ellipsoid" size="1.795 1.493 1.104" pos="318.424 -60.229 55.418" euler="-18.18 -14.67 68.33" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_054_0" type="capsule" fromto="373.220 -58.751 109.879 373.247 -59.852 122.136" size="0.142" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_054_1" type="capsule" fromto="373.103 -57.673 109.457 372.704 -55.674 120.834" size="0.130" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_054_0" type="ellipsoid" size="2.477 1.484 1.476" pos="373.452 -60.852 123.340" euler="-2.09 21.05 243.16" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_054_1" type="ellipsoid" size="2.039 1.867 1.385" pos="372.899 -54.876 121.177" euler="0.14 17.92 448.81" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_054_2" type="ellipsoid" size="1.836 1.305 1.366" pos="373.498 -60.533 121.942" euler="-14.38 17.83 281.71" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_055_0" type="capsule" fromto="-159.093 -40.280 136.563 -160.454 -40.651 149.791" size="0.120" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_055_1" type="capsule" fromto="-158.012 -40.182 136.357 -155.761 -40.358 148.944" size="0.145" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_055_0" type="ellipsoid" size="2.391 2.004 1.074" pos="-160.720 -41.131 151.657" euler="-2.01 3.26 177.55" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_055_1" type="ellipsoid" size="2.454 1.959 1.436" pos="-155.435 -40.058 149.712" euler="-21.80 12.19 333.04" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_056_0" type="capsule" fromto="293.731 -42.747 35.679 292.950 -43.372 48.513" size="0.102" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_056_1" type="capsule" fromto="294.313 -42.643 35.729 295.320 -43.545 47.038" size="0.135" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_056_2" type="capsule" fromto="293.971 -42.052 35.743 293.493 -40.566 47.403" size="0.141" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_056_0" type="ellipsoid" size="2.315 1.434 1.329" pos="292.699 -43.493 49.693" euler="14.75 -8.68 198.60" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_056_1" type="ellipsoid" size="1.997 2.217 1.491" pos="295.634 -43.755 48.354" euler="-18.57 17.85 350.78" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_056_2" type="ellipsoid" size="2.023 1.356 1.025" pos="293.327 -40.294 47.427" euler="-16.87 -10.83 461.52" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_057_0" type="capsule" fromto="303.176 -40.724 37.882 303.371 -42.201 47.657" size="0.115" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_057_1" type="capsule" fromto="303.149 -39.734 37.912 303.272 -38.066 47.596" size="0.138" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_057_0" type="ellipsoid" size="2.444 2.250 1.522" pos="302.955 -43.002 48.838" euler="1.82 1.53 301.73" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_057_1" type="ellipsoid" size="2.319 1.715 1.182" pos="302.766 -37.806 47.899" euler="-12.25 19.99 469.79" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_057_2" type="ellipsoid" size="1.991 2.250 0.989" pos="303.029 -42.800 46.890" euler="15.04 -7.18 247.68" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_058_0" type="capsule" fromto="362.349 -46.502 92.675 360.688 -45.692 105.241" size="0.140" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_058_1" type="capsule" fromto="362.889 -46.655 93.394 364.251 -46.890 104.431" size="0.137" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_058_0" type="ellipsoid" size="1.559 1.362 1.085" pos="360.655 -44.997 107.188" euler="-14.88 -11.01 147.16" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_058_1" type="ellipsoid" size="1.603 1.245 1.459" pos="364.973 -47.322 105.795" euler="16.85 -4.61 353.24" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_059_0" type="capsule" fromto="376.543 -47.390 111.727 376.239 -49.193 123.091" size="0.108" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_059_1" type="capsule" fromto="376.775 -46.405 111.861 377.337 -44.549 123.948" size="0.140" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_059_0" type="ellipsoid" size="1.683 1.631 1.543" pos="376.601 -49.982 124.732" euler="-1.98 20.69 275.19" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_059_1" type="ellipsoid" size="1.784 1.898 1.301" pos="377.438 -44.378 124.688" euler="-1.66 -1.04 462.03" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_059_2" type="ellipsoid" size="2.015 1.785 1.124" pos="376.021 -49.646 122.390" euler="-8.03 6.60 275.90" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_060_0" type="capsule" fromto="-85.097 -28.564 121.320 -83.686 -28.394 134.953" size="0.135" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_060_1" type="capsule" fromto="-85.961 -28.531 121.588 -87.085 -28.373 134.716" size="0.133" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_060_2" type="capsule" fromto="-85.560 -29.140 121.428 -86.017 -31.085 132.725" size="0.125" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_060_0" type="ellipsoid" size="1.522 1.395 1.406" pos="-83.252 -28.718 136.516" euler="19.96 -19.09 -15.00" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_060_1" type="ellipsoid" size="1.250 1.220 1.226" pos="-88.130 -28.826 135.518" euler="-4.63 19.30 198.64" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_060_2" type="ellipsoid" size="1.740 1.402 0.953" pos="-86.394 -31.416 132.821" euler="-8.54 -20.26 257.01" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_061_0" type="capsule" fromto="236.825 -27.601 42.779 235.796 -28.516 53.425" size="0.131" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_061_1" type="capsule" fromto="237.273 -27.071 42.568 237.891 -25.431 53.385" size="0.140" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_061_0" type="ellipsoid" size="1.897 2.250 1.539" pos="235.396 -28.582 55.470" euler="18.30 -5.36 186.91" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_061_1" type="ellipsoid" size="2.650 2.250 1.307" pos="237.695 -24.637 54.465" euler="-8.44 -20.48 434.81" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_062_0" type="capsule" fromto="306.878 -30.196 39.579 307.350 -28.471 51.805" size="0.111" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_062_1" type="capsule" fromto="306.426 -30.973 39.367 305.701 -31.552 50.254" size="0.136" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_062_0" type="ellipsoid" size="1.544 1.168 1.354" pos="307.128 -27.475 53.948" euler="-13.80 14.04 85.24" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_062_1" type="ellipsoid" size="1.706 1.636 0.975" pos="305.125 -31.961 51.580" euler="-6.08 16.47 219.59" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_062_2" type="ellipsoid" size="1.592 1.349 1.273" pos="307.725 -28.467 53.349" euler="-20.70 -5.85 40.06" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_063_0" type="capsule" fromto="394.689 -34.604 133.217 395.954 -35.549 143.959" size="0.144" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_063_1" type="capsule" fromto="394.264 -34.065 132.599 393.929 -33.348 142.976" size="0.127" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_063_0" type="ellipsoid" size="2.065 1.599 1.496" pos="396.023 -35.521 146.073" euler="-11.25 14.15 300.98" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_063_1" type="ellipsoid" size="2.217 2.173 1.208" pos="394.235 -33.079 143.441" euler="-15.83 -6.76 462.14" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_063_2" type="ellipsoid" size="1.658 1.775 1.238" pos="396.404 -35.989 143.269" euler="-15.90 -9.36 296.85" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_064_0" type="capsule" fromto="402.731 -28.413 139.996 401.580 -27.665 150.381" size="0.115" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_064_1" type="capsule" fromto="403.008 -28.999 140.472 402.903 -30.161 150.668" size="0.118" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_064_2" type="capsule" fromto="403.186 -28.416 140.426 404.273 -26.906 150.538" size="0.109" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_064_0" type="ellipsoid" size="2.393 1.747 1.028" pos="401.310 -27.368 151.797" euler="19.29 2.94 148.14" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_064_1" type="ellipsoid" size="2.340 1.861 1.163" pos="402.804 -30.288 151.892" euler="19.80 -17.02 230.31" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_065_0" type="capsule" fromto="-184.276 -13.001 140.418 -183.403 -12.648 151.615" size="0.135" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_065_1" type="capsule" fromto="-185.054 -13.494 140.440 -185.933 -14.324 151.278" size="0.122" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_065_0" type="ellipsoid" size="2.362 1.395 1.124" pos="-182.398 -11.907 153.493" euler="-4.89 16.33 2.33" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_065_1" type="ellipsoid" size="1.801 2.079 1.283" pos="-186.380 -15.012 151.623" euler="18.78 13.74 199.86" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_065_2" type="ellipsoid" size="2.109 1.566 1.040" pos="-182.487 -12.220 150.871" euler="1.60 -11.36 55.07" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_066_0" type="capsule" fromto="-170.487 -13.077 140.311 -171.461 -14.722 151.680" size="0.109" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_066_1" type="capsule" fromto="-169.899 -12.361 140.307 -168.877 -11.518 152.093" size="0.101" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_066_0" type="ellipsoid" size="1.448 1.543 1.134" pos="-171.738 -15.173 153.074" euler="2.51 -11.91 256.22" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_066_1" type="ellipsoid" size="1.603 1.637 1.126" pos="-168.128 -11.036 153.375" euler="-2.92 -5.28 409.72" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_066_2" type="ellipsoid" size="1.484 1.426 1.540" pos="-172.223 -14.875 151.794" euler="3.90 -18.96 231.65" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_067_0" type="capsule" fromto="-128.964 -17.092 130.902 -130.022 -17.624 143.627" size="0.142" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_067_1" type="capsule" fromto="-128.425 -17.053 130.757 -126.621 -17.329 143.195" size="0.137" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_067_0" type="ellipsoid" size="1.738 1.833 1.353" pos="-130.393 -18.291 145.463" euler="12.28 -10.68 173.19" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_067_1" type="ellipsoid" size="2.335 2.250 1.122" pos="-126.505 -17.799 143.052" euler="11.26 -11.52 323.48" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_068_0" type="capsule" fromto="-85.456 -14.229 122.287 -85.268 -12.178 133.657" size="0.126" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_068_1" type="capsule" fromto="-85.747 -14.756 122.295 -86.552 -15.069 134.101" size="0.138" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_068_2" type="capsule" fromto="-85.104 -15.109 122.144 -84.126 -16.234 133.220" size="0.130" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_068_0" type="ellipsoid" size="2.316 1.366 1.104" pos="-85.272 -11.180 135.221" euler="-19.66 11.13 76.89" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_068_1" type="ellipsoid" size="2.061 1.925 1.108" pos="-87.185 -15.041 135.325" euler="-9.75 -19.83 174.66" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_068_2" type="ellipsoid" size="1.895 1.896 1.481" pos="-83.362 -16.927 133.502" euler="19.24 1.12 303.40" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_069_0" type="capsule" fromto="289.521 -17.024 36.903 288.650 -15.583 48.611" size="0.118" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_069_1" type="capsule" fromto="289.800 -17.747 36.866 290.102 -18.834 48.743" size="0.145" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_069_0" type="ellipsoid" size="2.468 1.693 1.409" pos="287.907 -14.696 50.796" euler="10.95 6.48 114.86" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_069_1" type="ellipsoid" size="1.817 2.250 1.454" pos="290.640 -18.825 49.049" euler="-1.60 -16.43 265.78" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_069_2" type="ellipsoid" size="2.099 2.180 1.047" pos="288.386 -14.964 48.362" euler="-12.03 19.94 150.72" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_070_0" type="capsule" fromto="302.899 -17.372 38.971 303.605 -15.739 51.148" size="0.104" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_070_1" type="capsule" fromto="302.617 -17.978 38.844 301.827 -19.574 50.571" size="0.132" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_070_0" type="ellipsoid" size="1.821 1.227 1.480" pos="304.160 -14.794 53.509" euler="-13.43 1.55 34.64" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_070_1" type="ellipsoid" size="1.549 1.669 0.994" pos="301.250 -19.965 51.079" euler="-17.54 -3.94 247.69" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_071_0" type="capsule" fromto="333.190 -13.074 60.179 331.703 -13.835 73.232" size="0.130" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_071_1" type="capsule" fromto="333.741 -12.875 60.697 335.469 -12.639 73.894" size="0.107" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_071_0" type="ellipsoid" size="2.650 1.976 1.220" pos="330.820 -14.462 75.051" euler="-5.37 -1.70 176.00" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_071_1" type="ellipsoid" size="1.742 1.413 1.037" pos="335.597 -12.198 75.261" euler="20.85 19.64 354.68" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_071_2" type="ellipsoid" size="2.263 1.398 1.368" pos="331.455 -14.154 72.515" euler="16.48 18.86 236.41" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_072_0" type="capsule" fromto="347.975 -17.696 73.739 346.817 -19.527 86.978" size="0.125" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_072_1" type="capsule" fromto="348.443 -17.729 74.177 349.649 -18.460 86.678" size="0.107" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_072_2" type="capsule" fromto="348.030 -16.972 73.771 347.892 -15.711 84.889" size="0.128" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_072_0" type="ellipsoid" size="1.553 1.340 1.288" pos="346.875 -19.743 88.647" euler="-18.30 -15.17 264.57" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_072_1" type="ellipsoid" size="1.506 1.773 1.369" pos="350.345 -18.564 87.541" euler="-21.22 0.07 320.53" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_072_2" type="ellipsoid" size="1.765 1.239 1.364" pos="347.642 -14.791 84.182" euler="7.10 -14.95 486.76" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_073_0" type="capsule" fromto="360.820 -12.092 85.723 360.028 -12.540 97.045" size="0.108" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_073_1" type="capsule" fromto="361.818 -11.626 86.711 363.335 -11.059 99.487" size="0.127" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_073_0" type="ellipsoid" size="2.152 1.605 1.281" pos="359.758 -12.879 98.948" euler="-8.64 -21.36 199.32" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_073_1" type="ellipsoid" size="2.060 2.250 1.187" pos="364.262 -10.846 100.111" euler="6.52 -11.05 375.84" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_074_0" type="capsule" fromto="377.704 -17.684 107.688 377.823 -16.223 118.395" size="0.129" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_074_1" type="capsule" fromto="377.538 -18.682 107.780 377.083 -20.379 119.884" size="0.121" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_074_0" type="ellipsoid" size="1.773 1.388 1.103" pos="378.253 -15.188 120.258" euler="9.65 19.50 81.64" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_074_1" type="ellipsoid" size="1.781 1.099 1.462" pos="377.187 -20.854 120.335" euler="19.38 3.18 288.57" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_074_2" type="ellipsoid" size="1.297 1.094 1.533" pos="377.973 -16.189 117.416" euler="-18.28 4.89 59.08" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_075_0" type="capsule" fromto="388.257 -14.979 119.476 386.783 -16.111 130.203" size="0.113" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_075_1" type="capsule" fromto="388.744 -14.831 119.957 390.332 -14.772 130.172" size="0.113" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_075_0" type="ellipsoid" size="2.068 2.250 1.516" pos="386.298 -15.936 131.951" euler="-20.55 -1.54 185.55" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_075_1" type="ellipsoid" size="2.049 1.675 1.426" pos="391.138 -14.462 130.664" euler="-20.86 5.10 352.16" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_075_2" type="ellipsoid" size="2.601 1.540 1.065" pos="386.599 -16.629 131.065" euler="15.00 -10.01 240.96" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_076_0" type="capsule" fromto="-32.185 0.940 111.065 -30.865 0.251 122.128" size="0.121" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_076_1" type="capsule" fromto="-32.864 1.607 111.296 -33.662 3.584 122.815" size="0.120" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_076_2" type="capsule" fromto="-32.772 0.966 111.231 -33.050 -0.008 122.956" size="0.133" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_076_0" type="ellipsoid" size="1.983 1.176 1.400" pos="-30.094 0.186 123.528" euler="16.85 -11.33 329.82" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_076_1" type="ellipsoid" size="1.550 1.690 1.122" pos="-33.773 4.440 124.058" euler="-15.43 15.59 506.37" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_077_0" type="capsule" fromto="346.509 -6.170 71.346 345.127 -8.019 84.522" size="0.135" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_077_1" type="capsule" fromto="346.912 -5.608 71.581 347.610 -4.586 83.908" size="0.102" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_077_0" type="ellipsoid" size="1.641 1.272 1.379" pos="344.897 -8.190 86.605" euler="-14.79 19.03 245.67" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_077_1" type="ellipsoid" size="1.250 1.344 1.435" pos="347.927 -3.970 85.062" euler="11.71 12.80 449.77" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_077_2" type="ellipsoid" size="1.813 1.050 1.058" pos="344.383 -8.137 84.466" euler="16.59 5.02 251.88" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_078_0" type="capsule" fromto="365.802 -0.739 87.446 364.696 -0.873 100.026" size="0.105" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_078_1" type="capsule" fromto="366.628 -0.570 88.323 367.875 -0.261 101.868" size="0.101" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_078_0" type="ellipsoid" size="1.288 1.639 0.969" pos="363.634 -0.510 101.986" euler="17.15 16.79 179.40" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_078_1" type="ellipsoid" size="1.498 1.386 1.325" pos="368.837 -0.452 102.613" euler="-4.76 6.41 346.98" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_078_2" type="ellipsoid" size="1.930 1.054 1.170" pos="364.182 -0.726 100.665" euler="-12.78 -21.40 177.91" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_079_0" type="capsule" fromto="372.816 -2.497 96.289 371.623 -1.850 108.592" size="0.126" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_079_1" type="capsule" fromto="373.452 -2.869 97.200 374.201 -3.318 108.324" size="0.128" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_079_0" type="ellipsoid" size="1.611 1.510 1.519" pos="370.978 -1.641 110.342" euler="8.02 -2.61 144.56" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_079_1" type="ellipsoid" size="1.408 1.583 1.362" pos="374.845 -3.706 109.664" euler="-15.45 -15.80 330.84" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_080_0" type="capsule" fromto="390.691 2.072 113.492 391.555 1.539 124.771" size="0.104" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_080_1" type="capsule" fromto="390.265 2.632 112.846 390.025 4.693 125.048" size="0.108" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_080_2" type="capsule" fromto="389.988 1.918 113.031 389.033 0.719 126.731" size="0.144" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_080_0" type="ellipsoid" size="1.668 1.050 1.223" pos="391.640 1.348 126.686" euler="1.01 6.02 348.34" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_080_1" type="ellipsoid" size="1.394 1.485 1.540" pos="389.743 4.791 126.016" euler="21.47 -10.06 440.81" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_080_2" type="ellipsoid" size="1.710 1.106 1.472" pos="388.237 0.130 126.033" euler="-18.90 15.37 605.09" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_081_0" type="capsule" fromto="430.878 -4.061 138.380 429.383 -4.022 151.508" size="0.140" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_081_1" type="capsule" fromto="431.298 -3.996 138.493 432.887 -3.461 150.929" size="0.107" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_081_0" type="ellipsoid" size="1.712 2.079 1.328" pos="428.482 -3.570 153.270" euler="-0.50 3.69 178.76" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_081_1" type="ellipsoid" size="2.531 1.374 1.441" pos="432.864 -3.790 151.706" euler="-11.53 3.04 354.92" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_081_2" type="ellipsoid" size="2.145 1.895 1.488" pos="428.686 -3.864 150.794" euler="-20.26 12.12 149.30" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_082_0" type="capsule" fromto="275.414 16.370 38.961 273.411 16.971 51.878" size="0.123" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_082_1" type="capsule" fromto="276.309 16.138 38.841 277.794 15.863 50.006" size="0.142" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_082_0" type="ellipsoid" size="2.015 1.677 1.152" pos="273.342 17.633 53.165" euler="14.02 5.10 160.86" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_082_1" type="ellipsoid" size="1.411 1.637 1.114" pos="278.500 15.664 50.632" euler="14.04 0.18 352.83" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_083_0" type="capsule" fromto="334.844 7.931 59.612 334.136 7.244 69.511" size="0.121" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_083_1" type="capsule" fromto="335.193 8.305 59.746 336.049 9.301 69.652" size="0.126" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_083_0" type="ellipsoid" size="2.053 1.807 1.411" pos="333.920 6.681 71.253" euler="-11.96 9.11 213.71" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_083_1" type="ellipsoid" size="1.708 1.234 0.975" pos="336.721 9.560 70.440" euler="3.33 21.36 387.84" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_083_2" type="ellipsoid" size="2.191 1.418 1.092" pos="334.081 6.374 69.483" euler="11.41 -19.18 255.97" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_084_0" type="capsule" fromto="349.968 14.721 66.916 349.271 16.225 76.524" size="0.129" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_084_1" type="capsule" fromto="349.796 14.341 66.959 348.231 13.478 77.448" size="0.138" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_084_2" type="capsule" fromto="350.346 14.454 67.304 351.891 14.232 77.509" size="0.127" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_084_0" type="ellipsoid" size="1.777 2.141 1.218" pos="349.564 16.577 78.112" euler="4.57 15.23 146.81" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_084_1" type="ellipsoid" size="2.424 2.011 0.972" pos="347.241 12.912 76.849" euler="-3.07 -0.41 186.71" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_084_2" type="ellipsoid" size="2.403 2.250 1.465" pos="352.779 14.666 77.579" euler="5.30 2.20 332.75" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_085_0" type="capsule" fromto="447.840 12.912 134.319 447.988 13.703 144.467" size="0.133" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_085_1" type="capsule" fromto="447.538 11.996 134.703 446.936 10.703 145.700" size="0.101" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_085_0" type="ellipsoid" size="1.672 1.515 1.414" pos="448.338 14.221 145.845" euler="-1.39 -16.41 58.41" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_085_1" type="ellipsoid" size="2.393 1.720 1.294" pos="446.476 9.766 146.790" euler="-0.29 -11.37 240.13" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_086_0" type="capsule" fromto="-173.384 22.212 143.257 -172.186 22.532 154.015" size="0.114" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_086_1" type="capsule" fromto="-174.448 21.880 143.155 -175.227 21.605 153.830" size="0.114" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_086_0" type="ellipsoid" size="2.214 1.982 1.202" pos="-171.295 22.601 156.069" euler="18.99 -3.49 -18.77" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_086_1" type="ellipsoid" size="2.201 2.250 1.212" pos="-175.442 21.184 154.942" euler="14.86 -18.29 199.99" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_086_2" type="ellipsoid" size="2.485 1.774 1.082" pos="-172.009 23.143 154.186" euler="-14.09 -12.89 32.86" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_087_0" type="capsule" fromto="-46.794 25.485 118.352 -47.978 26.106 132.201" size="0.136" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_087_1" type="capsule" fromto="-45.901 25.134 118.026 -44.649 24.820 130.090" size="0.140" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_087_0" type="ellipsoid" size="1.615 1.247 1.468" pos="-48.096 25.926 133.836" euler="-2.25 -18.58 128.73" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_087_1" type="ellipsoid" size="1.703 1.304 1.302" pos="-43.606 24.625 130.473" euler="21.87 20.52 361.10" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_087_2" type="ellipsoid" size="1.759 1.503 1.387" pos="-48.198 25.893 132.963" euler="15.49 -10.25 175.91" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_088_0" type="capsule" fromto="263.806 27.331 43.896 264.153 28.876 58.233" size="0.136" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_088_1" type="capsule" fromto="263.470 26.537 43.661 262.395 24.979 55.592" size="0.133" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_088_2" type="capsule" fromto="264.096 26.590 43.557 265.842 25.310 57.273" size="0.134" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_088_0" type="ellipsoid" size="2.369 1.772 1.094" pos="264.230 29.464 59.937" euler="-3.07 -20.16 47.20" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_088_1" type="ellipsoid" size="2.419 1.780 1.390" pos="262.327 24.086 56.485" euler="8.43 4.09 201.96" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_089_0" type="capsule" fromto="275.200 30.178 42.730 277.271 29.827 54.524" size="0.114" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_089_1" type="capsule" fromto="274.495 30.281 42.905 273.474 30.387 54.379" size="0.121" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_089_0" type="ellipsoid" size="2.057 1.588 1.292" pos="278.289 30.020 56.225" euler="-16.81 -4.81 7.15" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_089_1" type="ellipsoid" size="2.069 1.330 1.277" pos="272.426 30.480 55.163" euler="-15.16 -4.00 162.13" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_089_2" type="ellipsoid" size="2.199 1.572 1.537" pos="278.119 29.444 55.256" euler="-18.79 -8.85 -8.68" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_090_0" type="capsule" fromto="291.749 28.598 40.439 290.922 28.860 51.422" size="0.104" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_090_1" type="capsule" fromto="292.697 28.308 40.391 294.193 27.861 51.630" size="0.132" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_090_0" type="ellipsoid" size="1.844 1.571 1.430" pos="290.402 29.194 52.533" euler="-4.15 4.01 196.91" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_090_1" type="ellipsoid" size="1.637 1.279 1.424" pos="294.209 27.639 52.939" euler="15.58 -12.69 365.33" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_090_2" type="ellipsoid" size="1.499 1.707 1.497" pos="290.855 28.756 50.399" euler="-1.61 3.12 169.35" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_091_0" type="capsule" fromto="305.304 27.130 41.931 304.149 27.645 55.350" size="0.136" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_091_1" type="capsule" fromto="306.403 26.922 42.240 307.767 27.011 54.295" size="0.135" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_091_0" type="ellipsoid" size="2.136 1.771 1.349" pos="303.445 28.390 57.790" euler="12.81 18.26 165.77" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_091_1" type="ellipsoid" size="1.579 1.578 1.391" pos="308.007 26.700 56.270" euler="15.79 4.61 375.51" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_092_0" type="capsule" fromto="477.794 24.770 138.585 479.553 25.219 152.074" size="0.121" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_092_1" type="capsule" fromto="476.847 24.842 138.108 476.025 25.259 150.932" size="0.129" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_092_2" type="capsule" fromto="477.375 24.342 138.622 478.195 22.306 150.477" size="0.134" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_092_0" type="ellipsoid" size="2.080 1.840 1.180" pos="479.696 25.845 153.275" euler="-7.23 17.37 16.92" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_092_1" type="ellipsoid" size="2.567 1.679 1.011" pos="475.518 25.528 152.383" euler="7.43 -10.66 183.84" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_092_2" type="ellipsoid" size="1.902 1.390 1.134" pos="478.556 21.508 149.427" euler="-8.70 -6.93 265.02" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_093_0" type="capsule" fromto="-202.251 37.229 151.378 -201.556 35.618 162.390" size="0.120" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_093_1" type="capsule" fromto="-202.723 38.221 151.893 -203.695 40.076 163.453" size="0.114" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_093_0" type="ellipsoid" size="2.055 1.890 1.072" pos="-201.677 35.583 164.034" euler="-18.38 9.97 321.43" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_093_1" type="ellipsoid" size="1.813 1.799 1.549" pos="-203.773 40.302 164.998" euler="-20.79 18.21 486.36" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_093_2" type="ellipsoid" size="1.996 2.250 0.985" pos="-200.972 35.419 160.971" euler="12.48 11.84 293.17" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_094_0" type="capsule" fromto="335.736 38.818 51.001 334.089 38.738 62.857" size="0.112" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_094_1" type="capsule" fromto="336.848 38.900 51.449 338.170 39.032 62.756" size="0.145" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_094_0" type="ellipsoid" size="1.447 1.173 1.430" pos="333.108 38.270 64.973" euler="-13.05 -13.54 192.45" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_094_1" type="ellipsoid" size="1.391 1.153 1.176" pos="339.051 39.200 63.355" euler="-21.41 -1.02 392.89" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_095_0" type="capsule" fromto="366.302 38.977 68.392 366.702 41.007 79.840" size="0.117" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_095_1" type="capsule" fromto="366.095 38.313 68.625 365.330 37.066 79.765" size="0.101" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_095_0" type="ellipsoid" size="1.585 1.062 1.105" pos="367.294 41.071 80.996" euler="-8.80 19.45 107.75" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_095_1" type="ellipsoid" size="1.333 1.050 1.384" pos="364.932 36.408 80.605" euler="7.48 6.42 257.35" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_095_2" type="ellipsoid" size="1.269 1.050 1.281" pos="367.261 41.532 79.242" euler="7.93 6.19 76.67" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_096_0" type="capsule" fromto="420.885 42.360 100.506 421.737 42.297 112.548" size="0.136" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_096_1" type="capsule" fromto="420.217 42.676 99.719 419.768 43.759 112.441" size="0.136" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_096_2" type="capsule" fromto="420.312 41.993 100.289 420.267 41.033 111.986" size="0.137" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_096_0" type="ellipsoid" size="2.317 1.373 1.129" pos="422.469 42.309 115.039" euler="8.76 0.70 -13.52" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_096_1" type="ellipsoid" size="2.206 2.117 1.142" pos="419.875 44.117 114.250" euler="15.99 -16.01 86.18" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_096_2" type="ellipsoid" size="2.490 1.734 1.519" pos="420.449 40.403 110.561" euler="10.05 -20.53 236.21" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_097_0" type="capsule" fromto="-183.150 55.254 152.022 -182.043 54.382 165.500" size="0.122" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_097_1" type="capsule" fromto="-183.924 55.829 152.210 -185.919 57.175 165.648" size="0.137" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_097_0" type="ellipsoid" size="2.582 2.182 1.322" pos="-181.949 54.460 167.340" euler="16.69 5.72 309.50" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_097_1" type="ellipsoid" size="1.932 2.194 1.384" pos="-186.627 57.352 166.553" euler="-1.91 13.18 516.07" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_098_0" type="capsule" fromto="330.750 53.862 48.970 331.857 54.939 59.447" size="0.144" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_098_1" type="capsule" fromto="330.364 53.593 48.862 328.936 52.948 58.305" size="0.110" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_098_0" type="ellipsoid" size="1.864 1.411 1.163" pos="331.805 55.302 60.529" euler="-11.80 13.42 71.26" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_098_1" type="ellipsoid" size="1.904 1.714 1.058" pos="328.951 52.410 58.253" euler="14.55 9.45 190.29" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_098_2" type="ellipsoid" size="1.451 1.443 1.535" pos="332.540 55.608 59.106" euler="-15.42 15.40 12.32" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_099_0" type="capsule" fromto="350.709 53.919 55.162 348.680 53.853 66.473" size="0.136" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_099_1" type="capsule" fromto="351.680 54.113 55.521 353.073 54.617 65.292" size="0.109" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_099_0" type="ellipsoid" size="1.488 1.281 1.130" pos="348.300 53.474 67.725" euler="-18.44 14.87 215.03" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_099_1" type="ellipsoid" size="1.821 1.179 1.366" pos="353.951 55.276 66.071" euler="-16.79 8.75 406.49" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_099_2" type="ellipsoid" size="1.671 1.526 1.417" pos="348.211 53.535 65.197" euler="-10.17 -0.57 156.98" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_100_0" type="capsule" fromto="359.357 49.550 59.916 358.430 49.151 69.365" size="0.110" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_100_1" type="capsule" fromto="360.191 49.475 60.332 361.068 48.738 69.804" size="0.121" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_100_2" type="capsule" fromto="359.819 50.289 59.891 359.760 51.328 70.805" size="0.107" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_100_0" type="ellipsoid" size="1.373 1.456 1.057" pos="357.752 49.267 71.337" euler="21.62 -11.15 237.99" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_100_1" type="ellipsoid" size="1.793 1.512 1.503" pos="361.391 48.136 70.742" euler="0.69 21.83 298.76" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_101_0" type="capsule" fromto="391.303 52.696 70.205 389.926 51.513 80.855" size="0.108" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_101_1" type="capsule" fromto="391.765 52.944 70.258 392.544 53.027 81.026" size="0.139" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_101_0" type="ellipsoid" size="1.567 1.915 1.295" pos="389.927 51.516 82.027" euler="-2.70 -10.85 239.37" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_101_1" type="ellipsoid" size="2.188 1.873 1.129" pos="393.038 53.017 81.973" euler="-14.45 -19.82 369.79" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_101_2" type="ellipsoid" size="2.217 1.944 1.446" pos="389.661 51.049 79.961" euler="-6.90 17.31 251.66" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_102_0" type="capsule" fromto="407.001 49.572 83.049 408.085 49.048 94.118" size="0.144" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_102_1" type="capsule" fromto="406.095 49.787 82.114 404.127 49.780 93.016" size="0.142" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_102_0" type="ellipsoid" size="2.650 1.847 1.509" pos="408.779 48.907 96.294" euler="-2.01 2.84 301.57" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_102_1" type="ellipsoid" size="2.650 1.939 1.055" pos="403.839 50.001 93.778" euler="-1.49 -11.72 533.55" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_102_2" type="ellipsoid" size="2.263 2.043 1.235" pos="408.136 48.315 94.683" euler="9.10 -0.58 333.36" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_103_0" type="capsule" fromto="488.753 52.597 125.346 488.161 51.403 138.018" size="0.124" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_103_1" type="capsule" fromto="488.842 53.442 124.752 488.638 54.597 135.203" size="0.128" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_103_0" type="ellipsoid" size="1.945 1.836 1.128" pos="488.241 50.392 140.093" euler="1.63 8.74 241.40" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_103_1" type="ellipsoid" size="2.557 1.567 1.466" pos="488.408 54.911 136.011" euler="-4.35 -20.11 479.06" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_104_0" type="capsule" fromto="-171.141 71.502 151.126 -172.174 71.082 160.895" size="0.108" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_104_1" type="capsule" fromto="-170.361 71.399 151.029 -169.817 70.728 160.492" size="0.125" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_104_2" type="capsule" fromto="-170.649 71.939 151.078 -170.890 73.617 160.713" size="0.126" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_104_0" type="ellipsoid" size="2.152 1.841 1.170" pos="-172.703 70.760 162.234" euler="-17.86 21.38 169.75" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_104_1" type="ellipsoid" size="1.795 1.898 1.420" pos="-169.733 70.419 160.748" euler="-4.33 12.54 320.62" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_104_2" type="ellipsoid" size="2.393 1.773 1.022" pos="-170.814 74.498 160.769" euler="10.63 17.61 458.91" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_105_0" type="capsule" fromto="219.613 66.834 70.457 218.610 66.832 80.823" size="0.104" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_105_1" type="capsule" fromto="220.418 66.798 70.354 222.056 66.680 81.107" size="0.112" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_105_0" type="ellipsoid" size="1.923 1.674 1.260" pos="217.905 66.573 81.579" euler="1.29 0.73 202.08" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_105_1" type="ellipsoid" size="2.001 1.299 1.098" pos="222.570 66.994 80.961" euler="11.76 11.90 387.41" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_105_2" type="ellipsoid" size="1.623 1.846 1.342" pos="217.860 67.102 78.869" euler="0.04 -8.02 185.65" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_106_0" type="capsule" fromto="324.158 66.897 51.371 325.467 67.803 63.907" size="0.110" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_106_1" type="capsule" fromto="323.662 66.669 51.333 321.801 66.417 63.342" size="0.121" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_106_0" type="ellipsoid" size="2.416 1.686 1.121" pos="325.742 68.079 66.368" euler="-11.16 -7.37 8.08" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_106_1" type="ellipsoid" size="1.991 2.250 1.363" pos="321.716 66.490 62.939" euler="-8.31 -5.93 184.59" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_107_0" type="capsule" fromto="363.184 63.981 56.880 361.989 62.816 69.382" size="0.138" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_107_1" type="capsule" fromto="363.875 64.564 56.836 365.570 65.714 69.234" size="0.124" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_107_0" type="ellipsoid" size="1.745 1.520 1.321" pos="361.850 62.046 70.617" euler="14.82 -2.14 201.84" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_107_1" type="ellipsoid" size="1.783 1.585 1.270" pos="365.817 65.613 70.269" euler="-17.01 -2.29 391.25" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_107_2" type="ellipsoid" size="1.894 1.773 1.361" pos="361.323 62.152 68.249" euler="16.83 7.62 242.19" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_108_0" type="capsule" fromto="373.502 69.860 56.561 374.682 71.455 67.331" size="0.115" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_108_1" type="capsule" fromto="372.978 69.460 56.628 371.149 69.597 67.017" size="0.104" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_108_2" type="capsule" fromto="373.135 68.915 56.825 372.902 66.822 68.581" size="0.128" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_108_0" type="ellipsoid" size="1.504 1.401 0.976" pos="375.419 71.813 68.429" euler="-3.47 -6.36 54.60" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_108_1" type="ellipsoid" size="1.406 1.410 1.528" pos="371.034 70.091 67.844" euler="-10.06 0.68 204.16" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_108_2" type="ellipsoid" size="1.363 1.284 1.071" pos="372.404 66.187 68.405" euler="17.04 -1.66 233.31" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_109_0" type="capsule" fromto="435.208 68.839 90.989 436.650 67.233 103.607" size="0.100" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_109_1" type="capsule" fromto="434.528 69.602 90.084 433.863 70.353 101.335" size="0.127" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_109_0" type="ellipsoid" size="2.352 1.351 1.207" pos="436.652 66.871 105.587" euler="8.28 7.47 287.95" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_109_1" type="ellipsoid" size="2.054 1.336 1.278" pos="433.013 70.698 102.782" euler="-1.90 -8.60 513.38" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_110_0" type="capsule" fromto="308.856 80.281 54.968 310.251 78.894 66.317" size="0.139" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_110_1" type="capsule" fromto="308.545 80.856 55.006 308.135 82.457 66.652" size="0.135" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_110_0" type="ellipsoid" size="2.360 1.768 1.038" pos="311.096 78.412 67.760" euler="-14.19 -3.88 307.79" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_110_1" type="ellipsoid" size="1.578 1.251 1.192" pos="307.611 83.181 68.261" euler="6.38 13.88 482.67" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_110_2" type="ellipsoid" size="1.670 1.420 1.408" pos="311.119 78.667 66.625" euler="16.56 -18.76 345.19" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_111_0" type="capsule" fromto="337.895 79.696 53.467 337.546 81.017 65.373" size="0.102" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_111_1" type="capsule" fromto="338.067 78.846 53.369 338.232 77.770 65.978" size="0.108" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_111_0" type="ellipsoid" size="2.276 1.804 1.223" pos="337.074 81.088 66.496" euler="3.24 5.40 128.29" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_111_1" type="ellipsoid" size="2.650 2.250 1.098" pos="338.550 77.070 66.285" euler="12.09 -11.20 292.44" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_111_2" type="ellipsoid" size="2.547 2.100 1.539" pos="337.311 81.819 65.641" euler="-9.71 -18.36 132.31" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_112_0" type="capsule" fromto="349.646 85.613 53.575 351.302 85.031 64.443" size="0.129" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_112_1" type="capsule" fromto="349.423 86.134 53.613 349.897 87.334 64.878" size="0.130" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_112_2" type="capsule" fromto="349.007 85.542 53.598 347.340 84.246 65.003" size="0.117" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_112_0" type="ellipsoid" size="2.094 1.811 1.467" pos="352.168 84.742 65.873" euler="-0.17 18.52 369.15" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_112_1" type="ellipsoid" size="1.528 1.677 1.220" pos="349.968 88.385 65.790" euler="-19.11 -0.25 445.38" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_113_0" type="capsule" fromto="361.090 84.043 53.379 358.849 84.312 66.197" size="0.109" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_113_1" type="capsule" fromto="362.012 83.731 53.411 362.937 83.238 65.200" size="0.126" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_113_0" type="ellipsoid" size="1.862 1.700 1.445" pos="358.747 84.514 68.506" euler="16.20 5.84 173.34" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_113_1" type="ellipsoid" size="1.713 1.490 1.306" pos="363.307 82.486 66.895" euler="-18.67 -21.55 319.34" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_113_2" type="ellipsoid" size="1.490 1.707 1.432" pos="357.764 83.927 67.002" euler="-21.39 -0.51 145.19" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_114_0" type="capsule" fromto="402.574 84.436 63.750 403.362 85.570 73.805" size="0.143" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_114_1" type="capsule" fromto="402.189 84.030 63.635 400.749 83.002 73.639" size="0.125" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_114_0" type="ellipsoid" size="2.319 1.591 1.161" pos="403.413 85.598 74.580" euler="-4.68 16.47 43.48" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_114_1" type="ellipsoid" size="2.376 1.659 0.969" pos="400.420 82.895 74.088" euler="-5.81 11.64 242.47" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_114_2" type="ellipsoid" size="2.531 2.250 1.440" pos="403.831 85.809 72.118" euler="-7.00 16.69 36.97" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_115_0" type="capsule" fromto="434.265 80.901 82.746 435.095 81.117 94.942" size="0.110" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_115_1" type="capsule" fromto="433.589 80.928 82.393 432.232 81.296 94.840" size="0.114" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_115_0" type="ellipsoid" size="1.747 1.563 0.951" pos="435.634 81.193 95.811" euler="16.65 14.65 343.72" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_115_1" type="ellipsoid" size="1.729 1.473 1.338" pos="431.557 81.544 95.630" euler="-8.33 -18.34 544.93" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_116_0" type="capsule" fromto="448.447 81.539 88.525 447.932 83.561 101.210" size="0.108" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_116_1" type="capsule" fromto="448.326 81.116 88.741 446.376 79.770 103.044" size="0.100" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_116_2" type="capsule" fromto="448.987 81.118 89.003 449.864 80.869 100.733" size="0.104" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_116_0" type="ellipsoid" size="1.296 1.713 1.477" pos="448.074 84.625 103.571" euler="-18.41 20.25 77.51" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_116_1" type="ellipsoid" size="1.946 1.175 1.191" pos="446.223 79.573 104.232" euler="14.78 -5.60 201.98" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_116_2" type="ellipsoid" size="1.698 1.214 0.956" pos="450.470 80.777 99.581" euler="-0.53 5.88 368.07" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_117_0" type="capsule" fromto="517.584 77.600 112.453 519.655 77.115 124.435" size="0.119" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_117_1" type="capsule" fromto="516.634 77.772 112.288 515.195 77.965 123.972" size="0.137" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_117_0" type="ellipsoid" size="2.564 2.250 1.280" pos="520.570 77.063 126.713" euler="6.09 4.61 15.57" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_117_1" type="ellipsoid" size="2.385 1.746 1.315" pos="514.504 78.413 125.069" euler="-20.12 11.09 201.70" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_117_2" type="ellipsoid" size="2.577 2.250 1.336" pos="520.164 77.294 125.846" euler="-4.50 -13.82 -8.26" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_118_0" type="capsule" fromto="-167.674 100.140 150.050 -168.712 99.533 160.811" size="0.131" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_118_1" type="capsule" fromto="-167.251 100.508 150.026 -166.409 101.782 160.789" size="0.109" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_118_0" type="ellipsoid" size="1.621 1.487 1.175" pos="-169.321 99.409 162.510" euler="14.20 10.97 179.34" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_118_1" type="ellipsoid" size="1.659 2.011 1.530" pos="-166.017 102.557 160.592" euler="-5.16 -2.56 399.72" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_119_0" type="capsule" fromto="309.692 98.474 55.006 310.050 99.276 67.485" size="0.134" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_119_1" type="capsule" fromto="309.293 97.640 54.963 308.516 96.123 67.205" size="0.104" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_119_0" type="ellipsoid" size="1.918 1.821 1.329" pos="309.944 100.018 69.072" euler="-21.95 -6.81 99.56" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_119_1" type="ellipsoid" size="1.579 1.729 0.973" pos="308.324 96.135 68.192" euler="9.40 -17.58 263.89" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_119_2" type="ellipsoid" size="1.555 1.387 1.149" pos="310.542 100.004 66.879" euler="-6.55 -19.16 53.44" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_120_0" type="capsule" fromto="343.972 93.330 54.707 345.254 94.099 66.284" size="0.117" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_120_1" type="capsule" fromto="343.059 93.219 54.779 341.173 93.814 65.898" size="0.141" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_120_2" type="capsule" fromto="343.587 92.688 54.653 343.748 91.504 65.136" size="0.126" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_120_0" type="ellipsoid" size="2.501 2.250 1.531" pos="346.072 93.976 68.608" euler="20.11 6.77 34.92" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_120_1" type="ellipsoid" size="2.650 1.753 1.464" pos="340.729 93.459 65.929" euler="20.61 15.20 175.75" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_120_2" type="ellipsoid" size="2.070 2.250 1.226" pos="343.355 91.302 65.665" euler="-17.99 -7.65 297.96" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_121_0" type="capsule" fromto="489.573 96.144 92.873 490.438 96.496 102.380" size="0.141" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_121_1" type="capsule" fromto="488.545 95.895 92.710 487.824 95.807 101.670" size="0.136" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_121_0" type="ellipsoid" size="1.910 1.752 0.978" pos="490.500 96.216 103.046" euler="-19.48 8.60 -9.47" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_121_1" type="ellipsoid" size="1.911 1.811 1.227" pos="487.526 96.268 100.897" euler="21.44 -5.87 152.42" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_122_0" type="capsule" fromto="358.139 112.048 56.675 358.931 110.566 67.680" size="0.143" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_122_1" type="capsule" fromto="357.702 112.748 56.900 356.719 114.220 69.488" size="0.128" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_122_0" type="ellipsoid" size="2.377 2.098 1.103" pos="358.742 110.087 69.419" euler="8.41 10.03 301.48" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_122_1" type="ellipsoid" size="2.213 1.547 1.421" pos="356.708 115.068 70.729" euler="-20.63 13.84 504.65" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_122_2" type="ellipsoid" size="2.440 1.541 1.486" pos="359.061 110.004 67.557" euler="-7.99 -2.30 301.55" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_123_0" type="capsule" fromto="376.566 111.626 56.185 377.533 110.261 67.992" size="0.131" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_123_1" type="capsule" fromto="376.272 112.324 56.290 376.375 114.379 69.936" size="0.136" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_123_0" type="ellipsoid" size="1.683 1.590 1.399" pos="377.391 109.670 69.099" euler="18.13 -3.90 278.65" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_123_1" type="ellipsoid" size="1.652 1.341 1.363" pos="376.145 114.941 70.419" euler="-18.72 10.60 479.07" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_123_2" type="ellipsoid" size="1.597 1.050 1.014" pos="378.254 110.041 67.512" euler="-14.11 -18.47 273.47" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_124_0" type="capsule" fromto="443.147 108.334 72.025 442.878 106.094 84.398" size="0.111" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_124_1" type="capsule" fromto="443.428 108.876 71.897 445.132 108.701 82.985" size="0.137" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_124_2" type="capsule" fromto="443.020 109.125 71.682 442.328 109.932 83.555" size="0.131" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_124_0" type="ellipsoid" size="1.831 1.949 1.021" pos="442.299 105.120 87.064" euler="-6.59 12.10 255.37" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_124_1" type="ellipsoid" size="1.931 1.519 0.957" pos="445.690 108.497 83.796" euler="-16.15 -20.89 322.24" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_125_0" type="capsule" fromto="458.046 112.592 76.001 456.453 113.612 87.885" size="0.113" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_125_1" type="capsule" fromto="458.898 112.062 76.443 460.756 110.950 88.570" size="0.109" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_125_0" type="ellipsoid" size="1.501 1.178 1.507" pos="455.697 114.021 89.836" euler="-9.65 -1.36 163.59" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_125_1" type="ellipsoid" size="1.453 1.360 1.485" pos="461.612 110.747 88.981" euler="-1.38 1.88 311.39" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_125_2" type="ellipsoid" size="1.607 1.345 1.105" pos="455.710 113.413 88.190" euler="-19.37 -10.24 153.91" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_126_0" type="capsule" fromto="491.218 109.036 85.800 491.964 108.159 97.343" size="0.132" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_126_1" type="capsule" fromto="490.850 109.636 85.457 490.540 111.069 98.121" size="0.136" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_126_0" type="ellipsoid" size="2.470 2.110 1.058" pos="492.375 108.212 98.690" euler="8.43 18.86 280.76" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_126_1" type="ellipsoid" size="1.903 1.749 1.530" pos="490.014 111.975 99.725" euler="16.02 8.59 448.40" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_126_2" type="ellipsoid" size="1.852 1.361 1.297" pos="492.562 107.981 97.413" euler="-18.96 -14.17 301.69" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_127_0" type="capsule" fromto="513.940 109.761 90.539 512.357 108.544 101.982" size="0.134" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_127_1" type="capsule" fromto="514.561 110.408 90.402 515.120 111.421 101.755" size="0.134" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_127_0" type="ellipsoid" size="1.631 1.371 1.174" pos="512.351 107.866 103.657" euler="16.11 -5.14 251.41" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_127_1" type="ellipsoid" size="1.832 1.864 1.222" pos="514.893 111.820 102.891" euler="-21.67 9.84 442.88" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_128_0" type="capsule" fromto="330.684 120.298 63.216 329.962 120.720 74.855" size="0.119" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_128_1" type="capsule" fromto="331.015 119.651 63.007 331.276 117.795 74.084" size="0.143" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_128_2" type="capsule" fromto="331.292 120.402 63.187 332.512 121.308 74.528" size="0.143" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_128_0" type="ellipsoid" size="2.267 1.748 1.263" pos="329.335 121.372 76.919" euler="13.76 -19.27 160.30" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_128_1" type="ellipsoid" size="2.142 2.123 1.288" pos="330.993 117.201 74.723" euler="-1.40 -9.49 306.42" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_128_2" type="ellipsoid" size="2.546 1.418 1.265" pos="333.491 121.995 74.523" euler="-18.22 2.32 363.31" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_129_0" type="capsule" fromto="430.127 124.169 67.043 429.892 121.852 79.978" size="0.134" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_129_1" type="capsule" fromto="430.165 124.901 67.055 430.098 125.973 78.195" size="0.116" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_129_0" type="ellipsoid" size="2.092 2.097 1.319" pos="430.289 120.874 82.022" euler="16.73 -7.67 250.99" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_129_1" type="ellipsoid" size="1.674 1.806 1.374" pos="429.814 126.253 79.172" euler="7.47 8.94 418.92" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_129_2" type="ellipsoid" size="1.803 2.250 1.207" pos="429.343 121.450 80.014" euler="-9.95 -1.01 297.19" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_130_0" type="capsule" fromto="513.183 122.126 87.589 514.771 122.673 99.159" size="0.106" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_130_1" type="capsule" fromto="512.463 121.605 87.513 511.300 120.359 100.630" size="0.141" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_130_0" type="ellipsoid" size="1.633 1.079 1.399" pos="514.842 122.583 100.963" euler="9.37 1.90 42.06" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_130_1" type="ellipsoid" size="1.546 1.601 1.472" pos="511.074 120.330 100.949" euler="10.25 19.99 218.19" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_131_0" type="capsule" fromto="-96.132 136.351 142.791 -96.804 134.711 155.146" size="0.136" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_131_1" type="capsule" fromto="-95.855 136.644 142.793 -94.814 137.153 154.093" size="0.120" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_131_0" type="ellipsoid" size="1.881 2.016 1.202" pos="-97.109 134.439 157.363" euler="12.01 -17.68 269.66" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_131_1" type="ellipsoid" size="1.601 1.390 1.453" pos="-94.234 136.883 155.164" euler="-21.18 -4.50 401.41" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_131_2" type="ellipsoid" size="2.127 1.379 1.443" pos="-96.785 134.639 156.020" euler="-12.24 -15.73 222.34" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_132_0" type="capsule" fromto="-59.271 137.649 148.284 -59.046 138.748 158.875" size="0.131" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_132_1" type="capsule" fromto="-59.617 137.129 148.125 -61.090 136.262 158.093" size="0.110" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_132_2" type="capsule" fromto="-59.216 137.096 148.182 -58.245 135.643 159.341" size="0.117" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_132_0" type="ellipsoid" size="1.507 1.625 1.231" pos="-59.145 139.373 159.834" euler="-21.82 -16.30 45.60" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_132_1" type="ellipsoid" size="2.281 2.035 1.157" pos="-61.671 136.195 158.503" euler="-6.83 -0.60 202.44" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_132_2" type="ellipsoid" size="2.208 1.364 1.092" pos="-57.554 134.829 158.179" euler="-21.66 4.23 280.21" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_133_0" type="capsule" fromto="261.530 140.931 75.730 261.383 141.777 87.228" size="0.108" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_133_1" type="capsule" fromto="261.746 140.179 75.597 262.480 138.659 86.486" size="0.125" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_133_0" type="ellipsoid" size="2.650 2.043 0.973" pos="261.067 142.661 88.903" euler="-2.77 9.49 119.27" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_133_1" type="ellipsoid" size="2.650 2.250 1.067" pos="263.268 138.143 86.973" euler="18.75 -20.81 264.51" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_134_0" type="capsule" fromto="304.534 140.426 68.747 303.095 138.663 82.729" size="0.132" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_134_1" type="capsule" fromto="305.048 141.258 69.098 305.877 143.193 81.180" size="0.109" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_134_0" type="ellipsoid" size="2.381 1.914 1.466" pos="302.560 138.441 84.799" euler="1.09 -10.47 237.22" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_134_1" type="ellipsoid" size="2.628 2.250 1.077" pos="305.557 144.117 81.161" euler="3.51 4.91 402.50" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_134_2" type="ellipsoid" size="2.650 2.250 1.455" pos="302.751 137.850 82.283" euler="18.76 -19.91 239.66" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_135_0" type="capsule" fromto="320.352 134.217 66.769 320.062 133.271 79.440" size="0.138" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_135_1" type="capsule" fromto="320.854 134.824 66.894 321.855 135.545 78.938" size="0.145" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_135_0" type="ellipsoid" size="1.861 1.055 1.143" pos="319.993 133.150 80.757" euler="21.63 -21.44 279.68" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_135_1" type="ellipsoid" size="1.748 1.050 1.233" pos="321.908 135.672 80.390" euler="0.91 -0.33 402.56" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_135_2" type="ellipsoid" size="1.650 1.050 1.281" pos="319.476 132.949 79.052" euler="-0.74 16.04 261.08" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_136_0" type="capsule" fromto="362.755 142.182 64.142 364.678 141.911 76.339" size="0.121" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_136_1" type="capsule" fromto="362.326 142.469 64.251 361.804 143.349 74.419" size="0.112" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_136_2" type="capsule" fromto="362.254 142.064 64.130 360.719 140.957 75.538" size="0.143" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_136_0" type="ellipsoid" size="1.867 2.250 1.239" pos="365.304 142.117 77.801" euler="-8.42 -15.46 365.67" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_136_1" type="ellipsoid" size="2.495 1.784 1.037" pos="361.439 143.347 75.708" euler="10.67 -10.81 464.75" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_137_0" type="capsule" fromto="375.976 142.734 64.059 376.542 144.595 75.859" size="0.144" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_137_1" type="capsule" fromto="375.433 142.144 63.858 374.451 141.536 77.359" size="0.103" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_137_0" type="ellipsoid" size="2.650 2.137 1.364" pos="376.997 145.336 77.984" euler="1.14 13.88 44.61" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_137_1" type="ellipsoid" size="2.650 2.250 1.309" pos="373.748 141.633 78.055" euler="-12.81 18.25 236.24" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_137_2" type="ellipsoid" size="1.897 1.935 1.074" pos="376.257 144.576 77.258" euler="2.18 -16.79 98.08" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_138_0" type="capsule" fromto="389.752 142.894 65.080 390.098 143.761 77.033" size="0.105" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_138_1" type="capsule" fromto="389.566 141.950 64.835 389.509 140.685 77.345" size="0.125" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_138_0" type="ellipsoid" size="2.320 1.988 1.534" pos="389.780 143.857 79.165" euler="4.59 12.35 60.49" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_138_1" type="ellipsoid" size="2.067 1.879 1.056" pos="388.958 140.204 78.763" euler="-11.93 7.05 256.25" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_138_2" type="ellipsoid" size="2.425 1.783 1.406" pos="390.250 143.836 76.529" euler="13.44 20.76 39.65" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_139_0" type="capsule" fromto="-29.758 150.637 156.409 -28.292 150.475 167.524" size="0.135" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_139_1" type="capsule" fromto="-30.518 150.837 156.419 -31.504 151.194 166.645" size="0.129" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_139_0" type="ellipsoid" size="1.492 1.420 1.201" pos="-28.175 150.610 168.649" euler="-1.79 -20.16 335.75" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_139_1" type="ellipsoid" size="1.774 1.089 1.207" pos="-31.715 151.037 167.650" euler="8.31 17.25 530.19" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_140_0" type="capsule" fromto="224.906 156.143 89.552 224.260 157.116 100.852" size="0.103" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_140_1" type="capsule" fromto="225.177 155.249 89.336 225.101 153.810 100.373" size="0.132" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_140_2" type="capsule" fromto="225.516 155.709 89.227 227.050 155.752 101.011" size="0.137" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_140_0" type="ellipsoid" size="2.083 1.951 1.310" pos="223.820 157.647 102.530" euler="-21.48 -18.61 150.41" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_140_1" type="ellipsoid" size="2.163 1.889 1.374" pos="225.312 152.972 101.119" euler="4.06 -4.19 261.16" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_140_2" type="ellipsoid" size="2.119 1.580 1.069" pos="227.236 156.138 100.585" euler="-0.87 -3.78 340.09" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_141_0" type="capsule" fromto="291.203 152.805 75.215 290.238 153.633 86.026" size="0.101" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_141_1" type="capsule" fromto="291.938 152.352 74.961 293.375 151.830 85.743" size="0.102" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_141_0" type="ellipsoid" size="2.477 2.045 1.017" pos="289.892 153.778 87.634" euler="-12.33 9.37 122.09" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_141_1" type="ellipsoid" size="2.589 1.461 1.269" pos="293.784 151.289 87.199" euler="13.54 -0.87 340.63" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_141_2" type="ellipsoid" size="1.776 1.570 1.402" pos="290.243 154.484 85.487" euler="-2.25 16.16 136.22" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_142_0" type="capsule" fromto="472.513 155.684 86.866 473.571 154.999 97.375" size="0.106" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_142_1" type="capsule" fromto="471.937 155.907 86.621 470.005 155.730 98.191" size="0.137" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_142_0" type="ellipsoid" size="2.238 2.250 1.257" pos="474.551 154.555 99.081" euler="-2.13 17.31 349.18" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_142_1" type="ellipsoid" size="2.513 2.102 1.177" pos="469.279 155.811 99.007" euler="14.46 -6.04 537.52" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_143_0" type="capsule" fromto="-39.836 162.233 156.309 -38.144 161.610 167.823" size="0.133" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_143_1" type="capsule" fromto="-40.444 162.670 156.150 -41.050 163.253 167.308" size="0.123" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_143_0" type="ellipsoid" size="2.257 1.620 1.546" pos="-37.756 161.844 169.740" euler="4.35 -17.65 319.80" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_143_1" type="ellipsoid" size="1.915 2.218 1.408" pos="-41.786 163.112 168.250" euler="-7.09 -18.91 506.07" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_143_2" type="ellipsoid" size="2.266 2.250 1.196" pos="-37.771 161.592 168.626" euler="-5.89 5.69 311.21" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_144_0" type="capsule" fromto="7.264 169.072 160.959 5.726 168.969 172.248" size="0.112" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_144_1" type="capsule" fromto="7.854 168.827 160.870 9.218 167.607 172.219" size="0.113" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_144_2" type="capsule" fromto="7.710 169.285 160.969 8.990 170.914 174.391" size="0.108" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_144_0" type="ellipsoid" size="1.651 1.405 0.976" pos="4.786 168.996 174.315" euler="10.33 -1.04 208.51" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_144_1" type="ellipsoid" size="1.579 1.859 1.337" pos="9.289 166.963 172.667" euler="7.11 18.51 335.58" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_144_2" type="ellipsoid" size="1.828 1.734 0.950" pos="9.407 171.132 172.784" euler="-12.85 -17.79 390.02" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_145_0" type="capsule" fromto="247.969 161.974 81.730 249.101 162.531 93.855" size="0.141" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_145_1" type="capsule" fromto="247.263 161.738 81.864 246.271 161.466 95.380" size="0.143" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_145_0" type="ellipsoid" size="2.168 1.782 1.374" pos="249.275 162.873 95.901" euler="-5.92 -14.85 41.80" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_145_1" type="ellipsoid" size="1.557 1.910 1.047" pos="245.430 161.273 95.272" euler="-3.14 -6.00 224.20" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_146_0" type="capsule" fromto="402.008 167.847 69.935 403.838 168.298 82.194" size="0.111" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_146_1" type="capsule" fromto="401.028 167.683 70.010 399.610 167.527 81.672" size="0.120" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_146_0" type="ellipsoid" size="1.887 1.384 0.957" pos="404.374 168.440 83.232" euler="14.23 -12.20 354.04" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_146_1" type="ellipsoid" size="2.471 1.614 1.224" pos="399.467 167.965 82.720" euler="-17.36 4.25 517.49" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_146_2" type="ellipsoid" size="1.708 1.978 1.110" pos="404.265 168.071 81.570" euler="7.53 13.91 394.89" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_147_0" type="capsule" fromto="531.080 166.762 103.491 532.688 168.620 116.897" size="0.123" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_147_1" type="capsule" fromto="530.631 165.950 103.280 530.062 164.199 116.093" size="0.103" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_147_0" type="ellipsoid" size="2.293 1.619 1.099" pos="532.670 169.513 118.717" euler="5.05 -6.53 38.74" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_147_1" type="ellipsoid" size="2.502 1.856 1.340" pos="529.860 163.210 117.075" euler="16.72 -21.29 236.34" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_147_2" type="ellipsoid" size="2.177 2.250 1.302" pos="533.226 169.580 117.044" euler="-2.15 -3.34 63.33" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_148_0" type="capsule" fromto="-59.415 176.138 155.498 -60.216 175.992 166.562" size="0.123" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_148_1" type="capsule" fromto="-59.006 175.837 155.342 -58.261 173.933 166.384" size="0.140" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_148_2" type="capsule" fromto="-58.919 176.406 155.668 -57.364 177.914 168.360" size="0.112" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_148_0" type="ellipsoid" size="2.359 1.384 1.342" pos="-60.727 175.886 168.585" euler="2.55 20.08 177.78" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_148_1" type="ellipsoid" size="1.825 2.240 1.321" pos="-57.857 173.715 168.004" euler="13.37 -15.59 326.26" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_149_0" type="capsule" fromto="234.173 179.978 88.324 232.300 179.506 99.720" size="0.106" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_149_1" type="capsule" fromto="234.745 180.158 88.122 236.143 180.676 98.008" size="0.127" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_149_0" type="ellipsoid" size="2.594 1.486 1.442" pos="231.280 179.893 101.320" euler="-15.42 -8.95 172.70" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_149_1" type="ellipsoid" size="2.518 1.666 0.964" pos="237.092 180.590 97.657" euler="11.28 8.79 367.95" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_149_2" type="ellipsoid" size="2.650 1.767 1.379" pos="231.463 179.630 99.097" euler="-15.46 9.54 161.16" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_150_0" type="capsule" fromto="345.600 179.969 79.005 347.177 181.173 90.766" size="0.131" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_150_1" type="capsule" fromto="344.967 179.290 78.714 344.436 178.453 90.070" size="0.137" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_150_0" type="ellipsoid" size="1.825 1.663 1.188" pos="347.753 181.865 91.625" euler="17.39 20.75 22.77" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_150_1" type="ellipsoid" size="1.882 1.628 1.266" pos="344.121 177.478 90.341" euler="7.83 -17.61 236.74" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_150_2" type="ellipsoid" size="2.459 2.135 1.087" pos="348.057 180.972 89.309" euler="14.18 -1.99 57.41" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_151_0" type="capsule" fromto="488.331 181.996 88.900 487.543 182.590 101.512" size="0.117" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_151_1" type="capsule" fromto="489.219 181.548 89.250 490.343 181.211 100.259" size="0.145" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_151_0" type="ellipsoid" size="2.461 1.960 1.349" pos="487.255 183.272 102.824" euler="9.64 19.77 127.40" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_151_1" type="ellipsoid" size="2.470 2.250 0.994" pos="491.252 181.009 100.837" euler="1.86 -19.54 328.48" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_152_0" type="capsule" fromto="-166.625 196.855 177.037 -167.578 198.404 190.538" size="0.142" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_152_1" type="capsule" fromto="-166.887 196.153 176.506 -167.990 195.557 188.259" size="0.132" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_152_2" type="capsule" fromto="-165.934 196.407 176.675 -163.483 196.256 190.007" size="0.141" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_152_0" type="ellipsoid" size="1.581 1.409 1.410" pos="-168.065 199.022 192.370" euler="6.33 -11.15 150.74" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_152_1" type="ellipsoid" size="2.224 1.942 1.137" pos="-168.407 195.622 188.686" euler="4.43 1.64 174.87" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_152_2" type="ellipsoid" size="2.067 1.275 1.007" pos="-163.025 196.221 189.684" euler="21.60 4.44 356.95" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_153_0" type="capsule" fromto="-139.118 189.754 170.544 -138.137 189.980 180.949" size="0.119" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_153_1" type="capsule" fromto="-139.882 189.482 170.450 -140.915 188.848 181.020" size="0.144" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_153_0" type="ellipsoid" size="1.771 1.674 1.384" pos="-137.501 190.612 182.722" euler="6.47 13.77 32.35" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_153_1" type="ellipsoid" size="2.648 1.914 1.441" pos="-141.048 188.701 181.848" euler="8.45 14.11 222.85" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_153_2" type="ellipsoid" size="2.529 2.009 1.071" pos="-137.398 190.080 180.363" euler="19.36 20.05 15.15" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_154_0" type="capsule" fromto="-125.357 190.582 169.733 -125.091 188.577 181.639" size="0.118" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_154_1" type="capsule" fromto="-125.431 191.055 170.022 -125.582 191.900 179.998" size="0.132" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_154_0" type="ellipsoid" size="2.224 1.999 1.506" pos="-125.542 187.574 183.139" euler="5.15 -6.97 265.05" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_154_1" type="ellipsoid" size="1.780 1.503 1.326" pos="-125.333 191.962 179.720" euler="-9.64 -16.90 475.74" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_155_0" type="capsule" fromto="-75.977 191.304 167.485 -75.581 192.297 180.278" size="0.133" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_155_1" type="capsule" fromto="-76.347 190.357 166.776 -76.839 189.068 178.997" size="0.112" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_155_0" type="ellipsoid" size="1.473 1.714 1.307" pos="-75.555 193.159 182.087" euler="-8.39 -10.44 75.06" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_155_1" type="ellipsoid" size="1.788 1.555 1.031" pos="-77.321 188.007 180.135" euler="-13.72 19.79 226.86" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_155_2" type="ellipsoid" size="1.605 1.207 1.024" pos="-75.784 192.811 179.510" euler="-19.94 -5.89 86.50" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_156_0" type="capsule" fromto="28.298 191.877 158.048 27.016 191.226 170.402" size="0.144" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_156_1" type="capsule" fromto="29.086 192.096 157.886 30.544 192.001 168.814" size="0.109" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_156_2" type="capsule" fromto="28.660 192.283 157.941 27.732 193.656 168.982" size="0.109" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_156_0" type="ellipsoid" size="1.622 1.140 1.305" pos="26.749 190.689 171.467" euler="-12.93 -20.15 185.38" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_156_1" type="ellipsoid" size="1.566 1.145 1.169" pos="31.382 192.469 169.171" euler="-4.37 -17.59 362.01" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_156_2" type="ellipsoid" size="1.582 1.087 1.178" pos="27.128 194.287 168.975" euler="-20.76 -19.08 469.43" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_157_0" type="capsule" fromto="70.907 198.352 145.858 71.793 199.637 156.799" size="0.141" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_157_1" type="capsule" fromto="70.423 197.635 146.135 69.867 196.782 157.014" size="0.143" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_157_0" type="ellipsoid" size="1.750 1.994 0.978" pos="72.179 199.862 158.427" euler="-11.36 -7.70 46.62" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_157_1" type="ellipsoid" size="2.115 1.882 1.264" pos="69.680 196.245 157.162" euler="10.72 21.31 267.28" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_158_0" type="capsule" fromto="93.409 190.528 140.718 94.179 188.328 153.555" size="0.100" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_158_1" type="capsule" fromto="93.349 191.217 140.586 93.759 192.699 154.033" size="0.115" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_158_0" type="ellipsoid" size="1.595 1.543 1.177" pos="93.822 187.680 156.027" euler="-2.00 -21.01 281.08" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_158_1" type="ellipsoid" size="1.510 1.408 1.345" pos="93.553 193.043 154.861" euler="-19.55 -5.47 424.81" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_158_2" type="ellipsoid" size="1.839 1.328 1.049" pos="94.777 188.030 155.019" euler="-21.63 -21.51 322.50" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_159_0" type="capsule" fromto="303.472 188.998 87.894 303.278 187.625 101.567" size="0.110" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_159_1" type="capsule" fromto="303.620 190.004 88.121 303.913 191.883 101.696" size="0.123" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_159_0" type="ellipsoid" size="1.741 1.632 1.234" pos="303.015 187.349 102.876" euler="-20.10 0.77 289.86" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_159_1" type="ellipsoid" size="1.892 1.194 1.278" pos="304.319 192.476 101.508" euler="12.82 -1.01 433.90" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_159_2" type="ellipsoid" size="1.346 1.133 1.420" pos="303.605 187.549 102.090" euler="21.45 17.72 288.74" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_160_0" type="capsule" fromto="418.499 197.752 76.258 416.901 196.467 87.684" size="0.133" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_160_1" type="capsule" fromto="419.139 197.852 76.136 420.319 197.261 89.568" size="0.141" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_160_2" type="capsule" fromto="418.725 198.423 76.415 418.413 199.773 87.903" size="0.124" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_160_0" type="ellipsoid" size="2.650 1.872 1.229" pos="416.320 195.642 89.865" euler="-20.41 -21.88 198.85" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_160_1" type="ellipsoid" size="1.939 2.250 1.412" pos="421.299 197.202 90.492" euler="4.92 18.91 356.84" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_161_0" type="capsule" fromto="448.163 195.787 77.170 446.723 195.024 88.073" size="0.124" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_161_1" type="capsule" fromto="448.585 196.002 77.343 449.989 196.695 88.640" size="0.103" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_161_0" type="ellipsoid" size="1.938 1.722 1.141" pos="446.461 194.378 88.869" euler="18.33 19.79 224.47" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_161_1" type="ellipsoid" size="2.189 2.119 1.202" pos="450.487 197.074 88.659" euler="19.56 6.76 371.45" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_161_2" type="ellipsoid" size="1.824 1.357 1.158" pos="445.951 195.203 87.115" euler="-11.30 18.35 196.86" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_162_0" type="capsule" fromto="531.074 196.582 102.714 531.537 195.398 114.963" size="0.125" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_162_1" type="capsule" fromto="530.650 197.387 102.559 529.664 198.643 115.651" size="0.133" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_162_0" type="ellipsoid" size="2.597 2.091 1.332" pos="531.468 194.794 116.923" euler="-17.77 -5.52 300.47" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_162_1" type="ellipsoid" size="2.425 1.745 1.238" pos="529.607 199.573 117.214" euler="9.06 -19.50 498.53" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_162_2" type="ellipsoid" size="2.482 2.223 1.228" pos="532.077 195.287 115.128" euler="-9.29 -19.55 311.78" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_163_0" type="capsule" fromto="-151.662 210.021 186.926 -150.889 210.912 198.593" size="0.133" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_163_1" type="capsule" fromto="-152.101 209.347 186.445 -152.556 208.327 197.192" size="0.107" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_163_0" type="ellipsoid" size="2.198 1.182 1.494" pos="-150.485 211.142 200.607" euler="6.98 -3.78 79.72" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_163_1" type="ellipsoid" size="1.448 1.918 1.538" pos="-152.526 207.291 198.308" euler="10.20 -7.08 272.09" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_164_0" type="capsule" fromto="-112.513 209.181 181.372 -114.039 208.360 191.965" size="0.121" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_164_1" type="capsule" fromto="-111.809 209.293 181.454 -111.015 209.147 191.349" size="0.102" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_164_2" type="capsule" fromto="-112.177 209.633 181.686 -112.172 211.160 192.695" size="0.145" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_164_0" type="ellipsoid" size="1.632 1.885 1.280" pos="-114.788 207.814 193.879" euler="9.16 -12.37 240.83" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_164_1" type="ellipsoid" size="2.199 1.383 1.140" pos="-110.837 209.286 192.431" euler="-3.13 -17.36 381.45" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_164_2" type="ellipsoid" size="2.400 1.379 1.157" pos="-112.678 211.692 192.026" euler="-1.63 -17.08 448.91" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_165_0" type="capsule" fromto="-72.840 208.137 178.635 -74.118 206.926 191.571" size="0.143" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_165_1" type="capsule" fromto="-72.435 208.518 178.787 -71.587 209.315 191.070" size="0.132" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_165_0" type="ellipsoid" size="1.620 1.903 1.383" pos="-74.722 206.786 193.991" euler="10.71 7.84 254.58" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_165_1" type="ellipsoid" size="1.750 1.402 1.268" pos="-70.718 209.766 191.906" euler="1.22 -3.49 423.47" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_165_2" type="ellipsoid" size="1.464 1.792 1.549" pos="-74.063 206.851 191.276" euler="21.21 -20.21 196.91" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_166_0" type="capsule" fromto="-60.008 205.470 175.426 -59.879 206.608 186.428" size="0.101" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_166_1" type="capsule" fromto="-59.730 204.689 174.969 -59.168 203.761 185.575" size="0.141" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_166_0" type="ellipsoid" size="2.563 1.784 1.019" pos="-59.622 207.405 187.609" euler="10.95 -4.50 100.13" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_166_1" type="ellipsoid" size="1.890 1.852 1.293" pos="-59.162 203.099 185.966" euler="-11.76 7.56 268.57" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_167_0" type="capsule" fromto="-45.527 204.714 170.443 -43.414 204.805 183.513" size="0.102" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_167_1" type="capsule" fromto="-46.556 204.795 170.860 -48.256 205.191 183.745" size="0.140" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_167_0" type="ellipsoid" size="1.908 1.543 1.138" pos="-42.683 204.795 184.688" euler="-4.78 2.86 329.93" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_167_1" type="ellipsoid" size="2.568 2.113 1.014" pos="-49.065 205.754 184.874" euler="2.41 -9.61 505.53" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_167_2" type="ellipsoid" size="1.915 1.592 1.486" pos="-42.811 205.257 183.456" euler="7.62 16.13 337.22" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_168_0" type="capsule" fromto="-15.545 206.114 162.421 -15.119 206.959 175.081" size="0.144" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_168_1" type="capsule" fromto="-16.288 205.506 162.500 -18.169 205.134 174.306" size="0.133" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_168_2" type="capsule" fromto="-15.394 205.285 162.353 -14.418 204.529 174.375" size="0.139" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_168_0" type="ellipsoid" size="1.717 1.522 1.065" pos="-14.340 207.880 176.145" euler="-1.93 -0.90 31.40" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_168_1" type="ellipsoid" size="1.534 1.717 0.992" pos="-18.226 204.577 175.076" euler="5.69 10.91 196.01" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_168_2" type="ellipsoid" size="1.491 1.248 1.422" pos="-13.943 204.291 175.337" euler="-17.82 -7.12 291.46" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_169_0" type="capsule" fromto="29.204 209.423 155.756 29.259 210.617 169.605" size="0.136" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_169_1" type="capsule" fromto="29.286 208.641 155.843 29.598 207.067 168.789" size="0.114" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_169_0" type="ellipsoid" size="2.547 1.505 1.401" pos="29.490 211.227 171.657" euler="-6.28 12.15 113.92" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_169_1" type="ellipsoid" size="2.147 2.150 1.045" pos="30.117 206.758 170.264" euler="7.43 -10.71 284.86" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_170_0" type="capsule" fromto="41.531 211.036 152.160 42.962 212.552 164.296" size="0.132" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_170_1" type="capsule" fromto="41.002 210.464 152.413 39.828 209.163 164.161" size="0.125" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_170_0" type="ellipsoid" size="1.497 1.202 1.323" pos="43.217 212.846 165.303" euler="-16.31 -16.38 63.14" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_170_1" type="ellipsoid" size="1.421 1.130 1.232" pos="39.972 208.303 164.118" euler="9.69 -1.12 218.88" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_170_2" type="ellipsoid" size="1.335 1.050 1.118" pos="42.803 213.248 162.651" euler="18.36 -0.62 13.53" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_171_0" type="capsule" fromto="80.680 207.683 141.567 81.812 207.668 152.597" size="0.106" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_171_1" type="capsule" fromto="80.148 207.890 141.688 78.852 208.796 151.482" size="0.103" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_171_0" type="ellipsoid" size="1.770 1.153 1.324" pos="81.916 207.218 153.390" euler="2.41 20.15 365.28" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_171_1" type="ellipsoid" size="2.008 1.154 1.161" pos="78.799 208.950 153.028" euler="8.35 -0.31 512.59" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_171_2" type="ellipsoid" size="1.732 1.546 1.208" pos="82.221 207.697 151.109" euler="21.57 21.95 378.18" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_172_0" type="capsule" fromto="266.087 207.585 97.257 264.457 206.905 108.814" size="0.128" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_172_1" type="capsule" fromto="266.889 207.659 97.414 268.322 207.284 107.319" size="0.134" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_172_2" type="capsule" fromto="266.566 208.297 97.733 266.729 209.753 108.236" size="0.113" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_172_0" type="ellipsoid" size="1.250 1.245 1.002" pos="263.570 206.294 110.331" euler="-15.30 -19.97 196.30" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_172_1" type="ellipsoid" size="1.428 1.521 1.038" pos="269.329 207.662 107.380" euler="7.96 14.55 363.67" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_173_0" type="capsule" fromto="296.615 212.074 95.107 297.094 211.057 106.001" size="0.101" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_173_1" type="capsule" fromto="296.120 212.695 95.404 295.406 213.211 106.006" size="0.144" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_173_0" type="ellipsoid" size="2.650 1.926 1.351" pos="297.019 210.090 106.804" euler="9.34 17.42 280.42" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_173_1" type="ellipsoid" size="2.022 1.846 0.991" pos="295.200 213.792 106.101" euler="-7.44 6.73 497.86" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_173_2" type="ellipsoid" size="2.348 1.572 1.253" pos="297.729 210.397 105.304" euler="19.26 15.62 325.87" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_174_0" type="capsule" fromto="335.312 211.432 91.805 335.156 212.354 102.769" size="0.107" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_174_1" type="capsule" fromto="335.616 210.694 91.489 336.783 209.011 102.988" size="0.121" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_174_0" type="ellipsoid" size="1.368 1.186 1.398" pos="335.277 212.784 104.904" euler="-5.03 -20.06 81.97" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_174_1" type="ellipsoid" size="1.468 1.080 1.539" pos="337.445 208.292 104.494" euler="18.86 -13.89 308.44" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_174_2" type="ellipsoid" size="1.583 1.278 1.440" pos="335.125 212.702 102.973" euler="-19.48 0.54 87.29" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_175_0" type="capsule" fromto="349.388 209.432 91.617 350.337 209.883 101.144" size="0.133" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_175_1" type="capsule" fromto="348.695 209.165 91.461 347.891 208.905 102.669" size="0.134" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_175_0" type="ellipsoid" size="1.971 1.709 1.157" pos="350.376 210.350 102.189" euler="-10.49 -20.36 40.40" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_175_1" type="ellipsoid" size="2.387 2.182 1.275" pos="347.745 208.314 102.957" euler="-0.92 3.20 227.72" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_176_0" type="capsule" fromto="417.876 207.011 79.306 416.432 205.895 90.151" size="0.103" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_176_1" type="capsule" fromto="418.554 206.822 79.085 419.464 205.895 88.902" size="0.102" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_176_2" type="capsule" fromto="418.163 207.552 79.405 418.202 209.390 90.168" size="0.119" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_176_0" type="ellipsoid" size="1.693 1.429 1.381" pos="416.101 205.799 91.557" euler="17.50 -15.11 205.70" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_176_1" type="ellipsoid" size="2.044 1.580 1.488" pos="419.935 205.170 88.858" euler="-11.78 4.35 286.36" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_176_2" type="ellipsoid" size="1.994 1.838 1.055" pos="418.153 210.432 90.964" euler="17.24 3.58 444.94" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_177_0" type="capsule" fromto="445.671 209.620 81.871 447.722 210.103 94.550" size="0.134" material="bamboo_culm_mat_0" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_177_1" type="capsule" fromto="445.032 209.436 81.620 443.845 209.042 93.353" size="0.123" material="bamboo_culm_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_177_0" type="ellipsoid" size="1.865 2.250 1.226" pos="448.198 209.975 96.286" euler="-20.82 -21.31 43.09" material="bamboo_leaf_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_177_1" type="ellipsoid" size="2.035 1.943 1.298" pos="443.463 208.577 94.987" euler="-20.79 9.75 217.06" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_177_2" type="ellipsoid" size="2.143 1.979 1.229" pos="447.988 209.755 94.256" euler="15.58 -9.36 1.79" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_178_0" type="capsule" fromto="484.461 208.013 91.062 482.973 207.039 102.115" size="0.138" material="bamboo_culm_mat_1" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_178_1" type="capsule" fromto="485.005 208.350 91.339 485.754 208.766 102.700" size="0.140" material="bamboo_culm_mat_1" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_178_0" type="ellipsoid" size="2.247 1.617 1.098" pos="481.978 206.292 103.732" euler="17.30 2.23 218.18" material="bamboo_leaf_mat_3" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_178_1" type="ellipsoid" size="2.650 2.129 1.035" pos="486.137 208.999 103.848" euler="-11.36 6.80 401.83" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_culm_179_0" type="capsule" fromto="527.242 212.771 103.694 526.388 214.156 114.447" size="0.132" material="bamboo_culm_mat_2" contype="1" conaffinity="1" group="1"/>
+    <geom name="bamboo_culm_179_1" type="capsule" fromto="527.552 212.200 103.574 528.237 210.477 114.034" size="0.123" material="bamboo_culm_mat_2" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_179_0" type="ellipsoid" size="2.238 1.871 1.088" pos="526.607 214.526 116.318" euler="-3.56 -14.30 146.26" material="bamboo_leaf_mat_4" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_179_1" type="ellipsoid" size="2.237 1.793 1.408" pos="528.542 210.041 114.382" euler="-18.46 8.44 271.29" material="bamboo_leaf_mat_0" contype="0" conaffinity="0" group="1"/>
+    <geom name="bamboo_plume_179_2" type="ellipsoid" size="1.423 1.344 1.520" pos="526.523 214.929 114.823" euler="3.75 -11.31 144.12" material="bamboo_leaf_mat_1" contype="0" conaffinity="0" group="1"/>
+  </worldbody>
+</mujoco>

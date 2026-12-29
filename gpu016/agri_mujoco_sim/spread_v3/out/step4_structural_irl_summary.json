@@ -1,0 +1,44 @@
+{
+  "auto": {
+    "n_decisions": 165649,
+    "n_accounts": 74,
+    "n_devices": 82,
+    "oof_nll_no_bund": 0.3975754820645725,
+    "oof_nll_with_bund": 0.3950362419872039,
+    "oof_nll_gain": 0.0025392400773686097,
+    "oof_acc_no_bund": 0.8911780399855956,
+    "oof_acc_with_bund": 0.8912532127358459,
+    "weights": {
+      "theta_crop": -0.026779841205023285,
+      "theta_bund_aversion": 1.1088421296440407,
+      "theta_time_cost": -0.6540224462237275,
+      "theta_turn_aversion": -1.1410780461104917,
+      "theta_switch_cost": 2.7411296641704865,
+      "bias_tight": -0.5863854286499951,
+      "bias_wide": -0.331510460466381,
+      "theta_hopper": 0.6381562966807401
+    },
+    "mrs_bund_over_time": 1.6954190732235646
+  },
+  "manual": {
+    "n_decisions": 73143,
+    "n_accounts": 42,
+    "n_devices": 51,
+    "oof_nll_no_bund": 0.34607368585862364,
+    "oof_nll_with_bund": 0.3448386986404011,
+    "oof_nll_gain": 0.0012349872182225163,
+    "oof_acc_no_bund": 0.9109244837543246,
+    "oof_acc_with_bund": 0.9109244837543246,
+    "weights": {
+      "theta_crop": -0.45721976139762177,
+      "theta_bund_aversion": 1.2560722497885106,
+      "theta_time_cost": -0.4018838995603833,
+      "theta_turn_aversion": -0.5282299698834748,
+      "theta_switch_cost": 2.933255971143058,
+      "bias_tight": -0.06497181867621213,
+      "bias_wide": -0.3661493992886428,
+      "theta_hopper": 0.6277052885663055
+    },
+    "mrs_bund_over_time": 3.1254604903618066
+  }
+}

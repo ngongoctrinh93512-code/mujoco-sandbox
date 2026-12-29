@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>竹山试验场 · 跑得快就省电吗？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#163c32;font:16px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1010px,95%);margin:24px auto 68px}header,article{background:#fff;padding:clamp(14px,3vw,28px);border:1px solid #d8e2d9;border-radius:16px;margin-bottom:12px}header{background:#133d33;color:white}h1{font-size:clamp(25px,4vw,36px);margin:4px 0 8px;letter-spacing:-.03em}p{margin:5px 0 10px}small{font-size:14px;color:#486259}header small{color:#bee4cf}h2{font-size:19px;margin:0 0 8px}button,select{font:inherit;font-weight:600;border:1px solid #becdc3;background:white;color:#153e33;border-radius:9px;min-height:44px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#e6f49e;border-color:#a4bc44;color:#234037}nav,.tabs{display:flex;gap:7px;flex-wrap:wrap}select{flex:1;min-width:0}nav{margin:20px 0 8px}#hint{margin:18px 0 3px;color:#e6f49e;font-size:18px;font-weight:600}.charts{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}.chart{min-width:0}svg{display:block;width:100%;height:auto}svg text{font:13px system-ui;fill:#456155}.slider{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}input{width:100%;accent-color:#276f55;min-height:34px}table{width:100%;font-size:15px;border-collapse:collapse;white-space:nowrap;text-align:right}td,th{padding:10px 5px;border-bottom:1px solid #dfe7df}tr>*:first-child{text-align:left}th{font-weight:500;color:#486259}tr.active{background:#f0f8d6;font-weight:650}.legend{display:flex;gap:20px;margin-top:10px}.legend span:before{content:"";display:inline-block;width:20px;margin:0 6px 4px 0;border-top:3px solid #16775e}.legend span+span:before{border-color:#be511e;border-top-style:dashed}.read{font-size:15px;color:#486259}footer{padding:10px;color:#476459;font-size:14px}@media(max-width:730px){.charts{grid-template-columns:1fr}main{margin-top:8px}table{font-size:13px}td,th{padding:9px 2px}button,select{padding:5px 8px;font-size:14px}.tabs button{flex:1}h2{font-size:18px}.legend{font-size:14px}}
+</style>
+<main><header><small>竹山试验场　/　E64　·　16 个单趟案例</small><h1>跑得快就省电吗？</h1><p>先选一趟，再看同样的货走同一条路线，换个速度会有什么变化。</p>
+<nav><button id="prev" aria-label="上一趟">上一趟</button><select id="pick" aria-label="选择线路与架次"></select><button id="next" aria-label="下一趟">下一趟</button></nav>
+<div class="tabs" id="tabs"><button data-v="baseline">旧版</button><button data-v="slow">慢 8%</button><button data-v="prior">历史速度</button><button data-v="fast">快 8%</button></div>
+<p id="hint" aria-live="polite"></p><small>“历史速度”取此前同向航段，“旧版”另按整条线路均速缩放。百分比调整的是历史速度指令。受转弯、爬升和限速影响，实际速度变化可能不同。</small></header>
+<article><h2>这趟用了多少时间和电？</h2><table><thead><tr><th>方案</th><th>均速<br>米/秒</th><th>重载<br>秒</th><th>掉电<br>百分点</th><th>整趟<br>瓦时</th></tr></thead><tbody id="body"></tbody></table>
+<p><small>均速取重载航程中间 80%，重载秒数和掉电从挂货算到卸货。整趟电量还包括起飞、空钩、挂卸、落地。实飞缺电流电压，无法核对瓦时。</small></p></article>
+<article><h2>同一位置，仿真和实飞差多少？</h2>
+<div class="slider"><input id="p" type="range" min="10" max="90" value="50" aria-label="重载航程进度"><b id="progress"></b></div>
+<div class="legend"><span>实飞</span><span id="sim"></span></div>
+<div class="charts"><div class="chart"><b>水平速度 · 米/秒</b><div id="speed"></div><div class="read" id="r0"></div></div>
+<div class="chart"><b>相对卸货点地面高度 · 米</b><div id="alt"></div><div class="read" id="r1"></div></div></div></article>
+<footer>两条路线各 8 趟。按清单顺序编号，重载取每架首趟。实飞为 12 月 8 日和 25 日的 10 Hz 记录。仿真采用 500 Hz 物理积分，历史速度取起飞前已有的同向航段。零风、未建树冠，不能据此设定真机速度。图中高度不代表吊物净空。</footer></main>
+<script>
+const data=/*rows*/,el=k=>document.getElementById(k),names={real:'实飞',baseline:'旧版',slow:'慢 8%',prior:'历史速度',fast:'快 8%'};
+let n=0,v='prior';
+data.forEach((q,i)=>el('pick').add(new Option((q.route==='long'?'长线':'短线')+' '+(i%8+1)+' · '+q.kg+' kg',i)));
+const signed=x=>Math.abs(x)<.05?'相差不足 0.05':(x<0?'少':'多')+Math.abs(x).toFixed(1);
+function chart(j){
+ const q=data[n],a=q.real[j],b=q[v][j],i=+el('p').value-10,lo=Math.floor(Math.min(...a,...b))-1,hi=Math.ceil(Math.max(...a,...b))+1,
+ X=k=>40+k*4.2,Y=t=>165-145*(t-lo)/(hi-lo);
+ let s='<svg viewBox="0 0 400 198" role="img" aria-label="'+(j?'高度':'水平速度')+'对照曲线">';
+ for(let k=0;k<=4;k++){const y=lo+(hi-lo)*k/4;s+='<path stroke="#dee6de" d="M40 '+Y(y)+'h336"/><text x="34" text-anchor="end" y="'+(Y(y)+4)+'">'+y.toFixed(1)+'</text><text x="'+X(k*20)+'" y="188" text-anchor="middle">'+(10+k*20)+'%</text>'}
+ s+='<path stroke="#718979" d="M'+X(i)+' 15v151"/>';
+ [a,b].forEach((u,k)=>{const c=k?'#be511e':'#16775e';s+='<polyline fill="none" stroke="'+c+'" stroke-width="2.6" stroke-dasharray="'+(k?'7 4':'none')+'" points="'+u.map((t,h)=>X(h)+','+Y(t)).join(' ')+'"/><circle cx="'+X(i)+'" cy="'+Y(u[i])+'" r="4" fill="'+c+'"/>'});
+ el(j?'alt':'speed').innerHTML=s+'</svg>';el('r'+j).textContent='实飞 '+a[i].toFixed(2)+'　模拟 '+b[i].toFixed(2)+'　差值 '+(b[i]-a[i]).toFixed(2)
+}
+function render(){
+ const q=data[n];el('pick').value=n;
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ el('sim').textContent='模拟 · '+names[v];
+ el('body').innerHTML=Object.keys(names).map(k=>{let x=q[k];return '<tr class="'+(k===v?'active':'')+'"><td>'+names[k]+'</td>'+[4,2,3,5].map(j=>'<td>'+(x[j]==null?'—':x[j].toFixed(j===2||j===5?1:2))+'</td>').join('')+'</tr>'}).join('');
+ const base=v==='prior'?'baseline':'prior',d=q[v][6]-q[base][6],e=q[v][5]-q[base][5];
+ el('hint').textContent='比'+names[base]+'，整趟'+signed(d)+' 秒，'+signed(e)+' 瓦时。';
+ el('progress').textContent='航程 '+el('p').value+'%';chart(0);chart(1)
+}
+el('pick').onchange=e=>{n=+e.target.value;render()};el('prev').onclick=()=>{n=(n+15)%16;render()};el('next').onclick=()=>{n=(n+1)%16;render()};el('p').oninput=render;
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{v=b.dataset.v;render()});render()
+</script></html>

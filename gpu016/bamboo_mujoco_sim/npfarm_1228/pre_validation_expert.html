@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>南平毛竹吊运 · 适宜度选点、成本收益与 v2.6 仿真一体台</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    --bg: #0b1316;
+    --panel: #101b20;
+    --panel2: #15242b;
+    --border: rgba(148, 197, 178, 0.16);
+    --border-hi: rgba(52, 211, 153, 0.45);
+    --ink: #eef6f2;
+    --muted: #8ea89e;
+    --emerald: #10b981;
+    --emerald-hi: #34d399;
+    --amber: #f59e0b;
+    --sky: #38bdf8;
+    --rose: #f43f5e;
+    --violet: #a855f7;
+    --font: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font: 13px/1.45 var(--font);
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, select, input { font: inherit; color: inherit; }
+  button, select { cursor: pointer; }
+
+  /* Top header */
+  header {
+    height: 54px; padding: 0 14px;
+    background: linear-gradient(180deg, #101e23 0%, #0d171b 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; color: #f0fdf8; }
+  .badge-v26 {
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+    background: rgba(16, 185, 129, 0.16); color: var(--emerald-hi);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+  .nav-tabs { display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.04); padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
+  .nav-tab {
+    padding: 5px 11px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted);
+    transition: all .15s; white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--ink); background: rgba(255,255,255,0.06); }
+  .nav-tab.active { background: var(--emerald); color: #042117; font-weight: 700; }
+  .kpi-strip { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); overflow: hidden; }
+  .kpi-strip b { color: var(--ink); font-weight: 700; }
+  .kpi-strip .hi { color: var(--emerald-hi); }
+
+  /* Main 3-column workbench */
+  #app {
+    height: calc(100vh - 54px);
+    display: grid;
+    grid-template-columns: 296px minmax(0, 1fr) 444px;
+    overflow: hidden;
+  }
+  aside.left, aside.right {
+    background: var(--panel);
+    display: flex; flex-direction: column;
+    min-height: 0; overflow: hidden;
+  }
+  aside.left { border-right: 1px solid var(--border); }
+  aside.right { border-left: 1px solid var(--border); }
+  .scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 11px; scrollbar-width: thin; scrollbar-color: rgba(148,197,178,0.28) transparent; }
+
+  /* Cards & controls */
+  .card {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-title { font-size: 13px; font-weight: 700; color: #e2f5ec; display: flex; align-items: center; gap: 6px; }
+  .tag {
+    font-size: 10.5px; padding: 1px 6px; border-radius: 5px; font-weight: 600;
+    background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.25);
+  }
+  .tag.green { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+  .tag.amber { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.3); }
+  .tag.muted { background: rgba(148,163,184,0.14); color: #cbd5e1; border-color: rgba(148,163,184,0.24); }
+
+  /* Hotspots list */
+  .hs-grid { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .hs-btn {
+    text-align: left; padding: 7px 9px; border-radius: 8px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    transition: all .14s; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .hs-btn:hover { border-color: var(--border-hi); background: rgba(16,185,129,0.08); }
+  .hs-btn.active { border-color: var(--emerald); background: rgba(16,185,129,0.16); }
+  .hs-name { font-size: 12.5px; font-weight: 650; color: var(--ink); }
+  .hs-sub { font-size: 11px; color: var(--muted); }
+
+  /* Sliders & inputs */
+  .ctrl-row { display: flex; flex-direction: column; gap: 3px; }
+  .ctrl-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .ctrl-top b { color: var(--ink); font-weight: 700; }
+  input[type=range] { width: 100%; accent-color: var(--emerald); height: 5px; cursor: pointer; }
+  select.ctrl-sel {
+    width: 100%; background: #0c161a; border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 8px; font-size: 12px; color: var(--ink);
+  }
+  .chk-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #cbe0d6; cursor: pointer; }
+  .chk-row input { accent-color: var(--emerald); width: 14px; height: 14px; }
+  .btn-sm {
+    padding: 5px 9px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--ink);
+    transition: all .14s;
+  }
+  .btn-sm:hover { border-color: var(--border-hi); background: rgba(16,185,129,0.12); }
+  .btn-primary {
+    padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: 1px solid rgba(110,231,183,0.45); color: #032217;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all .15s; width: 100%;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+  .btn-secondary {
+    padding: 8px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 650;
+    background: rgba(56, 189, 248, 0.13); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all .15s; width: 100%;
+  }
+  .btn-secondary:hover { background: rgba(56, 189, 248, 0.22); }
+  .btn-secondary:disabled { opacity: 0.5; cursor: wait; }
+  .btn-cockpit {
+    padding: 10px 12px; border-radius: 9px; font-size: 13px; font-weight: 800;
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    border: 1px solid rgba(253, 224, 71, 0.5); color: #1f0d02;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    width: 100%; transition: all .15s;
+  }
+  .btn-cockpit:hover { filter: brightness(1.08); }
+
+  /* County ranking table */
+  table.ctbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.ctbl th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 3px; border-bottom: 1px solid var(--border); }
+  table.ctbl td { padding: 5px 3px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  table.ctbl tr.crow { cursor: pointer; transition: background .12s; }
+  table.ctbl tr.crow:hover { background: rgba(16,185,129,0.10); }
+  table.ctbl td.num, table.ctbl th.num { text-align: right; }
+
+  /* Center Map */
+  main#mapWrap {
+    position: relative; background: #081013; overflow: hidden;
+    display: flex; align-items: stretch; justify-content: stretch;
+  }
+  canvas#mapCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  canvas#mapCanvas.dragging { cursor: grabbing; }
+  .map-bar {
+    position: absolute; top: 12px; left: 12px; z-index: 5;
+    display: flex; flex-wrap: wrap; gap: 5px; max-width: calc(100% - 210px);
+  }
+  .layer-pill {
+    padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 650;
+    background: rgba(12, 22, 26, 0.88); border: 1px solid rgba(255,255,255,0.16);
+    color: #cbd5e1; backdrop-filter: blur(8px); transition: all .14s;
+  }
+  .layer-pill:hover { border-color: var(--emerald-hi); color: #fff; }
+  .layer-pill.active { background: var(--emerald); color: #042117; border-color: #6ee7b7; }
+
+  .map-overlays {
+    position: absolute; top: 12px; right: 12px; z-index: 5;
+    background: rgba(12, 22, 26, 0.90); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 9px; padding: 8px 10px; backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; gap: 5px; min-width: 158px;
+  }
+  .map-zoom {
+    position: absolute; right: 12px; bottom: 52px; z-index: 5;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .map-zoom button {
+    width: 34px; height: 34px; border-radius: 8px; font-size: 17px; font-weight: 700;
+    background: rgba(12, 22, 26, 0.90); border: 1px solid rgba(255,255,255,0.18);
+    color: #e2f5ec; display: grid; place-items: center;
+  }
+  .map-zoom button:hover { border-color: var(--emerald-hi); background: rgba(16,185,129,0.2); }
+
+  #mapLegend {
+    position: absolute; left: 12px; bottom: 12px; z-index: 5;
+    background: rgba(12, 22, 26, 0.90); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 9px; padding: 8px 11px; backdrop-filter: blur(8px);
+    font-size: 11.5px; color: #dbece4; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    max-width: calc(100% - 210px);
+  }
+  .lg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .lg-sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  #mapStatus {
+    position: absolute; right: 12px; bottom: 12px; z-index: 5;
+    background: rgba(12, 22, 26, 0.88); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 7px; padding: 5px 9px; font-size: 11.5px; color: var(--muted);
+  }
+  #pickPadBanner {
+    position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 6;
+    background: rgba(245, 158, 11, 0.95); color: #1c0f02; font-weight: 800;
+    padding: 7px 14px; border-radius: 99px; font-size: 12.5px; display: none;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+  }
+  #pickPadBanner.show { display: block; }
+
+  /* Right Inspector metrics */
+  .metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .metric-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mbox {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px; padding: 7px 9px;
+  }
+  .mbox.hi { background: rgba(16,185,129,0.11); border-color: rgba(52,211,153,0.35); }
+  .mbox.amber { background: rgba(245,158,11,0.10); border-color: rgba(251,191,36,0.32); }
+  .mlbl { font-size: 11px; color: var(--muted); }
+  .mval { font-size: 17px; font-weight: 800; color: #f8fafc; margin-top: 1px; }
+  .mval.sm { font-size: 14.5px; }
+  .mval.green { color: var(--emerald-hi); }
+  .mval.amber { color: #fcd34d; }
+  .msub { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+
+  .score-hero { display: flex; align-items: center; gap: 12px; }
+  .score-ring {
+    width: 68px; height: 68px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 22px; font-weight: 900;
+    border: 4px solid var(--emerald); background: rgba(16,185,129,0.12);
+  }
+  .bar-row { display: grid; grid-template-columns: 92px 1fr 44px; align-items: center; gap: 7px; font-size: 11.5px; }
+  .bar-track { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--emerald); transition: width .25s; }
+
+  .diag-box {
+    background: rgba(16, 185, 129, 0.07); border-left: 3px solid var(--emerald);
+    padding: 7px 9px; border-radius: 0 7px 7px 0; font-size: 12px; color: #d8eee4;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+
+  .mode-bar-row { display: grid; grid-template-columns: 88px 1fr 78px; align-items: center; gap: 7px; font-size: 11.5px; }
+  .kv-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .kv-tbl td { padding: 4px 2px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .kv-tbl td:last-child { text-align: right; font-weight: 700; color: #f1f5f9; }
+  .kv-tbl tr.total td { border-top: 1px solid var(--border-hi); border-bottom: none; padding-top: 6px; color: var(--emerald-hi); font-weight: 800; }
+
+  .cmp-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .cmp-tbl th { text-align: right; color: var(--muted); padding: 4px 3px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  .cmp-tbl th:first-child, .cmp-tbl td:first-child { text-align: left; }
+  .cmp-tbl td { text-align: right; padding: 5px 3px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .cmp-tbl td.hi { color: var(--emerald-hi); font-weight: 700; }
+
+  .svg-box { width: 100%; background: rgba(7, 14, 17, 0.72); border: 1px solid var(--border); border-radius: 8px; padding: 6px; }
+  .svg-cap { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .sim-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .footnote { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+  @media (max-width: 1180px) {
+    #app { grid-template-columns: 260px minmax(0, 1fr) 380px; }
+    .kpi-strip { display: none; }
+  }
+  @media (max-width: 900px) {
+    html, body { overflow: auto; }
+    #app { height: auto; grid-template-columns: 1fr; }
+    main#mapWrap { height: 56vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span style="font-size:20px;">🎋</span>
+    <span class="brand-title">南平毛竹吊运 · 适宜度选点与仿真经济决策台</span>
+    <span class="badge-v26" id="badgeEngine">v2.6_onboard · 500 Hz MuJoCo</span>
+  </div>
+  <nav class="nav-tabs" aria-label="功能切换">
+    <a class="nav-tab active" href="/nanping">返回飞手版</a>
+    <a class="nav-tab" href="/">🚁 3D RC Plus 驾驶舱</a>
+    <a class="nav-tab" href="/ai">🎯 单山场 AI 起降坪</a>
+  </nav>
+  <div class="kpi-strip" id="topKpi">
+    <span>正在加载南平 10 县 250m 毛竹底图与 19.1m 卫星路网…</span>
+  </div>
+</header>
+
+<div id="app">
+  <!-- LEFT PANEL: Hotspots + Economic/Engineering Sliders + 10-County Table -->
+  <aside class="left">
+    <div class="scroll">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">📍 典型示范点一键直达</div>
+          <span class="tag green">南平 10 县</span>
+        </div>
+        <div class="hs-grid" id="hotspotList">
+          <div class="hs-sub">加载中…</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">⚙️ 经济与工程参数调控</div>
+          <button class="btn-sm" id="btnResetParams" title="恢复文件夹实测基准参数">恢复基准</button>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>竹材收购价【访谈】</span><b id="v_price">650 元/吨</b></div>
+          <input type="range" id="sl_price" min="500" max="800" step="10" value="650" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>年单产【B3农学 0.833 / 经济账 1.0】</span><b id="v_yield">0.83 吨/亩/年</b></div>
+          <input type="range" id="sl_yield" min="0.50" max="1.50" step="0.05" value="0.833" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>失管地租门槛【100份合同实测】</span><b id="v_rent">25 元/亩/年</b></div>
+          <input type="range" id="sl_rent" min="15" max="45" step="1" value="25" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>砍伐+集堆工费【300元/天÷2吨】</span><b id="v_harvest">150 元/吨</b></div>
+          <input type="range" id="sl_harvest" min="100" max="260" step="5" value="150" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>短驳到竹厂运费【假设】</span><b id="v_truck">80 元/吨</b></div>
+          <input type="range" id="sl_truck" min="40" max="120" step="5" value="80" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>吊运机型与单趟净载</span><b id="v_payload">70.4 kg</b></div>
+          <select class="ctrl-sel" id="sel_airframe">
+            <option value="T100S" selected>T100S（实测中位 70.4 kg/趟）</option>
+            <option value="T100">T100（台账规格 90.0 kg/趟）</option>
+            <option value="T70">T70（50.0 kg/趟）</option>
+            <option value="Future120">Future120（110.0 kg/趟）</option>
+          </select>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>充电方式</span><span class="tag amber">影响边际成本</span></div>
+          <select class="ctrl-sel" id="sel_power">
+            <option value="gas" selected>现场汽油发电（8.0 元/块·次【访谈】）</option>
+            <option value="grid">路边电网充电（1.9 元/块·次【推算】）</option>
+          </select>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>路边平整起降坪约束【B3 工程校准】</span></div>
+          <select class="ctrl-sel" id="sel_pad_rule">
+            <option value="hard_unp18" selected>推荐：硬化路不限 + 土路 ≤18°（T2/T3全过）</option>
+            <option value="hard_unp15">稳健：硬化路不限 + 土路 ≤15°</option>
+            <option value="any_le18">严格：全路坡度 ≤18°</option>
+            <option value="none">对照：无起降坪约束（任意路边）</option>
+          </select>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>作业片区收益核算半径</span></div>
+          <select class="ctrl-sel" id="sel_catchment">
+            <option value="250">当前 250 m 单格（约 94 亩格网）</option>
+            <option value="500" selected>周边 500 m 作业片区（推荐）</option>
+            <option value="1000">周边 1 km 整山场</option>
+            <option value="3000">周边 3 km 联片示范区</option>
+          </select>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-top"><span>新修林道单价 κ【联户 10 ha 摊销】</span><b id="v_kappa">20 万元/km</b></div>
+          <input type="range" id="sl_kappa" min="5" max="35" step="1" value="20" />
+        </div>
+
+        <label class="chk-row">
+          <input type="checkbox" id="chk_crew" checked />
+          <span>计入地面挂钩/卸钩 2 人（+15 元/吨）</span>
+        </label>
+        <label class="chk-row">
+          <input type="checkbox" id="chk_calib" checked />
+          <span>CBF10 竹林面积 ×0.877 全国校正（防高估）</span>
+        </label>
+
+        <button class="btn-sm" id="btnRefreshMap" style="width:100%;margin-top:2px;">🔄 按当前参数重绘全南平热力图</button>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">📊 南平 10 县适宜度与价值池</div>
+          <span class="tag muted">点击跳转</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="ctbl">
+            <thead>
+              <tr><th>县/市/区</th><th class="num">毛竹(万亩)</th><th class="num">最优%</th><th class="num">池(万/年)</th><th class="num">实测</th></tr>
+            </thead>
+            <tbody id="countyBody">
+              <tr><td colspan="5" style="color:var(--muted);">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER: High-DPI Interactive Map Canvas -->
+  <main id="mapWrap">
+    <canvas id="mapCanvas"></canvas>
+
+    <div class="map-bar" id="layerBar">
+      <button class="layer-pill active" data-layer="suitability">🎯 适宜度评分</button>
+      <button class="layer-pill" data-layer="mode">🧭 最优采运模式</button>
+      <button class="layer-pill" data-layer="profit">💰 每亩净收益</button>
+      <button class="layer-pill" data-layer="bamboo">🎋 毛竹林分布</button>
+      <button class="layer-pill" data-layer="d_pad">🛣️ 起降坪距离</button>
+    </div>
+
+    <div class="map-overlays">
+      <label class="chk-row"><input type="checkbox" id="ovSat" checked /><span>卫星影像底图</span></label>
+      <label class="chk-row"><input type="checkbox" id="ovRoads" checked /><span>2025 卫星路网</span></label>
+      <label class="chk-row"><input type="checkbox" id="ovCounties" checked /><span>南平 10 县界/县名</span></label>
+      <label class="chk-row"><input type="checkbox" id="ovSorties" checked /><span>v2.1 实测架次 (10,454)</span></label>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:2px;font-size:11px;color:var(--muted);">
+        <span>透明</span>
+        <input type="range" id="slAlpha" min="0.25" max="1" step="0.05" value="0.82" style="flex:1;" />
+      </div>
+    </div>
+
+    <div id="pickPadBanner">📍 请在地图上点击自定义路边起降坪 A 位置（按 Esc 取消）</div>
+
+    <div class="map-zoom">
+      <button id="btnZoomIn" title="放大">+</button>
+      <button id="btnZoomOut" title="缩小">−</button>
+      <button id="btnZoomReset" title="重置全南平视野" style="font-size:13px;">全图</button>
+    </div>
+
+    <div id="mapLegend"></div>
+    <div id="mapStatus">点击地图任意毛竹林位置即可查看亩数、适宜度与模拟吊运成本收益</div>
+  </main>
+
+  <!-- RIGHT PANEL: Point Inspection, Economics & Live v2.6 Simulation -->
+  <aside class="right">
+    <div class="scroll" id="rightScroll">
+      <!-- 1. Location & Area Card -->
+      <div class="card" id="cardArea">
+        <div class="card-hd">
+          <div class="card-title" id="ptTitle">📍 点击南平地图选点</div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <span class="tag green" id="ptCounty">--</span>
+            <button class="btn-sm" id="btnPickPadA" title="手动在地图上点选起降坪 A" style="padding:2px 7px;font-size:11px;">重选起降坪 A</button>
+          </div>
+        </div>
+        <div class="hs-sub" id="ptCoords">经度 -- · 纬度 -- · 高程 -- m · 坡度 --°</div>
+        <div class="metric-grid">
+          <div class="mbox hi">
+            <div class="mlbl" id="lblCatchArea">周边 500m 作业片区毛竹（校正）</div>
+            <div class="mval green" id="valCatchMu">-- 亩</div>
+            <div class="msub" id="valCatchSub">CBF10 原值 -- 亩（-- ha）</div>
+          </div>
+          <div class="mbox">
+            <div class="mlbl">当前 250m 格网毛竹面积</div>
+            <div class="mval" id="valCellMu">-- 亩</div>
+            <div class="msub" id="valCellSub">格内竹林占比 --% · 1km -- 亩</div>
+          </div>
+        </div>
+        <div class="metric-grid three">
+          <div class="mbox">
+            <div class="mlbl">距最近卫星全类路</div>
+            <div class="mval sm" id="valRoadAny">-- m</div>
+            <div class="msub" id="valRoadHard">硬化路 -- m</div>
+          </div>
+          <div class="mbox">
+            <div class="mlbl">平整起降坪距 d_pad</div>
+            <div class="mval sm" id="valDPad">-- m</div>
+            <div class="msub" id="valPadSurf">-- · Δh -- m</div>
+          </div>
+          <div class="mbox">
+            <div class="mlbl">周边 1km 实测架次</div>
+            <div class="mval sm" id="valRealSorties">--</div>
+            <div class="msub" id="valReal3km">3km 内 -- 架次</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Suitability Score Card -->
+      <div class="card" id="cardSuit">
+        <div class="card-hd">
+          <div class="card-title">🎯 无人机吊运适宜度评估</div>
+          <span class="tag green" id="valBestMode">推荐模式：--</span>
+        </div>
+        <div class="score-hero">
+          <div class="score-ring" id="scoreRing">--</div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:15px;font-weight:800;" id="valTierLabel">等待选点…</div>
+            <div class="bar-row"><span>路网起降甜点</span><div class="bar-track"><div class="bar-fill" id="b_win" style="width:0%"></div></div><span id="t_win">--</span></div>
+            <div class="bar-row"><span>相对地面省钱</span><div class="bar-track"><div class="bar-fill" id="b_adv" style="width:0%"></div></div><span id="t_adv">--</span></div>
+            <div class="bar-row"><span>亩均地租收益</span><div class="bar-track"><div class="bar-fill" id="b_prf" style="width:0%"></div></div><span id="t_prf">--</span></div>
+            <div class="bar-row"><span>坡度适配优势</span><div class="bar-track"><div class="bar-fill" id="b_slp" style="width:0%"></div></div><span id="t_slp">--</span></div>
+            <div class="bar-row"><span>连片毛竹规模</span><div class="bar-track"><div class="bar-fill" id="b_scl" style="width:0%"></div></div><span id="t_scl">--</span></div>
+          </div>
+        </div>
+        <div class="diag-box" id="diagBox">点击地图上任意毛竹林区域，系统将结合 19.1 m 卫星实测路网、起降坪坡度约束与生物经济账给出综合判断。</div>
+      </div>
+
+      <!-- 3. Detailed Cost-Benefit Card -->
+      <div class="card" id="cardEcon">
+        <div class="card-hd">
+          <div class="card-title">💰 成本收益总账（地租差与片区核算）</div>
+          <span class="tag amber">T100S 实测口径</span>
+        </div>
+
+        <div class="metric-grid">
+          <div class="mbox hi">
+            <div class="mlbl">片区年净收益（毛收入−全链成本）</div>
+            <div class="mval green" id="valCatchNet">-- 万元/年</div>
+            <div class="msub" id="valCatchExcess">扣失管地租后净增 -- 万元/年</div>
+          </div>
+          <div class="mbox amber">
+            <div class="mlbl">每亩年净收益（vs 失管地租）</div>
+            <div class="mval amber" id="valNetMu">-- 元/亩</div>
+            <div class="msub" id="valRentMult">失管地租的 -- 倍 · 平衡运距 -- m</div>
+          </div>
+        </div>
+
+        <div class="metric-grid three">
+          <div class="mbox">
+            <div class="mlbl">年可采毛竹量</div>
+            <div class="mval sm" id="valTons">-- 吨</div>
+            <div class="msub" id="valTrips">共 -- 趟/年</div>
+          </div>
+          <div class="mbox">
+            <div class="mlbl">预计作业天数</div>
+            <div class="mval sm" id="valDays">-- 天</div>
+            <div class="msub" id="valDailyT">日均 -- 吨/天</div>
+          </div>
+          <div class="mbox">
+            <div class="mlbl">最优砍工配比</div>
+            <div class="mval sm" id="valCutters">1 : --</div>
+            <div class="msub">1台机配N名砍工</div>
+          </div>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:#cbe5d8;margin-top:2px;">四方案每吨采运成本对比（元/吨，含砍伐）</div>
+        <div style="display:flex;flex-direction:column;gap:5px;" id="modeBars"></div>
+
+        <div style="font-size:12px;font-weight:700;color:#cbe5d8;margin-top:4px;">无人机吊运单趟与全链成本明细</div>
+        <table class="kv-tbl" id="costDetailTbl">
+          <tbody>
+            <tr><td>单趟往返耗时 / 耗电（每块电池可飞）</td><td id="c_trip_phy">--</td></tr>
+            <tr><td>边际成本：电池折旧 + 充电费</td><td id="c_marg">-- 元/吨</td></tr>
+            <tr><td>固定运营：飞手+杂项 + 整机折旧 + 地勤挂钩</td><td id="c_fix">-- 元/吨</td></tr>
+            <tr class="total"><td>无人机吊运全额成本（元/吨 ｜ 元/趟）</td><td id="c_drone_tot">--</td></tr>
+            <tr><td>全链构成：竹价 − 砍伐 − 吊运 − 到厂短驳</td><td id="c_chain">-- 元/吨</td></tr>
+            <tr><td>相对地面最优方案节约 / 15年避免修路减碳</td><td id="c_carbon">--</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4. Live v2.6 Physics Simulation Card -->
+      <div class="card" id="cardSim" style="border-color: rgba(56,189,248,0.34);">
+        <div class="card-hd">
+          <div class="card-title">🚁 最新 v2.6 环境模拟试吊（真实地形仿真）</div>
+          <span class="tag">v2.6_onboard</span>
+        </div>
+        <div class="hs-sub">
+          基于该点真实 <b>Copernicus 30 m 高程 + z17 2025 卫星路网</b> 动态构建南平山场三维廊道，用最新 <b>v2.6_onboard</b>（T100S 实测载荷动力 + ZV2 主动消摆 + 无上帝视角）模拟实吊一趟并重算收益。
+        </div>
+        <div class="sim-actions">
+          <button class="btn-primary" id="btnSimFast">▶ 极速试吊 (&lt;1s)</button>
+          <button class="btn-secondary" id="btnSimFull">⚡ 500 Hz MuJoCo 精算</button>
+        </div>
+
+        <div id="simResultBox" style="display:none;flex-direction:column;gap:8px;margin-top:2px;">
+          <div class="metric-grid three">
+            <div class="mbox">
+              <div class="mlbl">v2.6 实测单趟用时</div>
+              <div class="mval sm green" id="s_time">-- s</div>
+              <div class="msub" id="s_dist">廊道 -- m / Δh -- m</div>
+            </div>
+            <div class="mbox">
+              <div class="mlbl">单趟耗电 / 掉电</div>
+              <div class="mval sm amber" id="s_energy">-- Wh</div>
+              <div class="msub" id="s_soc">SOC 99% → --%</div>
+            </div>
+            <div class="mbox">
+              <div class="mlbl">重载摆角 / 张力</div>
+              <div class="mval sm" id="s_swing">--°</div>
+              <div class="msub" id="s_tens">峰值张力 -- N</div>
+            </div>
+          </div>
+
+          <table class="cmp-tbl">
+            <thead>
+              <tr><th>经济核算项</th><th>经验曲线估算</th><th>v2.6 仿真重算</th></tr>
+            </thead>
+            <tbody id="simCmpBody"></tbody>
+          </table>
+
+          <div class="svg-box">
+            <div class="svg-cap"><span>真实南平山场纵断面（Copernicus 30m 地形 + 11m 毛竹冠层 + 安全航线）</span><span id="profMeta">--</span></div>
+            <svg id="svgProfile" viewBox="0 0 380 112" width="100%" height="112"></svg>
+          </div>
+
+          <div class="svg-box" id="traceWrap" style="display:none;">
+            <div class="svg-cap"><span>500 Hz MuJoCo 实测遥测（青=速度 m/s · 橙=摆角 ° · 绿=电量 SOC%）</span><span id="traceMeta">--</span></div>
+            <svg id="svgTrace" viewBox="0 0 380 105" width="100%" height="105"></svg>
+          </div>
+
+          <a class="btn-cockpit" id="btnLaunchCockpit" href="/" target="_blank">
+            🚁 进入 v2.6 3D DJI RC Plus 驾驶舱实飞该南平山场 ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="footnote">
+        口径溯源：竹林底图 CBF10 10 m（×0.877 全国校正）；路网与起降坪距离来自南平 2025 卫星三头道路 19.1 m 连续变换（<code>B3 W2</code>，T2/T3 全通过）；T100S 成本曲线按 105,979 趟实测回归与 49,782 电池放电段标定（<code>2026-12-07</code>）；失管地租取自邵武桂林乡 100 份真实合同（均价 19.66 元/亩，基值 25 元/亩）。
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  // ---------------- State ----------------
+  let overview = null;
+  let bounds = null; // {west, east, south, north}
+  let activeLayer = "suitability";
+  let imgHillshade = null;
+  let imgOverlay = null;
+  let imgRoads = null;
+  let satTileCache = new Map();
+
+  // Map camera in normalized grid space [0..1, 0..1] (x: west->east, y: north->south)
+  let cam = { cx: 0.5, cy: 0.5, zoom: 1.0 };
+  let isDragging = false, dragMoved = false, dragStartX = 0, dragStartY = 0, dragStartCx = 0.5, dragStartCy = 0.5;
+  let hoverInfo = null;
+  let selectedInsp = null;
+  let customPadA = null; // {lon, lat}
+  let pickingPadA = false;
+  let lastSim = null;
+
+  const canvas = $("mapCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const AIRFRAME_DEFAULT_KG = { T100S: 70.4, T100: 90.0, T70: 50.0, Future120: 110.0 };
+
+  function getParams() {
+    const af = $("sel_airframe").value;
+    return {
+      bamboo_price: parseFloat($("sl_price").value),
+      yield_t_mu_yr: parseFloat($("sl_yield").value),
+      abandoned_rent: parseFloat($("sl_rent").value),
+      harvest_cost: parseFloat($("sl_harvest").value),
+      truck_cost: parseFloat($("sl_truck").value),
+      airframe: af,
+      payload_kg: AIRFRAME_DEFAULT_KG[af] || 70.4,
+      power_mode: $("sel_power").value,
+      include_ground_crew: $("chk_crew").checked,
+      pad_rule: $("sel_pad_rule").value,
+      d_op_m: af === "T70" ? 500 : (af === "Future120" ? 750 : 600),
+      kappa_wan: parseFloat($("sl_kappa").value),
+      blk_ha: 10.0,
+      catchment_r_m: parseInt($("sel_catchment").value, 10),
+      use_calibrated_area: $("chk_calib").checked,
+    };
+  }
+
+  function paramsToQuery(p) {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(p)) qs.set(k, String(v));
+    return qs.toString();
+  }
+
+  function updateSliderLabels() {
+    const p = getParams();
+    $("v_price").textContent = `${p.bamboo_price.toFixed(0)} 元/吨`;
+    $("v_yield").textContent = `${p.yield_t_mu_yr.toFixed(2)} 吨/亩/年`;
+    $("v_rent").textContent = `${p.abandoned_rent.toFixed(0)} 元/亩/年`;
+    $("v_harvest").textContent = `${p.harvest_cost.toFixed(0)} 元/吨`;
+    $("v_truck").textContent = `${p.truck_cost.toFixed(0)} 元/吨`;
+    $("v_payload").textContent = `${p.payload_kg.toFixed(1)} kg/趟`;
+    $("v_kappa").textContent = `${p.kappa_wan.toFixed(0)} 万元/km`;
+  }
+
+  // ---------------- Coordinate Transforms ----------------
+  // Use simple equirectangular projection scaled by cos(midLat) for distortion-free Nanping view
+  function midCos() {
+    if (!bounds) return Math.cos(27.25 * Math.PI / 180);
+    return Math.cos(((bounds.north + bounds.south) * 0.5) * Math.PI / 180);
+  }
+  function worldAspect() {
+    if (!bounds) return 1.0;
+    return ((bounds.east - bounds.west) * midCos()) / (bounds.north - bounds.south);
+  }
+  function baseScale() {
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const asp = worldAspect();
+    const pad = 0.94;
+    if (cw / ch > asp) {
+      const h = ch * pad;
+      return { bw: h * asp, bh: h };
+    } else {
+      const w = cw * pad;
+      return { bw: w, bh: w / asp };
+    }
+  }
+  function lonLatToScreen(lon, lat) {
+    if (!bounds) return [0, 0];
+    const nx = (lon - bounds.west) / (bounds.east - bounds.west);
+    const ny = (bounds.north - lat) / (bounds.north - bounds.south);
+    const { bw, bh } = baseScale();
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const sx = cw * 0.5 + (nx - cam.cx) * bw * cam.zoom;
+    const sy = ch * 0.5 + (ny - cam.cy) * bh * cam.zoom;
+    return [sx, sy];
+  }
+  function screenToLonLat(sx, sy) {
+    if (!bounds) return [118.0, 27.2];
+    const { bw, bh } = baseScale();
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const nx = cam.cx + (sx - cw * 0.5) / (bw * cam.zoom);
+    const ny = cam.cy + (sy - ch * 0.5) / (bh * cam.zoom);
+    const lon = bounds.west + nx * (bounds.east - bounds.west);
+    const lat = bounds.north - ny * (bounds.north - bounds.south);
+    return [lon, lat];
+  }
+
+  // ---------------- Web Mercator Satellite Basemap Tiles (AutoNavi China fast CDN) ----------------
+  function lon2tile(lon, z) { return ((lon + 180) / 360) * Math.pow(2, z); }
+  function lat2tile(lat, z) {
+    const rad = lat * Math.PI / 180;
+    return ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * Math.pow(2, z);
+  }
+  function tile2lon(x, z) { return x / Math.pow(2, z) * 360 - 180; }
+  function tile2lat(y, z) {
+    const n = Math.PI - 2 * Math.PI * y / Math.pow(2, z);
+    return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  }
+  function drawSatelliteTiles() {
+    if (!bounds || !$("ovSat").checked) return;
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const [lonW, latN] = screenToLonLat(0, 0);
+    const [lonE, latS] = screenToLonLat(cw, ch);
+    const degPerPx = Math.abs(lonE - lonW) / Math.max(cw, 1);
+    const z = Math.max(9, Math.min(16, Math.round(Math.log2(360 / (degPerPx * 256)))));
+    const x0 = Math.floor(lon2tile(Math.max(bounds.west - 0.1, lonW), z));
+    const x1 = Math.floor(lon2tile(Math.min(bounds.east + 0.1, lonE), z));
+    const y0 = Math.floor(lat2tile(Math.min(bounds.north + 0.1, latN), z));
+    const y1 = Math.floor(lat2tile(Math.max(bounds.south - 0.1, latS), z));
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > 48) return;
+
+    for (let tx = x0; tx <= x1; tx++) {
+      for (let ty = y0; ty <= y1; ty++) {
+        const key = `${z}/${tx}/${ty}`;
+        let rec = satTileCache.get(key);
+        if (!rec) {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          const sub = ((tx + ty) & 3) + 1;
+          img.src = `https://webst0${sub}.is.autonavi.com/appmaptile?style=6&x=${tx}&y=${ty}&z=${z}`;
+          rec = { img, ok: false };
+          img.onload = () => { rec.ok = true; drawMap(); };
+          img.onerror = () => { rec.ok = false; };
+          if (satTileCache.size > 260) satTileCache.clear();
+          satTileCache.set(key, rec);
+        }
+        if (rec.ok) {
+          const wLon = tile2lon(tx, z), eLon = tile2lon(tx + 1, z);
+          const nLat = tile2lat(ty, z), sLat = tile2lat(ty + 1, z);
+          const [sx0, sy0] = lonLatToScreen(wLon, nLat);
+          const [sx1, sy1] = lonLatToScreen(eLon, sLat);
+          ctx.drawImage(rec.img, sx0, sy0, sx1 - sx0 + 0.6, sy1 - sy0 + 0.6);
+        }
+      }
+    }
+  }
+
+  // ---------------- Map Rendering ----------------
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawMap();
+  }
+
+  function drawMap() {
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    ctx.fillStyle = "#081013";
+    ctx.fillRect(0, 0, cw, ch);
+    if (!bounds) return;
+
+    const [x0, y0] = lonLatToScreen(bounds.west, bounds.north);
+    const [x1, y1] = lonLatToScreen(bounds.east, bounds.south);
+    const rw = x1 - x0, rh = y1 - y0;
+
+    // 1. Offline crisp terrain hillshade base (always present as instant fallback)
+    if (imgHillshade && imgHillshade.complete) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = cam.zoom < 3.5;
+      ctx.drawImage(imgHillshade, x0, y0, rw, rh);
+      ctx.restore();
+    }
+
+    // 2. Live satellite imagery basemap on top if toggled
+    drawSatelliteTiles();
+
+    // 3. Active analytical raster layer (suitability / mode / profit / bamboo / d_pad)
+    if (imgOverlay && imgOverlay.complete) {
+      ctx.save();
+      ctx.globalAlpha = parseFloat($("slAlpha").value);
+      ctx.imageSmoothingEnabled = cam.zoom < 2.2;
+      ctx.drawImage(imgOverlay, x0, y0, rw, rh);
+      ctx.restore();
+    }
+
+    // 4. 2025 satellite road overlay
+    if ($("ovRoads").checked && imgRoads && imgRoads.complete) {
+      ctx.save();
+      ctx.globalAlpha = cam.zoom > 2.5 ? 0.92 : 0.65;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(imgRoads, x0, y0, rw, rh);
+      ctx.restore();
+    }
+
+    // 5. County vector borders & labels
+    if ($("ovCounties").checked && overview && overview.counties_geojson) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(226, 245, 236, 0.72)";
+      ctx.lineWidth = Math.max(1.0, Math.min(2.0, 1.15 * Math.sqrt(cam.zoom)));
+      for (const feat of overview.counties_geojson.features || []) {
+        const geom = feat.geometry;
+        if (!geom) continue;
+        const polys = geom.type === "Polygon" ? [geom.coordinates] : (geom.type === "MultiPolygon" ? geom.coordinates : []);
+        for (const poly of polys) {
+          for (const ring of poly) {
+            ctx.beginPath();
+            for (let i = 0; i < ring.length; i++) {
+              const [sx, sy] = lonLatToScreen(ring[i][0], ring[i][1]);
+              if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      }
+      // County labels
+      ctx.font = "700 12.5px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (const feat of overview.counties_geojson.features || []) {
+        const pr = feat.properties || {};
+        const [sx, sy] = lonLatToScreen(pr.center_lon, pr.center_lat);
+        if (sx < -40 || sx > cw + 40 || sy < -30 || sy > ch + 30) continue;
+        ctx.fillStyle = "rgba(6, 14, 18, 0.75)";
+        ctx.fillText(pr.county, sx + 1, sy + 1);
+        ctx.fillStyle = "#f0fdf8";
+        ctx.fillText(pr.county, sx, sy);
+      }
+      ctx.restore();
+    }
+
+    // 6. Real v2.1 Nanping bamboo sorties (10,454 sorties clustered into 217 1km hotspots)
+    if ($("ovSorties").checked && overview && overview.sortie_clusters) {
+      ctx.save();
+      for (const cl of overview.sortie_clusters) {
+        const [sx, sy] = lonLatToScreen(cl.lon, cl.lat);
+        if (sx < -20 || sx > cw + 20 || sy < -20 || sy > ch + 20) continue;
+        const rad = Math.max(3.2, Math.min(13.5, 2.5 + Math.log10(cl.n + 1) * 3.4));
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(232, 121, 249, 0.55)";
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 7. Selected point B + catchment circle + launchpad A + flight corridor line
+    if (selectedInsp && selectedInsp.ok) {
+      const cell = selectedInsp.cell;
+      const tr = selectedInsp.terrain_road;
+      const [bx, by] = lonLatToScreen(cell.lon, cell.lat);
+      const padLon = customPadA ? customPadA.lon : tr.pad_lon;
+      const padLat = customPadA ? customPadA.lat : tr.pad_lat;
+      const [ax, ay] = lonLatToScreen(padLon, padLat);
+
+      // Catchment circle radius in pixels
+      const rMeters = selectedInsp.area.selected_catchment_r_m || 500;
+      const rDegLat = rMeters / 110574.0;
+      const [, byTop] = lonLatToScreen(cell.lon, cell.lat + rDegLat);
+      const rPx = Math.max(8, Math.abs(by - byTop));
+
+      ctx.save();
+      // Catchment ring
+      ctx.beginPath();
+      ctx.arc(bx, by, rPx, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#34d399";
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Flight corridor line A <-> B
+      ctx.beginPath();
+      ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = "#fbbf24";
+      ctx.stroke();
+
+      // Pad A marker (roadside launchpad)
+      ctx.beginPath(); ctx.arc(ax, ay, 8, 0, Math.PI * 2);
+      ctx.fillStyle = "#0ea5e9"; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.font = "800 11px sans-serif"; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("A", ax, ay + 0.5);
+
+      // Stand B marker (bamboo harvest point)
+      ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#f59e0b"; ctx.fill();
+      ctx.lineWidth = 2.2; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.fillStyle = "#1a0d02";
+      ctx.fillText("B", bx, by + 0.5);
+
+      // Distance badge along corridor
+      const mx = (ax + bx) * 0.5, my = (ay + by) * 0.5 - 12;
+      const lbl = `起降距 ${tr.d_pad_m.toFixed(0)}m · ${selectedInsp.area.selected_catchment_mu_cal.toFixed(0)}亩`;
+      ctx.font = "700 11.5px " + getComputedStyle(document.body).fontFamily;
+      const tw = ctx.measureText(lbl).width + 12;
+      ctx.fillStyle = "rgba(8, 18, 22, 0.90)";
+      ctx.fillRect(mx - tw / 2, my - 10, tw, 20);
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.7)"; ctx.lineWidth = 1;
+      ctx.strokeRect(mx - tw / 2, my - 10, tw, 20);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText(lbl, mx, my);
+      ctx.restore();
+    }
+  }
+
+  function updateLegend() {
+    const legends = {
+      suitability: [
+        ["#10f5a5", "极适宜 (≥80)"], ["#22c55e", "适宜 (65-80)"],
+        ["#facc15", "一般 (45-65)"], ["#f97316", "较低 (25-45)"], ["#64748b", "储备/地面直运 (<25)"]
+      ],
+      mode: [
+        ["#10eb96", "无人机吊运最优"], ["#38bdf8", "人工肩挑/地面直运"],
+        ["#f59e0b", "新修竹山便道"], ["#a855f7", "重力溜竹/索道"], ["#64748b", "经济暂缓"]
+      ],
+      profit: [
+        ["#18e090", "高净收益 (>250元/亩)"], ["#8ec85a", "中等 (120-250)"], ["#dc503c", "偏低 (<120元/亩)"]
+      ],
+      bamboo: [
+        ["#22c55e", "高密度毛竹林"], ["#1b7a40", "中等毛竹林"], ["#2e5038", "稀疏竹林"]
+      ],
+      d_pad: [
+        ["#38bdf8", "≤120m (近路)"], ["#10eb96", "120-400m (吊运甜点)"],
+        ["#facc15", "400-600m (远距可用)"], ["#ef4444", ">600m (超安全半径)"]
+      ],
+    };
+    const items = legends[activeLayer] || [];
+    let html = items.map(([c, t]) => `<span class="lg-item"><i class="lg-sw" style="background:${c}"></i>${t}</span>`).join("");
+    if ($("ovRoads").checked) {
+      html += `<span class="lg-item"><i class="lg-sw" style="background:#fde047;height:3px;"></i>硬化路</span>`;
+      html += `<span class="lg-item"><i class="lg-sw" style="background:#fb923c;height:3px;"></i>机耕土路</span>`;
+    }
+    if ($("ovSorties").checked) {
+      html += `<span class="lg-item"><i class="lg-sw" style="background:#e879f9;border-radius:50%;border:1px solid #fff;"></i>实测吊运架次</span>`;
+    }
+    $("mapLegend").innerHTML = html;
+  }
+
+  // ---------------- Load Data & Layers ----------------
+  function loadImage(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
+  }
+
+  async function refreshOverlayLayer() {
+    const qs = paramsToQuery(getParams());
+    imgOverlay = await loadImage(`/api/nanping/layer/${encodeURIComponent(activeLayer)}.png?${qs}`);
+    updateLegend();
+    drawMap();
+  }
+
+  async function loadOverview(keepSelection = false) {
+    const qs = paramsToQuery(getParams());
+    const resp = await fetch(`/api/nanping/overview?${qs}`);
+    const data = await resp.json();
+    if (!data.ok) return;
+    overview = data;
+    bounds = data.bounds;
+
+    const s = data.summary;
+    $("topKpi").innerHTML =
+      `<span>核心毛竹 <b>${(s.core_bamboo_mu_cal / 1e4).toFixed(1)} 万亩</b> (${s.n_core_stands.toLocaleString()} 斑)</span>` +
+      `<span>适宜区 <b class="hi">${(s.suitable_mu / 1e4).toFixed(1)} 万亩</b> · 无人机最优 <b>${s.drone_share_pct}%</b></span>` +
+      `<span>年价值池 <b class="hi">${s.suitable_pool_yi.toFixed(2)} 亿元/年</b></span>` +
+      `<span>v2.1 实测 <b>${s.real_sorties_v21.toLocaleString()} 架次</b></span>`;
+
+    // Hotspots
+    $("hotspotList").innerHTML = (data.hotspots || []).slice(0, 7).map((h) => `
+      <button class="hs-btn" data-lon="${h.lon}" data-lat="${h.lat}" data-id="${h.id}">
+        <div>
+          <div class="hs-name">${h.label}</div>
+          <div class="hs-sub">${h.county} · 500m约 ${Math.round(h.bamboo_mu_500m * 0.877)} 亩 · 起降距 ${h.d_pad18_m}m · 坡 ${h.slope_deg}°</div>
+        </div>
+        <span style="color:var(--emerald-hi);font-weight:700;">→</span>
+      </button>
+    `).join("");
+    document.querySelectorAll(".hs-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".hs-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const lon = parseFloat(btn.dataset.lon), lat = parseFloat(btn.dataset.lat);
+        customPadA = null;
+        focusLonLat(lon, lat, 4.8);
+        inspectPoint(lon, lat);
+      };
+    });
+
+    // County ranking table
+    $("countyBody").innerHTML = (data.counties || []).map((c) => {
+      const feat = (data.counties_geojson?.features || []).find(f => f.properties?.county === c.county);
+      const clon = feat?.properties?.center_lon || 118.0;
+      const clat = feat?.properties?.center_lat || 27.2;
+      return `<tr class="crow" data-lon="${clon}" data-lat="${clat}">
+        <td style="font-weight:650;">${c.county}</td>
+        <td class="num">${(c.bamboo_mu_cal / 1e4).toFixed(1)}</td>
+        <td class="num" style="color:${c.drone_share_pct >= 5 ? '#34d399' : '#94a3b8'};">${c.drone_share_pct.toFixed(1)}%</td>
+        <td class="num" style="color:#fcd34d;">${c.drone_value_pool_wan.toFixed(0)}</td>
+        <td class="num">${c.real_sorties_v21.toLocaleString()}</td>
+      </tr>`;
+    }).join("");
+    document.querySelectorAll("tr.crow").forEach((tr) => {
+      tr.onclick = () => {
+        const lon = parseFloat(tr.dataset.lon), lat = parseFloat(tr.dataset.lat);
+        focusLonLat(lon, lat, 3.0);
+        inspectPoint(lon, lat);
+      };
+    });
+
+    if (!imgHillshade) {
+      imgHillshade = await loadImage("/api/nanping/layer/hillshade.png");
+      imgRoads = await loadImage("/api/nanping/layer/roads.png");
+    }
+    await refreshOverlayLayer();
+
+    if (!keepSelection && data.hotspots && data.hotspots.length > 0) {
+      let h0 = data.hotspots[0];
+      const search = new URLSearchParams(location.search);
+      if (+search.get('lon')>116 && +search.get('lat')>26) {
+        h0={lon:+search.get('lon'),lat:+search.get('lat')};
+        focusLonLat(h0.lon,h0.lat,18);
+      }
+      const firstBtn = document.querySelector(".hs-btn");
+      if (firstBtn && !search.has("lon")) firstBtn.classList.add("active");
+      inspectPoint(h0.lon, h0.lat);
+    }
+  }
+
+  function focusLonLat(lon, lat, targetZoom) {
+    if (!bounds) return;
+    cam.cx = Math.max(0.05, Math.min(0.95, (lon - bounds.west) / (bounds.east - bounds.west)));
+    cam.cy = Math.max(0.05, Math.min(0.95, (bounds.north - lat) / (bounds.north - bounds.south)));
+    if (targetZoom) cam.zoom = Math.max(1.0, Math.min(18.0, targetZoom));
+    drawMap();
+  }
+
+  // ---------------- Point Inspection ----------------
+  async function inspectPoint(lon, lat) {
+    const p = getParams();
+    $("mapStatus").textContent = `查询 (${lon.toFixed(4)}°E, ${lat.toFixed(4)}°N)…`;
+    const resp = await fetch("/api/nanping/inspect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lon, lat, params: p }),
+    });
+    const d = await resp.json();
+    if (!d.ok) {
+      $("mapStatus").textContent = d.detail || "该点不在南平市范围内";
+      return;
+    }
+    selectedInsp = d;
+    lastSim = null;
+    $("simResultBox").style.display = "none";
+    renderInspection(d);
+    drawMap();
+    $("mapStatus").textContent = `${d.cell.county} · ${d.cell.lon.toFixed(4)}°E, ${d.cell.lat.toFixed(4)}°N · 适宜度 ${d.suitability.score} 分`;
+  }
+
+  function renderInspection(d) {
+    const c = d.cell, a = d.area, tr = d.terrain_road, s = d.suitability, ec = d.economics, dc = ec.drone_detail, mc = d.modes_cost_yuan_t;
+
+    $("ptTitle").textContent = d.snapped_to_bamboo ? "📍 已自动吸附至最近毛竹斑块" : "📍 选中南平毛竹山场点";
+    $("ptCounty").textContent = `南平 · ${c.county}`;
+    $("ptCoords").textContent = `${c.lon.toFixed(5)}°E, ${c.lat.toFixed(5)}°N · 海拔 ${tr.elev_m} m · 坡度 ${tr.slope_deg}° · ${c.is_core_stand ? "核心连片竹山" : "稀疏毛竹格"}`;
+
+    const rLbl = { 250: "当前 250m 单格", 500: "周边 500m 片区", 1000: "周边 1km 山场", 3000: "周边 3km 示范区" }[a.selected_catchment_r_m] || "作业片区";
+    $("lblCatchArea").textContent = `${rLbl}毛竹面积（${a.calib_factor < 1 ? "×0.877校正" : "CBF10原值"}）`;
+    $("valCatchMu").textContent = `${a.selected_catchment_mu_cal.toLocaleString()} 亩`;
+    $("valCatchSub").textContent = `原值 ${a.selected_catchment_mu_raw.toLocaleString()} 亩（${a.selected_catchment_ha_raw} ha）`;
+    $("valCellMu").textContent = `${a.cell_250m_mu_cal} 亩`;
+    $("valCellSub").textContent = `竹林占比 ${c.bamboo_share_pct}% · 1km ${a.r1km_mu_cal.toLocaleString()} 亩`;
+
+    $("valRoadAny").textContent = tr.d_sat_any_m > 5000 ? ">5 km" : `${tr.d_sat_any_m.toFixed(0)} m`;
+    $("valRoadHard").textContent = tr.d_sat_hard_m > 5000 ? "硬化路 >5 km" : `硬化路 ${tr.d_sat_hard_m.toFixed(0)} m`;
+    $("valDPad").textContent = tr.d_pad_m > 5000 ? ">5 km" : `${tr.d_pad_m.toFixed(0)} m`;
+    $("valDPad").style.color = tr.within_d_op ? "#34d399" : "#f43f5e";
+    $("valPadSurf").textContent = `${tr.pad_surface} · Δh ${tr.dh_m >= 0 ? "+" : ""}${tr.dh_m.toFixed(0)} m`;
+    $("valRealSorties").textContent = `${d.real_ops.sorties_1km.toLocaleString()} 架次`;
+    $("valReal3km").textContent = `3km 内 ${d.real_ops.sorties_3km.toLocaleString()} 架次`;
+
+    // Suitability score ring & subscores
+    const ring = $("scoreRing");
+    ring.textContent = s.score.toFixed(0);
+    ring.style.borderColor = s.tier_color;
+    ring.style.color = s.tier_color;
+    $("valTierLabel").textContent = s.tier_label;
+    $("valTierLabel").style.color = s.tier_color;
+    $("valBestMode").textContent = `最优方式：${s.best_mode_label}`;
+    const sub = s.subscores;
+    const setBar = (k, val) => { $(`b_${k}`).style.width = `${Math.max(0, Math.min(100, val))}%`; $(`t_${k}`).textContent = `${val.toFixed(0)}`; };
+    setBar("win", sub.window_pad);
+    setBar("adv", sub.cost_advantage);
+    setBar("prf", sub.unit_profit);
+    setBar("slp", sub.slope_fit);
+    setBar("scl", sub.bamboo_scale);
+    $("diagBox").innerHTML = (s.diagnosis || []).map(x => `<div>• ${x}</div>`).join("");
+
+    // Economics summary
+    $("valCatchNet").textContent = `${ec.catchment_net_profit_wan.toFixed(2)} 万元/年`;
+    $("valCatchNet").style.color = ec.catchment_net_profit_wan > 0 ? "#34d399" : "#f43f5e";
+    $("valCatchExcess").textContent = `扣失管地租(${ec.catchment_rent_cost_wan}万)后净增 ${ec.catchment_excess_profit_wan.toFixed(2)} 万元/年`;
+    $("valNetMu").textContent = `${ec.net_profit_yuan_mu_yr.toFixed(0)} 元/亩/年`;
+    $("valRentMult").textContent = `失管地租的 ${ec.rent_multiple.toFixed(1)} 倍 · 平衡运距 ${dc.d_breakeven_m} m`;
+
+    $("valTons").textContent = `${ec.catchment_annual_tons.toLocaleString()} 吨`;
+    $("valTrips").textContent = `约 ${ec.catchment_annual_trips.toLocaleString()} 趟/年`;
+    $("valDays").textContent = `${ec.catchment_work_days.toFixed(1)} 天`;
+    $("valDailyT").textContent = `日均 ${dc.daily_tons} 吨（${dc.daily_trips} 趟）`;
+    $("valCutters").textContent = `1 : ${dc.optimal_cutters}`;
+
+    // 4-mode horizontal bar comparison
+    const modeItems = [
+      { key: "drone", name: "无人机吊运", val: mc.drone_with_harvest, col: "#10b981" },
+      { key: "manual", name: "人工肩挑", val: mc.manual_with_harvest, col: "#38bdf8" },
+      { key: "new_road", name: "新修林道", val: mc.new_road_with_harvest, col: "#f59e0b" },
+      { key: "chute", name: "重力溜竹", val: mc.chute_with_harvest, col: "#a855f7" },
+    ];
+    const finiteVals = modeItems.map(x => x.val).filter(v => v !== null && isFinite(v));
+    const maxV = Math.max(400, ...finiteVals.map(v => Math.min(v, 900)));
+    const minV = finiteVals.length ? Math.min(...finiteVals) : 0;
+    $("modeBars").innerHTML = modeItems.map((m) => {
+      if (m.val === null || !isFinite(m.val)) {
+        return `<div class="mode-bar-row"><span>${m.name}</span><div class="bar-track"></div><span style="text-align:right;color:var(--muted);">不可行</span></div>`;
+      }
+      const isMin = Math.abs(m.val - minV) < 0.2;
+      const pct = Math.min(100, (m.val / maxV) * 100);
+      return `<div class="mode-bar-row">
+        <span style="${isMin ? 'color:#6ee7b7;font-weight:700;' : ''}">${m.name}${isMin ? ' ★' : ''}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${m.col};"></div></div>
+        <span style="text-align:right;font-weight:${isMin ? 800 : 600};color:${isMin ? '#6ee7b7' : '#e2e8f0'};">${m.val > 9999 ? '>9999' : m.val.toFixed(0)} 元/吨</span>
+      </div>`;
+    }).join("");
+
+    // Detailed cost breakdown table
+    $("c_trip_phy").textContent = `${dc.trip_s} s/趟 · ${dc.energy_wh} Wh (${dc.trips_per_pack} 趟/块)`;
+    $("c_marg").textContent = `${dc.c_marg_t} 元/吨（电池${dc.c_batt_t}+充${dc.c_charge_t}）`;
+    $("c_fix").textContent = `${(dc.c_pilot_misc_t + dc.c_airframe_t + dc.c_ground_t).toFixed(1)} 元/吨（机手${dc.c_pilot_misc_t}+折旧${dc.c_airframe_t}+地勤${dc.c_ground_t}）`;
+    $("c_drone_tot").textContent = `${dc.c_drone_total_t} 元/吨 ｜ ${dc.c_trip_total} 元/趟`;
+    $("c_chain").textContent = `${ec.bamboo_price_yuan_t}−${ec.harvest_cost_yuan_t}−${dc.c_drone_total_t}−${ec.truck_cost_yuan_t} = ${ec.margin_yuan_t} 元/吨`;
+    $("c_carbon").textContent = `${ec.saving_vs_ground_wan >= 0 ? "省 " + ec.saving_vs_ground_wan + " 万/年" : "高 " + Math.abs(ec.saving_vs_ground_wan) + " 万/年"} ｜ 减碳 ${ec.net_carbon_saved_t_15yr} tCO₂e`;
+  }
+
+  // ---------------- Live v2.6 Simulation ----------------
+  async function runV26Sim(simMode) {
+    if (!selectedInsp || !selectedInsp.ok) return;
+    const bFast = $("btnSimFast"), bFull = $("btnSimFull");
+    bFast.disabled = true; bFull.disabled = true;
+    const oldFast = bFast.textContent, oldFull = bFull.textContent;
+    if (simMode === "mujoco_500hz") {
+      bFull.textContent = "⏳ 500 Hz MuJoCo 实时解算中 (~35s)…";
+    } else {
+      bFast.textContent = "⏳ 构建真实南平 DEM 与 v2.6 试吊中…";
+    }
+    try {
+      const body = {
+        lon: selectedInsp.cell.lon,
+        lat: selectedInsp.cell.lat,
+        params: getParams(),
+        wind_ms: 3.0,
+        sim_mode: simMode,
+      };
+      if (customPadA) body.custom_pad_a = [customPadA.lon, customPadA.lat];
+      const resp = await fetch("/api/nanping/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        alert(data.detail || "仿真失败");
+        return;
+      }
+      lastSim = data;
+      renderSimResult(data);
+    } catch (err) {
+      alert("v2.6 仿真请求失败：" + err);
+    } finally {
+      bFast.disabled = false; bFull.disabled = false;
+      bFast.textContent = oldFast; bFull.textContent = oldFull;
+    }
+  }
+
+  function renderSimResult(data) {
+    const ph = data.v26_physics;
+    const eEmp = data.economics_empirical, eSim = data.economics_v26_sim;
+    $("simResultBox").style.display = "flex";
+
+    $("s_time").textContent = `${ph.sim_trip_s} s`;
+    $("s_dist").textContent = `实景廊道 ${ph.corridor_dist_m} m / Δh ${ph.corridor_dz_m >= 0 ? "+" : ""}${ph.corridor_dz_m} m`;
+    $("s_energy").textContent = `${ph.sim_energy_wh} Wh`;
+    $("s_soc").textContent = `SOC ${ph.soc_start_pct}% → ${ph.soc_end_pct}% (−${ph.soc_drop_pct}%)`;
+    $("s_swing").textContent = `${ph.max_loaded_swing_deg}°`;
+    $("s_tens").textContent = `峰值张力 ${ph.max_tension_N} N · ${ph.sim_mode === "mujoco_500hz" ? "500Hz实测" : "v2.6快算"}`;
+
+    $("simCmpBody").innerHTML = `
+      <tr><td>单趟往返用时 (s)</td><td>${eEmp.drone_detail.trip_s}</td><td class="hi">${eSim.drone_detail.trip_s}</td></tr>
+      <tr><td>单趟耗电 (Wh) / 趟数每块</td><td>${eEmp.drone_detail.energy_wh} Wh / ${eEmp.drone_detail.trips_per_pack}</td><td class="hi">${eSim.drone_detail.energy_wh} Wh / ${eSim.drone_detail.trips_per_pack}</td></tr>
+      <tr><td>无人机吊运全额成本 (元/吨)</td><td>${eEmp.drone_detail.c_drone_total_t}</td><td class="hi">${eSim.drone_detail.c_drone_total_t}</td></tr>
+      <tr><td>每亩年净收益 (元/亩/年)</td><td>${eEmp.net_profit_yuan_mu_yr}</td><td class="hi">${eSim.net_profit_yuan_mu_yr}</td></tr>
+      <tr><td>片区年净收益 (万元/年)</td><td>${eEmp.catchment_net_profit_wan.toFixed(2)}</td><td class="hi">${eSim.catchment_net_profit_wan.toFixed(2)} 万元</td></tr>
+      <tr><td>预计总作业天数 (天)</td><td>${eEmp.catchment_work_days}</td><td class="hi">${eSim.catchment_work_days} 天</td></tr>
+    `;
+
+    drawProfileSVG(data.profile, ph);
+    if (data.trace && data.trace.t_s && data.trace.t_s.length > 2) {
+      $("traceWrap").style.display = "block";
+      drawTraceSVG(data.trace, ph);
+    } else {
+      $("traceWrap").style.display = "none";
+    }
+
+    $("btnLaunchCockpit").href = data.cockpit_url;
+    $("cardSim").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function drawProfileSVG(prof, ph) {
+    if (!prof || !prof.s_m || !prof.s_m.length) return;
+    const W = 380, H = 112, padL = 34, padR = 12, padT = 10, padB = 20;
+    const ss = prof.s_m, gz = prof.ground_m, cz = prof.canopy_m, fz = prof.flight_m;
+    const maxS = Math.max(ss[ss.length - 1], 1);
+    const minZ = Math.min(...gz) - 6;
+    const maxZ = Math.max(...fz, ...cz) + 6;
+    const xOf = (s) => padL + (s / maxS) * (W - padL - padR);
+    const yOf = (z) => H - padB - ((z - minZ) / Math.max(maxZ - minZ, 1)) * (H - padT - padB);
+
+    const groundPts = ss.map((s, i) => `${xOf(s).toFixed(1)},${yOf(gz[i]).toFixed(1)}`).join(" ");
+    const groundPoly = `${xOf(0).toFixed(1)},${H - padB} ${groundPts} ${xOf(maxS).toFixed(1)},${H - padB}`;
+    const canopyPts = ss.map((s, i) => `${xOf(s).toFixed(1)},${yOf(cz[i]).toFixed(1)}`).join(" ");
+    const flightPts = ss.map((s, i) => `${xOf(s).toFixed(1)},${yOf(fz[i]).toFixed(1)}`).join(" ");
+
+    $("profMeta").textContent = `${ph.corridor_dist_m} m · 海拔 ${Math.round(minZ + 6)}–${Math.round(Math.max(...gz))} m`;
+    $("svgProfile").innerHTML = `
+      <polygon points="${groundPoly}" fill="rgba(120, 92, 62, 0.35)" />
+      <polyline points="${canopyPts}" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="3,2" />
+      <polyline points="${groundPts}" fill="none" stroke="#d6b384" stroke-width="1.6" />
+      <polyline points="${flightPts}" fill="none" stroke="#38bdf8" stroke-width="2.1" />
+      <circle cx="${xOf(0).toFixed(1)}" cy="${yOf(gz[0]).toFixed(1)}" r="4" fill="#0ea5e9" stroke="#fff" stroke-width="1.2" />
+      <circle cx="${xOf(maxS).toFixed(1)}" cy="${yOf(gz[gz.length-1]).toFixed(1)}" r="4" fill="#f59e0b" stroke="#fff" stroke-width="1.2" />
+      <text x="${padL}" y="${H - 5}" fill="#8ea89e" font-size="10">A 起降坪 (0m)</text>
+      <text x="${W - padR}" y="${H - 5}" fill="#fcd34d" font-size="10" text-anchor="end">B 竹山 (${Math.round(maxS)}m)</text>
+      <text x="3" y="${padT + 8}" fill="#8ea89e" font-size="9.5">${Math.round(maxZ)}m</text>
+      <text x="3" y="${H - padB}" fill="#8ea89e" font-size="9.5">${Math.round(minZ)}m</text>
+    `;
+  }
+
+  function drawTraceSVG(tr, ph) {
+    const W = 380, H = 105, padL = 28, padR = 10, padT = 8, padB = 18;
+    const ts = tr.t_s;
+    const maxT = Math.max(ts[ts.length - 1], 1);
+    const xOf = (t) => padL + (t / maxT) * (W - padL - padR);
+    const mkLine = (arr, maxV, col) => {
+      const pts = ts.map((t, i) => `${xOf(t).toFixed(1)},${(H - padB - (Math.max(0, Math.min(maxV, arr[i])) / maxV) * (H - padT - padB)).toFixed(1)}`).join(" ");
+      return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.7" />`;
+    };
+    $("traceMeta").textContent = `${ph.steps}步 · ${ph.rollout_s}s 解算`;
+    $("svgTrace").innerHTML =
+      mkLine(tr.soc_pct, 100, "#34d399") +
+      mkLine(tr.v_xy_ms, 16, "#38bdf8") +
+      mkLine(tr.swing_deg, 30, "#f59e0b") +
+      `<text x="${padL}" y="${H - 4}" fill="#8ea89e" font-size="10">0 s</text>` +
+      `<text x="${W - padR}" y="${H - 4}" fill="#8ea89e" font-size="10" text-anchor="end">${maxT.toFixed(0)} s</text>`;
+  }
+
+  // ---------------- Map Interactions ----------------
+  canvas.addEventListener("mousedown", (e) => {
+    isDragging = true; dragMoved = false;
+    dragStartX = e.clientX; dragStartY = e.clientY;
+    dragStartCx = cam.cx; dragStartCy = cam.cy;
+    canvas.classList.add("dragging");
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+    if (Math.hypot(dx, dy) > 4) dragMoved = true;
+    const { bw, bh } = baseScale();
+    cam.cx = Math.max(-0.1, Math.min(1.1, dragStartCx - dx / (bw * cam.zoom)));
+    cam.cy = Math.max(-0.1, Math.min(1.1, dragStartCy - dy / (bh * cam.zoom)));
+    drawMap();
+  });
+  window.addEventListener("mouseup", (e) => {
+    if (!isDragging) return;
+    isDragging = false;
+    canvas.classList.remove("dragging");
+    if (!dragMoved) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      if (sx >= 0 && sx <= rect.width && sy >= 0 && sy <= rect.height) {
+        const [lon, lat] = screenToLonLat(sx, sy);
+        if (pickingPadA) {
+          customPadA = { lon, lat };
+          pickingPadA = false;
+          $("pickPadBanner").classList.remove("show");
+          drawMap();
+          $("mapStatus").textContent = `已设自定义起降坪 A (${lon.toFixed(4)}°E, ${lat.toFixed(4)}°N)，点击「极速试吊」即可按该起降坪仿真`;
+        } else {
+          customPadA = null;
+          inspectPoint(lon, lat);
+        }
+      }
+    }
+  });
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const [lonB, latB] = screenToLonLat(sx, sy);
+    const factor = e.deltaY < 0 ? 1.25 : 0.8;
+    cam.zoom = Math.max(0.85, Math.min(20.0, cam.zoom * factor));
+    // Keep cursor anchored
+    const [sxA, syA] = lonLatToScreen(lonB, latB);
+    const { bw, bh } = baseScale();
+    cam.cx += (sxA - sx) / (bw * cam.zoom);
+    cam.cy += (syA - sy) / (bh * cam.zoom);
+    drawMap();
+  }, { passive: false });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && pickingPadA) {
+      pickingPadA = false;
+      $("pickPadBanner").classList.remove("show");
+    }
+  });
+
+  // ---------------- Wire UI Events ----------------
+  document.querySelectorAll(".layer-pill").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll(".layer-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeLayer = btn.dataset.layer;
+      refreshOverlayLayer();
+    };
+  });
+  ["ovSat", "ovRoads", "ovCounties", "ovSorties", "slAlpha"].forEach((id) => {
+    $(id).addEventListener("input", () => { updateLegend(); drawMap(); });
+    $(id).addEventListener("change", () => { updateLegend(); drawMap(); });
+  });
+  $("btnZoomIn").onclick = () => { cam.zoom = Math.min(20, cam.zoom * 1.35); drawMap(); };
+  $("btnZoomOut").onclick = () => { cam.zoom = Math.max(0.85, cam.zoom / 1.35); drawMap(); };
+  $("btnZoomReset").onclick = () => { cam = { cx: 0.5, cy: 0.5, zoom: 1.0 }; drawMap(); };
+
+  $("btnPickPadA").onclick = () => {
+    pickingPadA = !pickingPadA;
+    $("pickPadBanner").classList.toggle("show", pickingPadA);
+  };
+
+  let paramTimer = null;
+  const onParamChange = () => {
+    updateSliderLabels();
+    clearTimeout(paramTimer);
+    paramTimer = setTimeout(() => {
+      if (selectedInsp && selectedInsp.ok) {
+        inspectPoint(selectedInsp.cell.lon, selectedInsp.cell.lat);
+      }
+    }, 140);
+  };
+  ["sl_price", "sl_yield", "sl_rent", "sl_harvest", "sl_truck", "sl_kappa", "sel_airframe", "sel_power", "sel_pad_rule", "sel_catchment", "chk_crew", "chk_calib"].forEach((id) => {
+    $(id).addEventListener("input", onParamChange);
+    $(id).addEventListener("change", onParamChange);
+  });
+
+  $("btnRefreshMap").onclick = () => loadOverview(true);
+  $("btnResetParams").onclick = () => {
+    $("sl_price").value = 650;
+    $("sl_yield").value = 0.833;
+    $("sl_rent").value = 25;
+    $("sl_harvest").value = 150;
+    $("sl_truck").value = 80;
+    $("sel_airframe").value = "T100S";
+    $("sel_power").value = "gas";
+    $("sel_pad_rule").value = "hard_unp18";
+    $("sel_catchment").value = "500";
+    $("sl_kappa").value = 20;
+    $("chk_crew").checked = true;
+    $("chk_calib").checked = true;
+    updateSliderLabels();
+    loadOverview(true);
+    if (selectedInsp && selectedInsp.ok) inspectPoint(selectedInsp.cell.lon, selectedInsp.cell.lat);
+  };
+
+  $("btnSimFast").onclick = () => runV26Sim("fast");
+  $("btnSimFull").onclick = () => runV26Sim("mujoco_500hz");
+
+  // ---------------- Boot ----------------
+  window.addEventListener("resize", resizeCanvas);
+  updateSliderLabels();
+  resizeCanvas();
+  loadOverview(false);
+})();
+</script>
+</body>
+</html>

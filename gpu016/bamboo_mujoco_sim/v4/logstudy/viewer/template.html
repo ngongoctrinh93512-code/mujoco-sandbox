@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>竹山吊运 · 逐秒实飞对照</title>
+<style>
+:root{--ink:#142e39;--muted:#53717d;--obs:#007568;--sim:#be571f;--border:#dce6e6;--blue:#4a67a0;--purple:#824977;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f0f4f4;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1300px;margin:auto;padding:24px 32px 50px}header,.row,.tools,.heading,.legend,.twins{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.heading,.twins{justify-content:space-between}header{margin-bottom:20px}small,.muted,.labels{font-size:12px;color:var(--muted)}.brand{letter-spacing:2px;font-weight:700;color:var(--obs);font-size:11px;display:flex;align-items:center;gap:9px}.brand:before{content:'';width:19px;height:4px;background:var(--obs);border-right:10px solid var(--sim)}h1{font-weight:650;font-size:clamp(21px,3vw,30px);letter-spacing:1px;margin:4px 0}h2{font-size:16px;letter-spacing:.35px;margin:0}p{margin:5px 0}button,select,input{font:inherit;color:inherit;cursor:pointer}select,button{background:var(--paper);border:1px solid #c7d7da;border-radius:7px;min-height:37px;padding:5px 10px}button:hover,select:hover{border-color:var(--obs)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #61b7ad}select{max-width:100%}.panel{background:var(--paper);border:1px solid var(--border);border-radius:13px;padding:18px 22px;margin-bottom:15px}.stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:10px}.stats>div+div{border-left:1px solid var(--border);padding-left:20px}.val{font-size:clamp(19px,2vw,26px);line-height:1.35;letter-spacing:-.4px;font-weight:640}.val em{font-size:12px;font-weight:400;font-style:normal;letter-spacing:0;margin-left:4px}.green{color:var(--obs)}.rust{color:var(--sim)}.bold{font-weight:650}.legend span:before{content:'';display:inline-block;width:24px;height:0;border-top:3px solid;vertical-align:middle;margin:0 6px 2px 0}.legend .rust:before{border-top-style:dashed}.legend{font-size:13px}.panel>hr{border:none;border-top:1px solid var(--border);margin:14px 0}.tools{gap:8px;flex-wrap:nowrap}#play{color:white;background:var(--obs);border-color:var(--obs);width:85px;font-weight:600}.time{font:600 16px ui-monospace,monospace;white-space:nowrap}#seek{accent-color:var(--obs);min-width:70px;flex:1}#notice{margin:10px 0 4px;color:var(--muted);font-size:13px}.strip{display:grid;grid-template-columns:174px minmax(0,1fr);gap:5px;align-items:center;border-top:1px solid var(--border);padding:8px 0 5px}.strip h3{font-size:14px;margin:0 0 5px}.strip h3 small{margin-left:5px;font-weight:400}.read{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:19px;line-height:1.2;font-weight:650}.read small{display:block;margin-bottom:2px;font-weight:400;font-size:11px}.track{position:relative;height:102px;touch-action:pan-y;cursor:crosshair;user-select:none}.track svg{width:100%;height:100%;display:block;overflow:visible}.labels{display:flex;justify-content:space-between}.read>div{min-width:0}.caption{font-size:13px;color:var(--muted);margin:12px 0 0}.warning{background:#fcf5e7;color:#82501f;padding:10px 12px;border-radius:6px;font-size:13px;margin:10px 0}.warning:empty{display:none}.faint{color:#768d94}.end{background:#f5e9df;padding:2px 6px;color:#934010;border-radius:4px}#extra .strip{border:none}#extras{font-size:13px;color:var(--muted)}summary{font-weight:600;cursor:pointer}.heading{margin-bottom:8px}.notes{font-size:13px;color:var(--muted)}details p{margin-top:12px}.choosers{gap:5px}.table{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.key{color:#3b626d}.edge{border-left:3px solid #bacfd1;padding:1px 12px}.foot{color:var(--muted);font-size:12px;text-align:center}.btn2{min-width:40px}button:disabled{opacity:.5;cursor:initial}#pick{font-weight:600}
+@media(max-width:760px){main{padding:14px 10px 28px}.panel{padding:12px}.stats{grid-template-columns:1.3fr 1fr 1fr;gap:8px}.stats>div+div{padding-left:8px}.stats>div:nth-child(4){padding-left:0;border:none}.val{font-size:18px}.strip{grid-template-columns:1fr;padding:8px 0 0}.read{min-width:124px;font-size:16px;gap:4px}.strip h3{margin:0}.read small{display:inline;margin-right:4px}.strip>.metric{display:flex;align-items:center;justify-content:space-between;gap:4px}.track{height:96px}.tools{display:flex;flex-wrap:wrap;gap:6px}#seek{order:5;flex-basis:100%;margin:6px 0}.time{font-size:14px;margin-left:auto}#play{width:65px}button,select{padding:5px 7px}.table{display:block}.edge{margin:10px 0}.choosers{width:100%}#pick{flex:1;min-width:0}.legend{gap:8px}#speed{max-width:60px}.btn2{min-width:30px}.row{gap:5px}}
+</style></head><body><main>
+<header><div><div class="brand">竹山吊运　/　飞行验证　V4.1</div><h1>实飞与仿真 · 逐秒回放</h1><div class="muted">25 个匿名架次　·　24 组配对试验　·　1 组仅实飞</div></div>
+<div class="row choosers"><select id="filter" aria-label="机型筛选"><option value="all">全部机型</option><option>T100</option><option>T100S</option></select><button id="prev" aria-label="上一架次">‹</button><select id="pick" aria-label="选择架次"></select><button id="next" aria-label="下一架次">›</button></div></header>
+<section id="stats" class="panel stats"></section>
+<section class="panel">
+<div class="heading"><h2>同一时钟下的两条曲线</h2><div class="legend"><span class="green">实飞记录</span><span class="rust" id="simkey">物理仿真</span></div></div>
+<div class="tools"><button id="play">▶ 播放</button><button class="btn2" id="left" aria-label="后退一秒">−1</button><button class="btn2" id="right" aria-label="前进一秒">+1</button>
+<select id="speed" aria-label="播放倍速"><option value="1">1×</option><option value="2">2×</option><option selected value="5">5×</option><option value="10">10×</option><option value="30">30×</option></select>
+<span id="time" class="time"></span><input type="range" min="0" value="0" id="seek" aria-label="记录起点后秒数"></div>
+<div id="notice"></div>
+<div id="plots"></div>
+<div class="caption" id="batt"></div>
+<p class="caption">每秒保留该秒内第一帧。横轴从记录起点计时，未拉伸或按趟配准。空白表示未观测或模拟已结束，不代表零。点击曲线定位，使用方向键逐秒移动。</p>
+</section>
+<section class="panel"><div class="heading"><h2>下视通道与地表参照</h2><div id="downTag" class="muted">待核准 · 不作为净空验收</div></div><div id="extra"></div><div id="warning" class="warning"></div>
+<p id="extras">下视字段的物理含义和有效标志尚待确认。DSM 近似值用实飞相对高度减去沿程数字表面模型的高差，起点设为零。两条线都不能当作吊物真实离地净空。</p>
+</section>
+<section class="panel notes"><details><summary>如何读图与核验</summary><div class="table">
+<p class="edge"><b>高度基准</b><br>相对高度以起始高度为基准，可出现负值。下视候选值和地表模型推算值独立显示，不与起飞点高度混算。</p>
+<p class="edge"><b>时长和速度</b><br>用记录窗口与模拟窗口比较，时间差含启停、作业与飞行。距起点为水平径向距离，不是累计里程。垂直速度以向上为正。</p>
+<p class="edge"><b>配对边界</b><br>作业趟数和平均每捆重量由台账给定。曲线检验复现能力，不能确定最大续航。实飞已核对参考例不计入两机型配对误差。</p></div></details></section>
+<div class="foot">竹山 V2.1　/　内部研究复核　·　数据内嵌，离线运行　·　不作现场飞行指导</div></main>
+<script>
+const D=@@DATA@@;
+const $=id=>document.getElementById(id), finite=Number.isFinite,obs='#007568',sim='#be571f',rad='#824977',dsm='#4a67a0';
+const layers=[['相对起飞高度','m',0],['距起点','m',6],['水平速度','m/s',2],['垂直速度','m/s',4],['剩余电量','%',8],['下视与 DSM','m',10]];
+let x,id,sec=0,last=0,handle=0,playing=false,anchor=0,clock0=0,cache=[],ids=[],drag=false;
+const mm=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+const fmt=(v,i)=>!finite(v)?'—':i===10&&v>100?'异常':v.toFixed(i===8||i===9?0:1);
+function options(wanted){
+ ids=Object.keys(D).filter(k=>$('filter').value==='all'||D[k].model===$('filter').value).sort((a,b)=>a==='ref'?-1:b==='ref'?1:a.localeCompare(b));
+ $('pick').innerHTML=ids.map(k=>'<option value="'+k+'">'+(k==='ref'?'参考例':'架次 '+k)+' · '+D[k].model+' · '+D[k].laps+' 趟</option>').join('');
+ $('pick').value=ids.includes(wanted)?wanted:ids[0];load()
+}
+function load(){
+ stop();id=$('pick').value;x=D[id];last=x.points.length-1;sec=0;$('seek').max=last;
+ let u=x.sim===null?"":"秒",stats=[["机型 / "+(id==="ref"?"参考例":id),x.model+" · "+x.laps+" 趟","",""],["平均每捆",x.kg.toFixed(1),"kg",""],["实飞记录",x.obs.toFixed(1),"秒","green"],["模拟用时",x.sim===null?"—":x.sim.toFixed(1),u,"rust"],["模拟 − 实飞",x.sim===null?"—":(x.sim-x.obs).toFixed(1),u,""]];
+ $('stats').innerHTML=stats.map(([label,val,u,c])=>'<div><small>'+label+'</small><div class="val '+c+'">'+val+'<em>'+u+'</em></div></div>').join('');
+ $('simkey').style.display=x.sim?'':'none';
+ $('batt').textContent=x.sim?(x.soc?'本架次有有效电量观测。':'本架次缺少有效电量序列，无法核对电耗。')+x.start+'，电池曲线为模型估计。':'已核对的独立参考例，仅含实飞记录，不计入其他 24 个配对试验。';
+ let bad=x.points.map((p,i)=>p[10]>100?i:-1).filter(i=>i>=0);
+ $('warning').textContent=x.maxDown>100?'完整记录下视通道峰值 '+x.maxDown.toFixed(1)+' 米。高于 100 米的异常候选值保留在原始序列，图上断开并用三角形标记。本页秒级抽样检出 '+bad.length+' 个。100 米是显示筛查阈值。':'';
+ $('plots').innerHTML='';$('extra').innerHTML='';
+ for(let [name,unit,j] of layers){
+ let div=document.createElement('div');div.className='strip';div.innerHTML='<div class="metric"><h3>'+name+'<small>'+unit+'</small></h3><div class="read"><div style="color:'+(j===10?rad:obs)+'"><small>'+(j===10?'下视':'实飞')+'</small><span id="a'+j+'"></span></div><div style="color:'+(j===10?dsm:sim)+'"><small>'+(j===10?'DSM':'模拟')+'</small><span id="b'+j+'"></span></div></div></div><div class="track" id="c'+j+'"></div>';
+ $(j===10?'extra':'plots').appendChild(div);
+ const box=$('c'+j);
+ box.onpointerdown=e=>{stop();drag=true;box.setPointerCapture(e.pointerId);jump(box,e)};
+ box.onpointermove=e=>{if(drag&&box.hasPointerCapture(e.pointerId))jump(box,e)};
+ box.onpointerup=box.onpointercancel=()=>drag=false;
+ }
+ draw()
+}
+function jump(el,e){let b=el.getBoundingClientRect();setSec((e.clientX-b.left-36)/(b.width-48)*last)}
+function valid(v,k){return finite(v)&&!(k===10&&v>100)}
+function draw(){
+ cache=[];
+ for(let [label,unit,j] of layers){
+ const node=$('c'+j),w=Math.max(130,node.clientWidth),h=node.clientHeight,L=36,R=w-12,T=9,B=h-23;
+ let vals=[];for(let p of x.points)for(let i of [j,j+1])if(valid(p[i],i))vals.push(p[i]);
+ let lo=Math.min(0,...vals),hi=Math.max(1,...vals);
+ if(j===8){lo=0;hi=100}else{let step=(hi-lo)>180?50:(hi-lo)>35?10:(hi-lo)>12?5:1;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step}
+ let X=t=>L+(R-L)*t/last,Y=v=>B-(v-lo)/(hi-lo)*(B-T);
+ let out='<svg aria-label="'+label+'" viewBox="0 0 '+w+' '+h+'">';
+ if(j!==10&&x.sim!==null){let edge=X(x.sim);out+='<rect x="'+edge+'" width="'+(R-edge)+'" y="'+T+'" height="'+(B-T)+'" fill="#f6f5f0"/><line x1="'+edge+'" x2="'+edge+'" y1="'+T+'" y2="'+B+'" stroke="#ba967b" stroke-dasharray="3 3"/>'}
+ for(let val of [...new Set([lo,hi,lo<0?0:(lo+hi)/2])]){
+ let y=Y(val);out+='<path d="M'+L+' '+y+' H'+R+'" stroke="'+(val===0?'#becdce':'#e4ebec')+'"/><text x="'+(L-6)+'" y="'+(y+3)+'" font-size="10" text-anchor="end" fill="#607783">'+val+'</text>'}
+ let count=w>600?6:3;
+ for(let i=0;i<=count;i++){
+ let t=Math.round(last*i/count),a=X(t);
+ out+='<path d="M'+a+' '+T+' V'+B+'" stroke="#e4ebec"/><text x="'+a+'" y="'+(h-5)+'" font-size="10" fill="#607783" text-anchor="'+(!i?'start':i===count?'end':'middle')+'">'+mm(t)+'</text>'}
+ let colors=j===10?[rad,dsm]:[obs,sim];
+ for(let i=0;i<=1;i++){
+ let path='',line=false;
+ x.points.forEach((p,t)=>{let v=p[j+i];if(!valid(v,j+i)){line=false;if(j+i===10&&v>100)out+='<path d="M'+X(t)+' 1 l-4 7 h8 z" fill="#c6710c"/>';return}path+=(line?'L':'M')+X(t).toFixed(2)+' '+Y(v).toFixed(2);line=true});
+ out+='<path d="'+path+'" fill="none" stroke-width="1.85" stroke="'+colors[i]+'" '+(i?'stroke-dasharray="5 3"':'')+' stroke-linejoin="round"/>'
+ }
+ out+='<line id="cursor'+j+'" stroke="#243e4c" y1="'+(T-4)+'" y2="'+(B+3)+'"/>';
+ for(let i=0;i<2;i++)out+='<circle id="dot'+(j+i)+'" r="3.6" stroke="white" stroke-width="1.4" fill="'+colors[i]+'"/>';
+ node.innerHTML=out+'</svg>';cache.push({j,X,Y})
+ }
+ setSec(sec)
+}
+function setSec(t){
+ sec=Math.min(last,Math.max(0,Math.round(t)));$('seek').value=sec;
+ let p=x.points[sec];$('time').textContent=mm(sec)+' / '+mm(last);
+ let status=x.sim===null?'已核对参考例 · 仅实飞':sec>x.sim?'模拟已结束 · 仅实飞':sec===0?'记录起点':'实飞与模拟共用记录时钟';
+ $('notice').textContent=(p[0]===null?'该秒缺测':status)+'　·　第 '+sec+' 秒　·　全程缺测 '+x.gaps+' 秒';
+ for(let {j,X,Y} of cache){
+ let a=X(sec),cur=$('cursor'+j);cur.setAttribute('x1',a);cur.setAttribute('x2',a);
+ for(let i=0;i<2;i++){let k=j+i,v=p[k],dot=$('dot'+k);$(i?'b'+j:'a'+j).textContent=fmt(v,k);
+ dot.style.display=valid(v,k)?'':'none';if(valid(v,k)){dot.setAttribute('cx',a);dot.setAttribute('cy',Y(v))}}
+ }
+}
+function stop(){cancelAnimationFrame(handle);playing=false;$('play').textContent='▶ 播放'}
+function tick(t){if(!playing)return;let n=Math.floor(anchor+(t-clock0)/1000*Number($('speed').value));if(n!==sec)setSec(n);if(sec>=last)stop();else handle=requestAnimationFrame(tick)}
+function start(){if(sec===last)setSec(0);playing=true;anchor=sec;clock0=performance.now();$('play').textContent='Ⅱ 暂停';handle=requestAnimationFrame(tick)}
+$('play').onclick=()=>playing?stop():start();
+$('seek').oninput=e=>{stop();setSec(+e.target.value)};
+$('speed').onchange=()=>{if(playing){stop();start()}};
+$('prev').onclick=()=>options(ids[(ids.indexOf(id)-1+ids.length)%ids.length]);
+$('next').onclick=()=>options(ids[(ids.indexOf(id)+1)%ids.length]);
+$('pick').onchange=load;$('filter').onchange=()=>options(id);
+$('left').onclick=()=>{stop();setSec(sec-1)};$('right').onclick=()=>{stop();setSec(sec+1)};
+window.addEventListener('keydown',e=>{if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;
+ if(e.key==='ArrowRight')$('right').click();else if(e.key==='ArrowLeft')$('left').click();else if(e.code==='Space'){e.preventDefault();$('play').click()}});
+let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(draw,120)});
+options('F029');
+</script></body></html>

@@ -1,0 +1,280 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#132524"><title>田埂飞手 · 10 Hz 撒肥练习</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}body{margin:0;color:#f8faf0;background:#0f201f;overflow:hidden;font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}button{color:inherit;border:0;font:inherit;font-weight:600;cursor:pointer;background:#ffffff14;border-radius:9px;min-height:38px;padding:0 14px;touch-action:none;white-space:nowrap}button:hover{background:#ffffff28}button:active,.held{transform:translateY(1px);filter:brightness(1.25)}button:focus-visible{outline:2px solid #eaff74}.lime{background:#e2ff77;color:#17332a}.lime:hover{background:#f5ffb7}#view,#ui{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#ui{pointer-events:none;background:linear-gradient(#0e242548,transparent 20%,transparent 65%,#06181bb5)}#ui button,#map{pointer-events:auto}.bar,.row,.split,.pad,.pair{display:flex;align-items:center;gap:8px}.split{justify-content:space-between}.bar{height:64px;position:absolute;top:0;left:0;right:0;padding:0 24px;background:#0d211fee;gap:12px}.brand{font-size:19px;letter-spacing:2px;font-weight:800}.tag,.small{color:#cadad2;font-size:12px}.tag{border:1px solid #ffffff33;border-radius:5px;letter-spacing:1px;padding:2px 7px}.mono,b,.clock{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}.clock{font-size:17px}.spacer{flex:1}.limeText{color:#e2ff77}.pane,.strip{background:#102321de;border:1px solid #ffffff27;box-shadow:0 8px 28px #16262420;border-radius:15px;backdrop-filter:blur(12px)}.strip{display:flex;padding:4px;gap:3px;border-radius:12px}.strip button{min-height:33px;font-size:13px;background:transparent}.strip .sel{background:#ecf3ed;color:#18382b}.left,.right{position:absolute;top:84px;left:22px}.right{right:22px;left:auto;width:186px;padding:12px}.left{width:180px;padding:15px}.rule{border-top:1px solid #ffffff27;margin:12px 0}.large{font-size:30px;line-height:1.25}.meter{height:5px;background:#ffffff25;border-radius:6px;margin:6px 0 9px;overflow:hidden}.meter div{height:100%;background:#e2ff77;transition:width .1s}.hot{color:#ffc086}.cyan{color:#7eeed9}#map{display:block;width:100%;height:198px;margin:7px 0;border-radius:8px;cursor:pointer}.legend{font-size:11px;color:#d8e6de}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}#cue{position:absolute;top:86px;left:50%;transform:translateX(-50%);background:#142a27dd;color:#fff;padding:8px 15px;font-weight:600;font-size:13px;border-radius:20px;white-space:nowrap;text-align:center}.dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;white-space:nowrap}.tip{font-size:13px;font-weight:600;text-shadow:0 1px 4px #000,0 0 15px #0008}.pad{padding:8px;gap:8px}.pad button{height:48px}.pad .main{min-width:186px;font-size:16px;font-weight:750;letter-spacing:1px}.pad .key{font-size:11px;opacity:.75;margin-left:9px;border:1px solid currentColor;border-radius:4px;padding:1px 4px}.pair{gap:3px}.pair button{font:700 22px/1 sans-serif;padding:0;width:46px}.pair span{margin:0 7px;color:#d3dfda;font-size:12px}.foot,.edge{position:absolute;bottom:30px;left:23px}.edge{left:auto;right:23px}.foot button,.edge button{background:#0c201ccc;border:1px solid #ffffff35}#gate{font-size:12px;border-radius:4px;padding:2px 6px;background:#ffffff1c}#fl{background:#68ecdd}.wait,.modal{position:fixed;inset:0;background:#06161c77;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:3;padding:14px}.modal[hidden],[hidden]{display:none!important}.sheet{background:#132e2b;width:min(510px,100%);border-radius:20px;border:1px solid #ffffff36;padding:24px;max-height:92dvh;overflow:auto;box-shadow:0 24px 70px #07181970}.sheet h2{margin:0 0 12px;font-size:23px}.sheet p{color:#d4e4df;margin:12px 0;font-size:14px;line-height:1.65}.sheet .split{margin:9px 0}.sheet b{font-size:17px}.sheet button{margin-top:8px;flex:1;height:44px}.sheet .large{color:#e2ff77;font-size:36px}#trace{width:100%;height:160px}input{width:100%;accent-color:#e2ff77}.dot{height:7px;width:7px;display:inline-block;border-radius:100%;background:currentColor;margin-right:6px}
+@media(max-width:930px){.bar{padding:0 12px;gap:8px}.bar button{padding:0 10px}.tag,.desktop{display:none}.dock{bottom:14px}.left,.right{top:76px;width:154px;left:12px;padding:10px}.right{left:auto;right:12px}#map{height:152px}.edge,.foot{bottom:90px;right:12px}.foot{left:12px;right:auto}.pad .main{min-width:140px}#cue{top:76px}}
+@media(max-width:670px){.brand{font-size:15px;letter-spacing:0}.bar{gap:5px;height:50px;padding:0 8px}.bar .logo,.bar .status,.key,.legend,.pair span,.hideS{display:none}.bar button,.strip button{font-size:12px;min-height:30px;padding:0 8px}.strip{padding:2px;gap:1px}.clock{font-size:13px}.left,.right{font-size:12px;top:58px;left:7px;width:114px;padding:8px;border-radius:10px}.right{right:7px;left:auto;width:104px}.left .large{font-size:22px}.small{font-size:10px}.rule{margin:7px 0}.meter{margin:4px 0 6px}#map{margin:4px 0;height:118px}#cue{top:auto;bottom:164px;font-size:12px}.pad{padding:5px;gap:6px}.pad .main{font-size:14px;min-width:114px}.pair button{width:42px}.dock{bottom:max(12px,env(safe-area-inset-bottom))}.tip{font-size:11px}.foot,.edge{bottom:105px}.foot button,.edge button{padding:0 12px;min-height:36px;font-size:13px}.sheet{padding:17px}}
+@media(max-height:610px){.bar{height:44px}.left,.right{top:51px}.hideH,.tip,#cue,.legend{display:none}.left{width:138px;font-size:11px}.right{width:120px}.left .large{font-size:20px}#map{height:107px}.meter{margin:3px 0}.rule{margin:4px 0}.dock{bottom:6px}.foot,.edge{bottom:10px}.pad{padding:4px}.pair button{width:39px}.pair span,.key{display:none}.pad .main{min-width:126px}.pad button{height:40px}}
+#gear{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 9px;margin-top:10px;background:#dafe7a1c;color:#e4ff8b}#motion{margin-top:8px;line-height:1.8;font-size:12px}.setting{display:block;padding:10px 0;border-top:1px solid #ffffff24}.setting input{margin:12px 0 0}.setting b{color:#e2ff77}#gate{white-space:nowrap}.bar{overflow-x:auto;scrollbar-width:none}.bar>*{flex-shrink:0}@media(max-width:670px){#motion{font-size:10px;line-height:1.5}#gear{font-size:11px;margin-top:5px;min-height:31px}#gate{font-size:10px;padding:2px 4px}.left .cyan{font-size:10px}.bar .clock{display:none}.bar button{padding:0 6px}.bar{gap:3px}.brand{font-size:13px}}@media(max-width:430px){.bar{height:76px;display:grid;grid-template-columns:auto auto 1fr auto;grid-template-rows:34px 34px;padding-top:3px}.left,.right{top:83px}.bar .spacer{display:none}.bar .clock{display:block;grid-column:4;grid-row:1}.bar .strip{grid-row:2;grid-column:1/3}#camera{grid-column:3;grid-row:2}#help{grid-column:4;grid-row:2}}@media(max-height:470px){#motion{font-size:10px;line-height:1.25}#gear{min-height:25px;margin-top:4px}.left{top:48px;padding:6px}}
+</style>
+</head><body>
+<canvas id="view"></canvas>
+<div id="ui">
+<div class="bar"><svg class="logo" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#deff76" stroke-width="2.2" stroke-linecap="round"><path d="M4 19L16 12L28 19M4 25L16 18L28 25M8 9H24M16 4V9M3 5H11M21 5H29"/></svg><div class="brand">田埂飞手</div><div class="tag">T100S　10 Hz</div><button id="trial" hidden>实飞</button><button id="duel" hidden>微操挑战</button><div class="spacer"></div><span class="status limeText" id="state">准备</span><span class="clock" id="clock">00:00</span><div class="spacer"></div><div class="strip"><button id="auto" class="sel">航线辅助</button><button id="manual">手动</button></div><button id="camera">追尾 ▾</button><button id="help" title="玩法与说明">?</button></div>
+<div class="pane left"><div class="split"><span class="small">地速　m/s</span><span class="small" id="height">高 4 m</span></div><div class="split"><b class="large" id="speed">0.0</b><span class="small" id="preset">设 7.5</span></div>
+<div class="rule"></div><div class="split">余料 <span><b id="load"></b> kg</span></div><div class="meter"><div id="level"></div></div>
+<div class="split"><span id="gate">已关</span><span class="cyan"><b id="q"></b> kg/s</span></div><div class="meter"><div id="fl"></div></div>
+<div id="motion"><div class="split">盘速 <b id="disc"></b></div><div class="split">绞龙估计 <b id="auger"></b></div><div class="split">行距 <b id="spacing"></b></div></div><button id="gear">作业参数 <span>☷</span></button><div class="hideH"><div class="rule"></div><div class="split"><span>落田</span><span><b id="good"></b> kg</span></div><div class="split hot"><span>落埂</span><span><b id="bad"></b> kg</span></div><div class="split"><span>区外</span><span><b id="out"></b> kg</span></div><div class="rule"></div><div class="split small">风向东 →<b>1.5 m/s</b></div></div></div>
+<div class="pane right"><div class="split"><strong>水田 01</strong><span class="small" id="leg"></span></div><canvas id="map" width="320" height="396" title="切换俯视"></canvas><div class="split"><span>达半量</span><b class="limeText" id="cov"></b></div><div class="split legend"><span><i style="background:#69eee3"></i>沉积</span><span><i style="background:#ff996a"></i>田埂</span><span><i style="background:#edff79"></i>航线</span></div></div>
+<div id="cue"></div>
+<div class="foot row"><button id="pause">暂停</button><button id="restart">重开</button></div>
+<div class="edge row"><button id="heat">沉积图</button><button id="end">结算</button></div>
+<div class="dock"><div class="tip" id="tip"></div><div class="pad pane"><div class="pair"><span>转向</span><button id="L" aria-label="左转">↶</button><button id="R" aria-label="右转">↷</button></div><button class="lime main" id="action"></button><div class="pair"><button id="D" aria-label="减速">−</button><button id="U" aria-label="加速">+</button><span>地速</span></div></div></div></div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<script id="trial-data">window.FIELD_TRIAL=null</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s), C=$('view'),g=C.getContext('2d',{alpha:false}),mp=$('map').getContext('2d'),PI=Math.PI,tau=2*PI,{sin,cos,abs,sqrt,min,max,hypot,round,floor}=Math,clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,f)=>a+(b-a)*f;
+function canvas(w,h=w){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+let seed=23183;function rng(){return(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296}
+let lanes=5,lane=32/lanes,settings={rpm:1100,h:4,n:5,gain:100};const trackX=i=>-16+(i+.5)*lane;const half=16,zmax=30,buf=1.6,fields=[-10,10],target=20/666.6666667,capacity=71;
+function kind(x,z){if(abs(x)>17.4||abs(z)>31.4)return 2;if(abs(x)>=half||abs(z)>=zmax||abs(abs(z)-10)<1)return 1;return 0}
+let W,H,D,F,horizon,pitch,cx,cy,cz,cs,sn,cam=0;
+const S=11,world=canvas(2640),ground=world.getContext('2d'),rot=canvas(1500,1560),rt=rot.getContext('2d'),objects=[];
+function line(c,x,y,X,Y,w,color){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+function oval(c,x,y,a,b,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,0,0,tau);c.fill()}
+function poly(c,color,...coords){c.fillStyle=color;c.beginPath();for(let i=0;i<coords.length;i+=2)c.lineTo(coords[i],coords[i+1]);c.closePath();c.fill()}
+function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function terrain(){
+ let a=ground;a.translate(1320,1320);a.scale(S,-S);
+ rect(a,-120,-120,240,240,'#9a9250');
+ function paddy(x,y,w,h,color,row){
+ rect(a,x,y,w,h,color);
+ for(let u=.12;u<w;u+=row)line(a,x+u,y,x+u,y+h,.09,'#183f2170');
+ for(let n=0;n<w*h*1.8;n++){let i=x+rng()*w,j=y+rng()*h;rect(a,i,j,rng()*.28,rng()*.7,rng()<.55?'#e6f18044':'#20390f33')}
+ for(let n=0;n<w*h/3;n++)oval(a,x+rng()*w,y+rng()*h,.3+rng()*.8,.5+rng()*2,rng()<.45?'#f6ce4e0d':'#163c1c0e');
+ }
+ for(let x=-120;x<120;x+=24)for(let y=-120;y<120;y+=20)paddy(x+.4,y+.6,22.8,18.9,['#829f47','#79a850','#b8ae50','#688e46','#739f39','#aebc5c','#709169'][floor(rng()*7)],.4);
+ rect(a,-23,-120,46,240,'#818749');rect(a,-20,-120,40,240,'#b2a16e');
+ for(let y of [-120,33])paddy(-18,y,36,87,'#9aaf4b',.37);
+ rect(a,-23,-120,2.7,240,'#537d73');rect(a,19,-120,3,240,'#d1bf95');rect(a,-120,34,240,4,'#c1af83');
+ for(let n=0;n<450;n++)rect(a,-23+rng()*2.4,rng()*240-120,.24,rng()*2,'#c7edf833');
+ rect(a,-17.4,-31.4,34.8,62.8,'#ad8b51');
+ for(let n=0;n<22000;n++)rect(a,rng()*34.8-17.4,rng()*62.8-31.4,.19,.17,rng()<.5?'#ebe29755':'#674a2833');
+ for(let [j,y] of [-30,-9,11].entries()){
+ let h=j===1?18:19;
+ paddy(-16,y,32,h,['#78a741','#85ad43','#88a53e'][j],.32);
+ line(a,-16,y,16,y,.17,'#3f5025');line(a,-16,y+h,16,y+h,.2,'#cfbf6a');
+ for(let n=0;n<9300;n++){let x=-15.96+rng()*31.92,z=y+rng()*h;line(a,x,z,x+.04,z+.15,.054,rng()<.55?'#e8e770aa':'#334a26aa')}
+ }
+ for(let i=0;i<300;i++){
+  let x=rng()*175-87,z=rng()*175-87;if(abs(x)<25&&abs(z)<46)continue;
+  let house=i%13===0;objects.push({x,z,h:house?5:rng()*5+2.7,house,t:rng()});
+  oval(a,x+1.6,z-1,2.3,1.3,'#162b2040');
+ }
+ for(let i=0;i<12;i++){let x=i%2?24:-25,z=i*6-33;objects.push({x,z,h:rng()*2+3.3,t:rng()});oval(a,x+2,z-1,2.5,1,'#1830174d')}
+}
+terrain();
+const path=[];
+function makePath(){path.length=0;lanes=settings.n;lane=32/lanes;
+ for(let i=0;i<lanes;i++){
+  let d=i%2?-1:1,x=trackX(i);
+  for(let k=0;k<=680;k++)path.push({x,z:d*(k*.1-34),a:i*PI,i,straight:true});
+  let n=round(PI*lane*5);if(i<lanes-1)for(let k=1;k<n;k++){
+   let f=k/n*PI;path.push({x:x+lane*.5*(1-cos(f)),z:d*(34+lane*.5*sin(f)),a:i*PI+d*f,i,straight:false})
+  }
+ }
+}
+makePath();
+let p,key={},hold=false,heat=true,mode='ready',aux=true,grid,particles,trail,tipUntil=0,tipText='',camShake=0;
+const rise=[0,0,0,.037,.086,.127,.162,.205,.261,.331,.425,.502,.567,.616,.651,.691,.724,.757,.793,.842],fall=[1,1,.7724,0];
+const ROWS=60,COLS=32,cropN=32*56;
+function reset(){
+ makePath();p={h:settings.h,rpm:0,x:trackX(0),z:-34,a:0,v:0,set:7.5,remain:capacity,tick:0,index:0,flow:0,cmd:false,age:20,anchor:0,m:[0,0,0],met:0,flight:0,turn:0,autoReturn:false,seed:719};
+ key={};grid=new Float64Array(ROWS*COLS);particles=[];trail=[];mode='ready';tipUntil=0;hold=false;$('modal').hidden=true;refresh()
+}
+function hint(s,n=17){tipText=s;tipUntil=p.tick+n}
+function gate(toggle){if(toggle===p.cmd)return;p.age=0;p.anchor=p.flow;p.cmd=toggle}
+function action(){
+ if(hold||mode==='done')return;
+ if(mode==='ready'){mode='play';hint('已起飞 · 再按一次开启撒肥',26);refresh();return}
+ if(mode==='play'){gate(!p.cmd);hint(p.cmd?'供料启动 · 注意流量爬升':'已关闸 · 等待余料落地',9);refresh()}
+}
+function useAuto(b){if(hold||mode==='done'||mode==='settle')return;
+ if(b&&!aux){
+ let k=0,m=Infinity;for(let i=0;i<path.length;i+=2){let w=path[i],d=hypot(w.x-p.x,w.z-p.z);if(d<m){m=d;k=i}}
+ p.index=k;p.autoReturn=m>.25;if(p.autoReturn){gate(false);hint('回到最近航线 · 已关闸')}
+ }
+ aux=b;refresh()
+}
+function rand(){return(p.seed=Math.imul(1664525,p.seed)+1013904223>>>0)/4294967296}
+function deposit(s){
+ let r=kind(s.x,s.z);p.m[r]+=s.m;if(r)return;
+ let i=floor(s.x+16)+32*floor(s.z+30);
+ if(grid[i]<target*.5&&grid[i]+s.m>=target*.5)p.met++;grid[i]+=s.m
+}
+function step(){
+ if(hold||mode==='ready'||mode==='done')return;
+ p.tick++;
+ const u=Number(!!key.U)-Number(!!key.D),turn=Number(!!key.R)-Number(!!key.L);
+ if(mode==='play'){
+ p.flight++;p.set=clamp(p.set+u*.35,0,11);
+ if(turn&&aux)useAuto(false);
+ let w=path[floor(p.index)],goal=p.set;
+ if(aux&&(!w.straight||(!path[min(path.length-1,floor(p.index)+55)].straight)))goal=min(3.8,goal);
+ p.v+=clamp(goal-p.v,-.44,.37);p.turn=lerp(p.turn,turn,.35);
+ if(aux&&!p.autoReturn){
+ p.index=min(path.length-1,p.index+p.v);let i=floor(p.index),j=min(i+1,path.length-1),r=p.index-i;w=path[i];
+ p.x=lerp(w.x,path[j].x,r);p.z=lerp(w.z,path[j].z,r);p.a=w.a+Math.atan2(sin(path[j].a-w.a),cos(path[j].a-w.a))*r;
+ }else if(aux){
+ let dst=hypot(w.x-p.x,w.z-p.z);p.a=Math.atan2(w.x-p.x,w.z-p.z);if(dst<max(.1,p.v*.1)){p.autoReturn=false;p.x=w.x;p.z=w.z;p.a=w.a;hint('已回航线 · 可开闸')}else{p.x+=p.v*.1*sin(p.a);p.z+=p.v*.1*cos(p.a)}
+ }else{
+ p.a+=p.turn*.095;p.x=clamp(p.x+.1*p.v*sin(p.a),-48,48);p.z=clamp(p.z+.1*p.v*cos(p.a),-53,53);
+ if(abs(p.x)>=48||abs(p.z)>=53){p.set=0;p.v=0;hint('到达练习边界 · 转向或点航线辅助',8)}
+ }
+ if(p.tick%2===0)trail.push([p.x,p.z,p.flow]);
+ if((aux&&p.index>=path.length-1)||p.flight>=1500||p.remain<1e-8)settle();
+ }
+ p.rpm=lerp(p.rpm,settings.rpm,1-Math.exp(-.1/.8));
+ p.h+=clamp(settings.h-p.h,-.13,.13);
+ let q=target*lane*p.v*settings.gain/100;
+ if(p.cmd){let w=rise[p.age]??1;p.flow=lerp(p.anchor,q,w)}else p.flow=p.anchor*(fall[p.age]??0);p.age++;
+ let m=min(p.remain,p.flow*.1);p.remain-=m;p.flow=m*10;
+ if(m>0){
+ let n=128;
+ for(let i=0;i<n;i++){let phi=tau*(i+rand())/n,r=3.7*sqrt(rand())*(p.rpm/1100)*sqrt(p.h/4),age=round((7+rand()*2)*sqrt(p.h/4));
+ particles.push({ax:p.x,az:p.z,h:p.h,x:p.x+(p.v*sin(p.a)*.52+.42)*sqrt(p.h/4)+r*cos(phi),z:p.z+p.v*cos(p.a)*.52*sqrt(p.h/4)+r*sin(phi),life:age,age,m:m/n})}
+ }
+ particles=particles.filter(s=>{if(--s.life>0)return true;deposit(s);return false});
+ if(mode==='settle'&&!particles.length&&p.age>3){mode='done';result()}
+ refresh()
+}
+function settle(){if(mode!=='play')return;gate(false);mode='settle';hint('关闸中 · 等待空中颗粒落地',20)}
+
+
+function size(){W=innerWidth;H=innerHeight;D=min(devicePixelRatio||1,1.7);C.width=W*D;C.height=H*D;g.setTransform(D,0,0,D,0,0)}size();onresize=size;
+function project(x,z,h){
+ let a=x-cx,b=z-cz,r=a*cs-b*sn,d=a*sn+b*cs,u=cy-h,e=d*cos(pitch)+u*sin(pitch);
+ if(e<.2)return null;let f=F/e;return [W/2+r*f,H/2+(u*cos(pitch)-d*sin(pitch))*f,f]
+}
+function drone(x,y,k,t){
+ g.save();g.translate(x,y);g.scale(k,k);g.rotate(p.turn*.16);
+ for(let j of [-1,1])for(let i of [-1,1]){
+ let X=i*(j<0?83:115),Y=j<0?-24:1;
+ line(g,i*12,5,X,Y,9,'#172325');line(g,i*12,2,X,Y-3,2,'#7a8b88');rect(g,X-8,Y-12,16,17,'#192326');rect(g,X-9,Y-6,18,3,'#a7b4af');
+ oval(g,X,Y-11,52,8,'#14222d55');oval(g,X,Y-11,50,7,'#b9c9ce35');
+ line(g,X+51*sin(t*.04),Y-11+7*cos(t*.04),X-51*sin(t*.04),Y-11-7*cos(t*.04),2,'#263439a0');
+ oval(g,X,Y-11,6,3,'#182424');oval(g,X,Y+4,4,2,i>0?'#ff6050':'#85ff71')
+ }
+ for(let i of [-1,1]){line(g,i*21,0,i*43,46,4,'#182527');line(g,i*40,46,i*47,46,5,'#172626')}
+ poly(g,'#bfc7bf',-32,2,31,2,18,36,-16,36);poly(g,'#f8f7ea',-29,0,18,0,10,30,-15,30);
+ rect(g,-17,31,34,7,'#293234');oval(g,0,39,22,4,'#172126');
+ poly(g,'#162329',-36,-6,-26,-20,25,-20,37,-6,30,11,-30,11);rect(g,-19,-24,38,13,'#253032');rect(g,-16,-23,32,3,'#819396');
+ rect(g,-29,-9,58,4,'#e9af4e');rect(g,-18,-5,36,13,'#101717');rect(g,-10,1,20,3,p.cmd?'#55ffe8':'#eaff77');
+ g.restore()
+}
+function render(t){
+ let top=cam===2,back=cam===0?8:0;cs=top?1:cos(p.a);sn=top?0:sin(p.a);pitch=top?PI/2:(cam===0?.245:.295);
+ F=top?min(H,W)*.94:min(H*.92,W*.94);cx=top?0:p.x-back*sn;cz=top?0:p.z-back*cs;cy=top?79:cam===0?p.h+3.6:p.h;
+ horizon=H/2-F*Math.tan(pitch);
+ let sky=g.createLinearGradient(0,0,0,H*.4);sky.addColorStop(0,'#72b5d7');sky.addColorStop(.76,'#d8e7da');sky.addColorStop(1,'#e9e6bd');rect(g,0,0,W,H,sky);
+ if(!top)for(let j=0;j<4;j++){
+ g.beginPath();g.moveTo(0,H);
+ for(let x=0;x<=W+3;x+=3){
+ let a=p.a+Math.atan((x-W/2)/F),u=a*4+j*3.7;
+ let y=horizon+F*(-.098+.058*j+.043*sin(u)+.024*sin(3*u+2)+.009*sin(8*u)+.004*cos(28*u)+.002*sin(352*u));
+ g.lineTo(x,y)}
+ g.lineTo(W,H);g.fillStyle=['#a0b7b4','#7b9e94','#547e71','#486942'][j];g.fill()
+ }
+ rt.setTransform(1,0,0,1,0,0);rect(rt,0,0,1500,1560,'#708947');
+ rt.translate(750,top?780:1280);rt.rotate(top?0:-p.a);rt.translate(-cx*S,cz*S);rt.drawImage(world,-1320,-1320);
+ rt.scale(S,-S);
+ if(heat)for(let i=0;i<grid.length;i++)if(grid[i])rect(rt,i%32-16,floor(i/32)-30,1,1,grid[i]>target*1.5?'#ffc84aa8':'rgba(36,241,224,'+min(.74,grid[i]/target*.67)+')');
+ rt.strokeStyle='#f3f6d5a3';rt.lineWidth=.13;rt.strokeRect(-16,-30,32,60);
+ for(let i=0;i<lanes;i++){
+ let x=trackX(i),d=i%2?-1:1,active=i===path[floor(p.index)].i;
+ line(rt,x,-34,x,34,.09,active?'#f1ff85':'#f6ffea96');
+ if(active)rect(rt,x-lane/2,-30,lane,60,'#ebff7021');
+ for(let z=-27;z<29;z+=8){let color=active?'#eaff6c':'#fbffdc90';line(rt,x-.46,z-d*.5,x,z+d*.1,.16,color);line(rt,x+.46,z-d*.5,x,z+d*.1,.16,color)}
+ }
+ oval(rt,p.x+2,p.z-.7,1.6,.65,'#16281653');
+ if(top){let s=F/cy/S;g.drawImage(rot,W/2-750*s,H/2-780*s,1500*s,1560*s)}
+ else{
+ let first=H;
+ for(let y=H;y>horizon;y-=1.5){
+ let q=(y-H/2)/F,den=sin(pitch)+q*cos(pitch),f=F*den/cy,depth=cy*(cos(pitch)-q*sin(pitch))/den;
+ if(depth>115)break;
+ let src=1280-depth*S,sw=W*S/f;
+ g.drawImage(rot,750-sw/2,src,sw,max(.85,1.6*S/(f*den)),0,y-1.6,W,2.1);first=y
+ }
+ let haze=g.createLinearGradient(0,first,0,first+F*.15);haze.addColorStop(0,'#708762');haze.addColorStop(1,'#b9ca9700');rect(g,0,first-3,W,F*.15,haze);
+ let sorted=[];for(let o of objects){let v=project(o.x,o.z,0);if(v&&v[0]>-300&&v[0]<W+300&&v[2]<F/4)sorted.push([v,o])}
+ sorted.sort((a,b)=>a[0][2]-b[0][2]);
+ for(let [[x,y,f],o] of sorted){let h=o.h*f;
+ if(o.house){rect(g,x-h*.73,y-h*.75,h*1.46,h*.75,'#e4d0ab');rect(g,x-h*.74,y-h*.77,h*.46,h*.77,'#ae9f81');rect(g,x,y-h*.48,h*.25,h*.48,'#354648');poly(g,'#536068',x-h,y-h*.7,x-h*.52,y-h,x+h*.5,y-h,x+h*.9,y-h*.7)}
+ else{rect(g,x-h*.038,y-h*.5,h*.076,h*.5,'#564f33');oval(g,x,y-h*.55,h*.31,h*.43,o.t>.4?'#214c39':'#385d35');oval(g,x-h*.085,y-h*.68,h*.24,h*.35,o.t>.4?'#477134':'#64873d');oval(g,x-h*.15,y-h*.81,h*.15,h*.2,'#99ac4c80')}
+ }
+ }
+ for(let i=0;i<particles.length;i+=4){let s=particles[i],f=1-s.life/s.age,v=project(lerp(s.ax,s.x,f),lerp(s.az,s.z,f),(s.h-.35)*(1-f*f));if(v)rect(g,v[0],v[1],2,2,'#fffee8db')}
+ let v=project(p.x,p.z,p.h);
+ if(cam===0&&v)drone(v[0],v[1]+sin(t*.002)*2,min(W/740,H/965),t);
+ if(top){g.save();g.translate(v[0],v[1]);g.rotate(p.a);poly(g,'#fff',0,-14,10,12,0,7,-10,12);g.restore()}
+ if(cam===1){line(g,W/2-19,H/2,W/2+19,H/2,1.6,'white');line(g,W/2,H/2-12,W/2,H/2+12,1.6,'white')}
+}
+function map(){
+ let a=mp;a.setTransform(1,0,0,1,0,0);rect(a,0,0,320,396,'#324742');a.translate(160,198);a.scale(5,-5);
+ rect(a,-17.4,-31.4,34.8,62.8,'#f4a36e');
+ for(let i=0;i<grid.length;i++){let x=i%32-16,z=floor(i/32)-30;if(!kind(x+.5,z+.5))rect(a,x,z,1,1,grid[i]>target*1.5?'#ffcd60':grid[i]>=target*.5?'#54dbc6':grid[i]?'#86b1a5':'#527347')}
+ for(let i=0;i<lanes;i++)line(a,trackX(i),-34,trackX(i),34,.26,i===path[floor(p.index)].i?'#edff79':'#ffffff55');
+ a.beginPath();for(let v of trail)a.lineTo(v[0],v[1]);a.strokeStyle='#effff9aa';a.lineWidth=.37;a.stroke();
+ a.translate(clamp(p.x,-29,29),clamp(p.z,-36,36));a.rotate(-p.a);poly(a,'#fff',0,3.3,-2.5,-2.7,0,-1.3,2.5,-2.7)
+}
+function put(k,x){$(k).textContent=x}
+function refresh(){
+ let ready=mode==='ready',w=path[floor(p.index)],m=p.m,sec=floor(p.flight/10);
+ $('auto').className=aux?'sel':'';$('manual').className=aux?'':'sel';
+ put('disc',round(p.rpm)+' rpm');put('auger',round(p.flow/.010439)+' rpm');put('height','高 '+p.h.toFixed(1)+' m');put('spacing',lane.toFixed(2)+' m');
+ put('clock',String(floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'));
+ put('state',ready?'待起飞':mode==='play'?'作业中':'收尾');put('speed',p.v.toFixed(1));put('preset','设 '+p.set.toFixed(1));
+ for(let [k,x] of [['load',p.remain],['bad',m[1]],['good',m[0]],['out',m[2]]])put(k,x.toFixed(1));
+ put('q',p.flow.toFixed(2));put('gate',p.cmd?'已开':'已关');put('cov',(100*p.met/cropN).toFixed(1)+'%');put('leg',aux?(w.i+1)+' / '+lanes:'手动');
+ $('level').style.width=100*p.remain/capacity+'%';$('fl').style.width=min(100,100*p.flow/2.1)+'%';
+ $('action').innerHTML=(ready?'起飞练习':p.cmd?'关闭撒肥':'开启撒肥')+'<span class="key">空格</span>';
+ $('action').style.background=p.cmd?'#ffc186':'';
+ put('camera',['追尾','机头','俯视'][cam]+' ▾');put('heat',heat?'隐藏沉积':'显示沉积');
+ let front=[-30,-10,10,30].map(z=>(z-p.z)/cos(p.a)).filter(v=>v>=0).sort((a,b)=>a-b)[0];
+ put('cue',p.tick<tipUntil?tipText:ready?'练习田 · '+lanes+' 趟航线　目标 20 kg/亩':!aux?'手动飞行 · '+(kind(p.x,p.z)===0?'田内':'非田面'):w.straight&&front!==undefined?'前方田埂　'+front.toFixed(1)+' m　'+(front/max(.1,p.v)).toFixed(1)+' s':'地头转弯 · 注意关闸');
+ put('tip',ready?'起飞后再次点按开闸 · 由你控制撒肥':'A / D 转向　W / S 调速　空格开关闸　C 视角');map()
+}
+function modal(title,html,buttons){
+ hold=true;key={};$('modal').hidden=false;$('sheet').innerHTML='<h2>'+title+'</h2>'+html+'<div class="row" id="buttons"></div>';
+ for(let [label,fn] of buttons){let b=document.createElement('button');b.textContent=label;b.onclick=fn;$('buttons').append(b)}$('buttons').lastChild.className='lime'
+}
+function resume(){hold=false;$('modal').hidden=true}
+function pause(){if(hold||mode==='done')return;modal('飞行暂停','<p>进度已保留。辅助模式控制路线，撒肥时机由你掌握。</p>',[['重开',reset],['继续',resume]])}
+function result(){
+ let m=p.m,total=m[0]+m[1]+m[2],over=grid.filter(v=>v>target*1.5).length,score=round(clamp(100*(p.met-over*.45)/cropN-90*(m[1]+m[2])/max(total,.01),0,100));
+ let rows=[['作业用时',p.flight/10+' 秒'],['撒出总量',total.toFixed(2)+' kg'],['田内 / 田埂 / 区外',m.map(x=>x.toFixed(2)).join(' / ')+' kg'],['未达半量',((1-p.met/cropN)*100).toFixed(1)+'%'],['超过目标 1.5 倍',(100*over/cropN).toFixed(1)+'%'],['质量账差',abs(capacity-p.remain-total).toFixed(6)+' kg']];
+ modal('练习结算','<b class="large">'+score+' / 100</b>'+rows.map(r=>'<div class="split">'+r[0]+'<b>'+r[1]+'</b></div>').join('')+'<p>练习分取达半量面积百分比，扣除 0.45 倍过施面积百分比和 0.9 倍田外及田埂质量百分比。仅用于这块模拟田。</p>',[['查看沉积',()=>{cam=2;heat=true;resume();refresh()}],['再飞一次',reset]])
+}
+$('gear').onclick=()=>{
+ let form=[['rpm','甩盘目标','rpm',400,1300,50],['h','离地高度','m',2,6,.5],['gain','绞龙供料倍率','%',60,130,5],['n','航线数与行距（起飞前）','',4,7,1]];
+ let old=mode,editable=old==='ready';
+ modal('作业参数',form.map(([k,label,u,lo,hi,step])=>'<label class="setting"><div class="split">'+label+'<b id="txt'+k+'"></b></div><input type="range" id="set'+k+'" min="'+lo+'" max="'+hi+'" step="'+step+'" value="'+settings[k]+'" '+((k==='n'&&!editable)?'disabled':'')+'></label>').join('')+'<p>幅宽随盘速和高度变化，盘速按 0.8 秒一阶响应。绞龙转速用流量除以 0.010439 估计。倍率作用于随地速和行距变化的供料指令。以上为轻量模拟。</p>',[['取消',resume],['应用',()=>{for(let [k] of form)settings[k]=+$('set'+k).value;resume();if(editable)reset();else refresh()}]]);
+ for(let [k,l,u] of form){let el=$('set'+k);el.oninput=()=>put('txt'+k,k==='n'?el.value+' 趟 · '+(32/el.value).toFixed(2)+' m':el.value+' '+u);el.oninput()}
+};
+$('help').onclick=()=>modal('练习说明','<p>轻量离线模拟 · 默认 5 条航线，行距 6.4 米，高 4 米。左侧可调整作业参数。田面上的黄色箭头指示行进方向。起飞后，空格或中间按钮开关闸。过田埂前试着提前关闸，再提前恢复供料。</p><p>A / D 或 ↶ ↷ 切入手动转向，W / S 或 + − 调速。点航线辅助回到最近一条航线。C 切视角，P 暂停，R 重来。</p><p>10 Hz 更新。启停曲线取自 T100S 遥测统计，约 1.1 秒升至半量。轻量飞行、风场和抛撒采用简化假设，田块为示意。无实测沉积或飞手身份判定。</p><p>1 平方米格内折算达到 10 kg/亩记为达半量。青色表示沉积，橙黄色为超过 30 kg/亩。满分 100，优先补足田面并控制落埂与区外损失。</p>',[['知道了',resume]]);
+$('action').onclick=action;$('auto').onclick=()=>useAuto(true);$('manual').onclick=()=>useAuto(false);$('camera').onclick=()=>{cam=(cam+1)%3;refresh()};$('map').onclick=()=>{cam=cam===2?0:2;refresh()};$('heat').onclick=()=>{heat=!heat;refresh()};$('pause').onclick=pause;$('end').onclick=()=>{if(mode==='done')result();else if(mode==='play')settle();else hint('请先起飞')};$('restart').onclick=reset;
+for(let k of ['L','R','U','D']){let b=$(k);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key[k]=1;b.classList.add('held')};b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{key[k]=0;b.classList.remove('held')}}
+let keys={KeyW:'U',KeyS:'D',KeyA:'L',KeyD:'R',ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'};
+onkeydown=e=>{if(e.key==='Escape'||e.code==='KeyP'){if(hold&&mode!=='done')resume();else pause();return}if(hold)return;
+ if(keys[e.code]){e.preventDefault();key[keys[e.code]]=1}
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)action()}
+ if(e.code==='KeyC'&&!e.repeat)$('camera').click();if(e.code==='KeyR')reset()};
+onkeyup=e=>{key[keys[e.code]]=0};onblur=()=>{key={};if(mode==='play')pause()};
+if(window.FIELD_TRIAL?.rows?.length){
+ $('trial').hidden=false;$('trial').onclick=()=>{
+ let a=window.FIELD_TRIAL.rows;
+ modal('10 Hz 实飞对照','<p id="trtitle"></p><span class="limeText">实测地速</span>　<span class="cyan">跟踪模拟地速</span>　m/s<canvas id="trace" width="840" height="320"></canvas><input id="seek" type="range" min="0" max="'+(a.length-1)+'" value="0"><p id="readout"></p><p>拖动查看同一时刻的实飞与回放。模拟以记录轨迹为参考，仅检验跟踪。练习田与回放分开。</p>',[['返回',resume]]);
+ put('trtitle',FIELD_TRIAL.title||'实飞样本');let b=$('trace').getContext('2d');
+ $('seek').oninput=()=>{let i=+$('seek').value,r=a[i];b.clearRect(0,0,840,320);
+ for(let j of [1,2]){b.strokeStyle=j===1?'#e2ff77':'#68ecdd';b.lineWidth=j===1?5:2;b.beginPath();a.forEach((v,k)=>b.lineTo(k*840/a.length,310-v[j]*18));b.stroke()}
+ line(b,840*i/a.length,0,840*i/a.length,320,2,'#fff');
+ let f=k=>r[k]==null?'—':r[k].toFixed(2);put('readout',f(0)+' 秒　实测 '+f(1)+'　模拟 '+f(2)+' m/s　流量代理 '+f(3)+' kg/s　称重 '+f(4)+'　模型余料 '+f(5)+' kg')
+ };$('seek').oninput()
+ }
+}
+reset();let last=performance.now(),acc=0,draw=0;
+function frame(t){acc+=min(.25,(t-last)/1000);last=t;while(acc>=.1){step();acc-=.1}if(t-draw>=30){render(t);draw=t}requestAnimationFrame(frame)}requestAnimationFrame(frame)
+</script></body></html>

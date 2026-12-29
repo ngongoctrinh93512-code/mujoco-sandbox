@@ -1,0 +1,32 @@
+{
+  "T100": {
+    "arming_s": 8.45,
+    "v_cruise_max": 13.371,
+    "v_cruise_accel": 1.997,
+    "v_up_max": 4.1,
+    "v_dn_max": 4.0,
+    "h_out_margin_m": 30.812,
+    "h_in_margin_m": 38.226,
+    "h_pick_margin_m": 8.9,
+    "hook_first_s": 21.3,
+    "hook_repeat_s": 13.9,
+    "release_s": 8.625,
+    "land_s": 22.0,
+    "d_cruise_scale": 1.0591
+  },
+  "T100S": {
+    "arming_s": 8.1,
+    "v_cruise_max": 13.736,
+    "v_cruise_accel": 2.128,
+    "v_up_max": 4.05,
+    "v_dn_max": 4.075,
+    "h_out_margin_m": 43.283,
+    "h_in_margin_m": 52.308,
+    "h_pick_margin_m": 12.45,
+    "hook_first_s": 28.375,
+    "hook_repeat_s": 23.275,
+    "release_s": 11.1,
+    "land_s": 19.35,
+    "d_cruise_scale": 1.1023
+  }
+}

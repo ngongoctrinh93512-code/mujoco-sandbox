@@ -1,0 +1,76 @@
+{
+  "elapsed_s": 1.2,
+  "n_flights_calibrated": 605,
+  "f85_unit_scale_med": 1.1322,
+  "f85_unit_scale_iqr": [
+    1.0852,
+    1.1974
+  ],
+  "f85_vs_f89_corr": 0.9071,
+  "k_mass_per_auger_rpm_med": 0.012278,
+  "k_mass_per_auger_rpm_iqr": [
+    0.011244,
+    0.013348
+  ],
+  "max_discharge_kg_s_p95": 6.326,
+  "tau_feed_rise_s_med": 1.0,
+  "tau_feed_rise_n": 2291,
+  "tau_feed_fall_s_med": 0.3,
+  "tau_feed_fall_n": 2418,
+  "tau_disc_spinup_s_med": 0.6,
+  "tau_disc_spinup_n": 629,
+  "scale_up_jumps_mean_per_flight": 0.11,
+  "scale_up_jumps_pct_flights": 0.8,
+  "ground_turnaround_med_s": 63.0,
+  "ground_turnaround_n": 225,
+  "by_season_f8_and_loadout": {
+    "Autumn_Late_9_10": {
+      "n": 147,
+      "init_load_med_kg": 50.3,
+      "init_load_p25_kg": 49.47,
+      "init_load_p75_kg": 50.81,
+      "end_load_med_kg": 0.6,
+      "f85_med_raw": 629.0,
+      "f88_auger_med": 50.0,
+      "k_auger_med": 0.013583,
+      "f85_unit_scale_med": 1.1697,
+      "partial_load_le_45kg_pct": 18.4
+    },
+    "Spring_Basal_3_5": {
+      "n": 100,
+      "init_load_med_kg": 49.76,
+      "init_load_p25_kg": 41.96,
+      "init_load_p75_kg": 51.02,
+      "end_load_med_kg": 1.17,
+      "f85_med_raw": 931.5,
+      "f88_auger_med": 85.0,
+      "k_auger_med": 0.012448,
+      "f85_unit_scale_med": 1.1425,
+      "partial_load_le_45kg_pct": 37.0
+    },
+    "Summer_Topdress_6_8": {
+      "n": 209,
+      "init_load_med_kg": 42.32,
+      "init_load_p25_kg": 41.18,
+      "init_load_p75_kg": 49.74,
+      "end_load_med_kg": 1.35,
+      "f85_med_raw": 786.0,
+      "f88_auger_med": 70.0,
+      "k_auger_med": 0.012436,
+      "f85_unit_scale_med": 1.1572,
+      "partial_load_le_45kg_pct": 64.1
+    },
+    "Winter_HeavyBasal_11_12": {
+      "n": 149,
+      "init_load_med_kg": 51.53,
+      "init_load_p25_kg": 49.78,
+      "init_load_p75_kg": 52.28,
+      "end_load_med_kg": 1.13,
+      "f85_med_raw": 3704.0,
+      "f88_auger_med": 463.0,
+      "k_auger_med": 0.010596,
+      "f85_unit_scale_med": 1.072,
+      "partial_load_le_45kg_pct": 14.8
+    }
+  }
+}

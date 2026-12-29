@@ -1,0 +1,9 @@
+paths:
+  models:
+    lingbot_va_base: /work/paper/upstream/assets/front
+  datasets:
+    libero_root: /out/libero
+    libero_replay_status_path: /out/libero/meta/replay_status.jsonl
+    empty_text_embedding: /out/libero/empty_text.pt
+    libero_gjd_counterfactual_train_latent_root: /out/libero/encoded_train
+    libero_gjd_counterfactual_val_latent_root: /out/libero/encoded_val

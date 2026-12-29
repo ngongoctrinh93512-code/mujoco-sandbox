@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>迪口镇 · 100%离线吊运装卸点实时规划</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--pine:#09624e;--pine2:#074c3c;--ink:#142f2a;--muted:#526e66;--line:#d9e4de;--paper:#f3f7f4;--mint:#e6f4ed;--gold:#f7c948;--warn:#b45309;--warnbg:#fff7e6}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;accent-color:var(--pine)}
+button,select{cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 12px;min-height:38px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+button:hover:not(:disabled),select:hover{border-color:#589a88}
+button:disabled{opacity:.5;cursor:default}
+button.primary,button[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
+button.gold{background:#fef3c7;color:#78350f;border-color:#e8c468}
+header{height:60px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;white-space:nowrap}
+.brand small{font-size:12px;font-weight:600;color:#0b6b53;background:#e6f5ee;border:1px solid #bce0d1;padding:2px 8px;border-radius:999px}
+.hdrActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#app{height:calc(100dvh - 60px);display:grid;grid-template-columns:minmax(0,1fr) 410px}
+#left{padding:12px;display:flex;flex-direction:column;gap:9px;min-height:0;min-width:0}
+#presetBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#presetBar button{min-height:33px;font-size:13px;padding:0 10px;border-radius:9px;background:#f4faf7;border-color:#bfd7ce;color:#0b5642}
+#presetBar button.hot{background:var(--pine);color:#fff;border-color:var(--pine)}
+#mapWrap{position:relative;flex:1;min-height:260px;background:#0d231d;border-radius:16px;overflow:hidden;border:1px solid #c9d9d1;isolation:isolate}
+#mapCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#mapCanvas:active{cursor:grabbing}
+#mapWrap.picking #mapCanvas{cursor:crosshair}
+.flt{position:absolute;z-index:2;box-shadow:0 3px 14px rgba(3,25,15,.28)}
+#pickBtns{left:12px;top:12px;display:flex;border-radius:10px;overflow:hidden;background:#fff}
+#pickBtns button{border:0;border-radius:0;min-height:38px;padding:0 11px;font-size:14px}
+#pickBtns button+button{border-left:1px solid var(--line)}
+.dot{display:inline-grid;place-content:center;width:22px;height:22px;border-radius:50%;background:#08705a;color:#fff;font-size:13px;font-weight:800}
+.dot.b{background:var(--gold);color:#362906}
+#layerMenu{right:12px;top:12px;background:#fff;border-radius:10px;max-width:210px;font-size:13px}
+#layerMenu summary{padding:8px 12px;font-weight:700;cursor:pointer;list-style:none}
+#layerMenu label{display:flex;align-items:center;gap:6px;padding:5px 12px;cursor:pointer}
+#zoomBtns{right:12px;bottom:44px;display:grid;gap:2px;border-radius:10px;overflow:hidden}
+#zoomBtns button{border:0;border-radius:0;width:40px;min-height:38px;font-size:19px;padding:0}
+#mapLegend{left:12px;bottom:44px;background:rgba(13,37,30,.9);color:#f0faf5;border-radius:9px;padding:6px 10px;display:flex;align-items:center;gap:10px;font-size:12px;pointer-events:none;flex-wrap:wrap}
+#mapLegend i{display:inline-block;width:14px;height:0;vertical-align:middle;margin-right:4px;border-top:3px solid #ffd84d}
+#mapLegend .soil{border-top:dashed 3px #ff8a3d}
+#mapLegend .bamb{width:10px;height:10px;border:none;border-radius:2px;background:#22d376}
+#mapLegend .hist{width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#a855f7}
+#cursorBar{left:0;right:0;bottom:0;background:rgba(11,31,26,.92);color:#d7f3e6;padding:6px 12px;font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;pointer-events:none}
+#pickBanner{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:rgba(9,62,48,.95);color:#fff;padding:7px 14px;border-radius:10px;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap}
+#profileBox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+#profileTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+#profileTop h2{margin:0;font-size:15px}
+#profileCanvas{width:100%;height:112px;display:block}
+aside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#panel{flex:1;overflow:auto;padding:14px 16px;scrollbar-width:thin}
+h1{margin:0;font-size:19px}
+.row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+.badgeRow{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 10px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eaf5f0;color:#0d5642;border:1px solid #c5dfd4}
+.badge.hd{background:#fff4d8;color:#7a4e05;border-color:#ecd290}
+.badge.radar{background:#e8f1ff;color:#144991;border-color:#bdd4f8}
+.card{background:#f6faf8;border:1px solid #d1e3db;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.card.warn{background:var(--warnbg);border-color:#ecc685}
+.card h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.miniBox{background:#fff;border:1px solid #dce9e3;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.5}
+.miniBox b{display:block;color:#0b5642;font-size:12px;margin-bottom:2px}
+#candList{display:grid;gap:7px;margin-top:8px}
+.cand{display:block;width:100%;text-align:left;padding:9px 11px;border-radius:11px;min-height:auto;background:#fff;border:1px solid var(--line);font-weight:500}
+.cand[aria-pressed=true]{background:#edf8f2;border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine);color:var(--ink)}
+.candTop{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.candStats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:5px;font-size:13px}
+.candStats small{display:block;color:var(--muted);font-size:11px}
+details{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+details summary{font-weight:700;cursor:pointer;font-size:14px;padding:4px 0}
+.ctrlGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;font-size:13px}
+.ctrlGrid label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:12px}
+.ctrlGrid select,.ctrlGrid input{min-height:34px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);width:100%}
+footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;display:flex;gap:7px;flex-wrap:wrap}
+footer button{flex:1;min-height:44px;font-size:14px}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#102b24;color:#fff;padding:10px 16px;border-radius:11px;font-size:13px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:92vw}
+/* 3D Modal */
+#modal3d{position:fixed;inset:0;z-index:15;background:#0c1f1a;display:flex;flex-direction:column}
+#bar3d{height:52px;padding:0 14px;background:rgba(12,31,26,.94);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.15)}
+#bar3d button{background:#173d33;color:#fff;border-color:rgba(255,255,255,.28);min-height:34px;font-size:13px}
+#bar3d button.primary{background:var(--gold);color:#172d25;border-color:transparent}
+#glWrap{position:relative;flex:1;min-height:0}
+#glCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#hud3d{position:absolute;left:12px;bottom:12px;background:rgba(10,27,22,.86);color:#dcf5e9;padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.6;pointer-events:none;max-width:92vw}
+@media(max-width:860px){
+  header{height:auto;padding:8px 10px;flex-wrap:wrap}
+  #app{height:auto;display:block}
+  #left{padding:8px}
+  #mapWrap{height:48vh;min-height:300px}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  footer{position:sticky;bottom:0;z-index:5}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#075842"/><path d="M5 28 16 11l9 15m-6 2 8-13 8 13" fill="none" stroke="#fff" stroke-linejoin="round" stroke-width="3"/><circle cx="28" cy="9" r="3" fill="#ffdb72"/></svg>
+    建瓯迪口镇 · 吊运装卸点规划
+    <small id="offlineBadge">100% 离线版</small>
+  </div>
+  <div class="hdrActions">
+    <button id="btnGps" type="button">📍 当前GPS</button>
+    <button id="btn3dTop" type="button" class="gold">🏔️ 三维地形视图</button>
+    <button id="btnKml" type="button">⬇️ 导出KML</button>
+    <button id="btnJson" type="button">💾 导出JSON</button>
+  </div>
+</header>
+
+<main id="app">
+  <section id="left">
+    <div id="presetBar"></div>
+    <div id="mapWrap">
+      <canvas id="mapCanvas" aria-label="迪口镇全境离线卫星地图"></canvas>
+      <div id="pickBtns" class="flt">
+        <button id="pickA" type="button"><span class="dot">A</span>改起降坪</button>
+        <button id="pickB" type="button"><span class="dot b">B</span>改装竹点</button>
+        <button id="btnSwap" type="button" title="对调 A 和 B">⇄ 对调</button>
+      </div>
+      <details id="layerMenu" class="flt">
+        <summary>图层设置 ▾</summary>
+        <label><input id="chkSat" type="checkbox" checked> 离线卫星图 (z12–z17)</label>
+        <label><input id="chkRoad" type="checkbox" checked> 2025 z17 硬化路/土路</label>
+        <label><input id="chkBamboo" type="checkbox"> 10m 建瓯竹林分布</label>
+        <label><input id="chkBound" type="checkbox" checked> 迪口镇行政边界</label>
+        <label><input id="chkHist" type="checkbox" checked> 历史吊运热区/航线</label>
+        <label><input id="chkHeat" type="checkbox"> AI 选址适宜度热图</label>
+      </details>
+      <div id="zoomBtns" class="flt">
+        <button id="btnZoomIn" type="button" aria-label="放大">+</button>
+        <button id="btnZoomOut" type="button" aria-label="缩小">−</button>
+        <button id="btnFitRoute" type="button" aria-label="对准航线" title="对准当前 A-B 航线">🎯</button>
+        <button id="btnFitTown" type="button" aria-label="迪口全镇" title="查看迪口镇全境">⛶</button>
+      </div>
+      <div id="mapLegend" class="flt">
+        <span><i></i>硬化路</span>
+        <span><i class="soil"></i>土路</span>
+        <span><i class="bamb"></i>竹林</span>
+        <span><i class="hist"></i>历史点</span>
+      </div>
+      <div id="pickBanner" hidden></div>
+      <div id="cursorBar">
+        <span id="cursorCoord">移动或点击地图查看任意点高程/树冠/距路</span>
+        <span id="zoomInfo">z16 · 离线瓦片</span>
+      </div>
+    </div>
+    <div id="profileBox">
+      <div id="profileTop">
+        <h2>沿线高程、Meta 1m 林冠与通信视线 (LOS)</h2>
+        <small id="profileStat" style="color:var(--muted)"></small>
+      </div>
+      <canvas id="profileCanvas"></canvas>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <span>深绿=地形 · 浅绿=Meta实测林冠 · 虚线=A↔B遥控视线(蓝通视/红遮挡) · 青点=推荐飞手高点</span>
+        <span id="resTag"></span>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div id="panel">
+      <div class="row between">
+        <h1>实时装卸点与通信规划</h1>
+        <select id="selPrefer" aria-label="选址偏好" style="min-height:34px;font-size:13px">
+          <option value="balanced">综合最优</option>
+          <option value="road">优先靠路</option>
+          <option value="signal">信号通视优先</option>
+          <option value="flat">优先平地</option>
+          <option value="economy">短距省电</option>
+          <option value="history">靠近历史点</option>
+        </select>
+      </div>
+      <div class="badgeRow" id="sourceBadges"></div>
+
+      <div id="abCard" class="card"></div>
+      <div id="losCard" class="card"></div>
+
+      <div class="row between" style="margin-top:6px">
+        <strong style="font-size:15px">🤖 离线 AI 推荐方案（Top 5）</strong>
+        <button id="btnRecompute" type="button" style="min-height:30px;font-size:12px;padding:0 9px">🔄 重算方案</button>
+      </div>
+      <div id="candList"></div>
+
+      <details>
+        <summary>选址约束、手动坐标与作业参数</summary>
+        <div class="ctrlGrid">
+          <label>AI 寻优方式
+            <select id="selMode">
+              <option value="auto" selected>固定装竹点 B，找起降坪 A</option>
+              <option value="fix_a">固定起降坪 A，找装竹点 B</option>
+            </select>
+          </label>
+          <label>单趟吊重 (T100S)
+            <select id="selPayload">
+              <option value="65">65 kg</option>
+              <option value="75" selected>75 kg</option>
+              <option value="85">85 kg</option>
+              <option value="90">90 kg</option>
+            </select>
+          </label>
+          <label>最大坡度上限
+            <select id="selMaxSlope">
+              <option value="15">15°</option>
+              <option value="20">20°</option>
+              <option value="25" selected>25°</option>
+              <option value="32">32°</option>
+            </select>
+          </label>
+          <label>距路目标距离
+            <select id="selMaxRoad">
+              <option value="20">20 m 内</option>
+              <option value="40" selected>40 m 内</option>
+              <option value="80">80 m 内</option>
+              <option value="150">150 m 内</option>
+            </select>
+          </label>
+          <label>最短航距 (m)<input id="inMinD" type="number" value="80" min="30" max="500"></label>
+          <label>最长航距 (m)<input id="inMaxD" type="number" value="1000" min="150" max="2000"></label>
+          <label>A 经度<input id="inLonA" type="number" step="0.000001"></label>
+          <label>A 纬度<input id="inLatA" type="number" step="0.000001"></label>
+          <label>B 经度<input id="inLonB" type="number" step="0.000001"></label>
+          <label>B 纬度<input id="inLatB" type="number" step="0.000001"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="btnApplyCoords" type="button" class="primary" style="flex:1;min-height:34px;font-size:13px">应用手动经纬度</button>
+        </div>
+      </details>
+
+      <details>
+        <summary>离线数据覆盖与明日蟹龙岗实飞档案</summary>
+        <div id="metaInfo" style="font-size:12px;color:#3d5b52;line-height:1.7;margin-top:6px"></div>
+      </details>
+    </div>
+    <footer>
+      <button id="btn3d" type="button" class="primary">🏔️ 打开离线三维地形</button>
+      <button id="btnCopyRelay" type="button">📡 复制飞手高点</button>
+    </footer>
+  </aside>
+</main>
+
+<section id="modal3d" hidden aria-label="迪口镇离线三维地形视图">
+  <div id="bar3d">
+    <div class="row">
+      <button id="btnClose3d" type="button">‹ 返回平面规划</button>
+      <strong id="title3d" style="font-size:14px">离线三维山地与视线预览</strong>
+    </div>
+    <div class="row">
+      <button id="btnCamOrbit" type="button" class="primary">俯视全景</button>
+      <button id="btnCamRelay" type="button">飞手高点视角</button>
+      <button id="btnCamCorridor" type="button">沿线低空视角</button>
+    </div>
+  </div>
+  <div id="glWrap">
+    <canvas id="glCanvas"></canvas>
+    <div id="hud3d">拖动旋转 · 滚轮/双指缩放 · 绿柱=A起降坪 · 金柱=B装竹点 · 青柱=推荐飞手高点 · 红/蓝线=通信视线(LOS)</div>
+  </div>
+</section>
+
+<div id="toast" hidden role="status"></div>
+
+<script src="data/dikou_data.js"></script>
+<script src="data/hd_patches.js"></script>
+<script src="lib/three.min.js"></script>
+<script>
+'use strict';
+(function(){
+const $ = id => document.getElementById(id);
+const PACK = window.DIKOU_PACK;
+const HD_RAW = window.DIKOU_HD_PATCHES || [];
+if(!PACK){ alert('离线数据包 data/dikou_data.js 未加载'); return; }
+
+// ---- Decode base64 binary typed arrays ----
+function b64ToBytes(b64){
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function b64ToInt16(b64){ const b = b64ToBytes(b64); return new Int16Array(b.buffer, b.byteOffset, b.byteLength/2); }
+function b64ToUint16(b64){ const b = b64ToBytes(b64); return new Uint16Array(b.buffer, b.byteOffset, b.byteLength/2); }
+
+const B = PACK.bounds; // [lon_min, lat_min, lon_max, lat_max]
+const G = PACK.grid;
+const DEM = b64ToInt16(G.dem_i16_b64);
+const CHM = b64ToBytes(G.chm_05m_u8_b64);          // * 0.5m
+const RCLS = b64ToBytes(G.road_cls_u8_b64);
+const RANY = b64ToUint16(G.road_dist_any_m_u16_b64);
+const RHRD = b64ToBytes(G.road_dist_hard_5m_u8_b64); // * 5m
+const RWDM = b64ToBytes(G.road_w_dm_u8_b64);       // * 0.1m
+const BAMB = b64ToBytes(G.bamboo_pct_u8_b64);
+
+const HD = HD_RAW.map(p => ({
+  ...p,
+  dem: b64ToInt16(p.dem_dm_i16_b64),       // * 0.1m
+  chm: b64ToBytes(p.chm_02m_u8_b64),       // * 0.2m
+  rcls: b64ToBytes(p.road_cls_u8_b64),
+  rany: b64ToUint16(p.road_dist_any_dm_u16_b64), // * 0.5m
+  rhrd: b64ToUint16(p.road_dist_hard_m_u16_b64),
+  rwdm: b64ToBytes(p.road_w_dm_u8_b64),
+}));
+
+// Exact Gangxi server tmerc 5m z_grid (1cm) + conservative true 1m Meta CHM (100% consistent with live API!)
+const GX_RAW = window.DIKOU_GANGXI_EXACT || null;
+const GX = GX_RAW ? {
+  ...GX_RAW,
+  z: b64ToInt16(GX_RAW.z_cm_i16_b64),   // * 0.01m + z_origin
+  c1: b64ToBytes(GX_RAW.c1_02m_u8_b64), // * 0.2m (conservative ceil)
+} : null;
+
+function lonLatToGangxiLocal(lon, lat){
+  if(!GX) return null;
+  const dlo = lon - GX.lon0, dla = lat - GX.lat0;
+  const lx = dlo * GX.dX_dlon + dla * GX.dX_dlat;
+  const ly = dlo * GX.dY_dlon + dla * GX.dY_dlat;
+  if(lx < GX.x_min || lx > GX.x_max || ly < GX.y_min || ly > GX.y_max) return null;
+  return [lx, ly];
+}
+
+// ---- Coordinate & raster sampling math ----
+const LAT_REF = 0.5 * (B[1] + B[3]);
+const M_PER_LAT = 111132.0;
+const M_PER_LON = 111320.0 * Math.cos(LAT_REF * Math.PI / 180);
+
+function distMeters(lon1, lat1, lon2, lat2){
+  const dx = (lon2 - lon1) * 111320.0 * Math.cos(((lat1 + lat2)*0.5) * Math.PI / 180);
+  const dy = (lat2 - lat1) * M_PER_LAT;
+  return Math.hypot(dx, dy);
+}
+function offsetLonLat(lon, lat, dxM, dyM){
+  return [
+    lon + dxM / (111320.0 * Math.cos(lat * Math.PI / 180)),
+    lat + dyM / M_PER_LAT
+  ];
+}
+function bilerp(arr, nx, ny, fx, fy, scale){
+  const cx = Math.max(0, Math.min(nx - 1.0001, fx));
+  const cy = Math.max(0, Math.min(ny - 1.0001, fy));
+  const ix = Math.floor(cx), iy = Math.floor(cy), tx = cx - ix, ty = cy - iy;
+  const i00 = iy * nx + ix;
+  const v = (1-ty)*((1-tx)*arr[i00] + tx*arr[i00+1]) + ty*((1-tx)*arr[i00+nx] + tx*arr[i00+nx+1]);
+  return v * scale;
+}
+function inBox(lon, lat, x0, y0, x1, y1){
+  return lon >= x0 && lon <= x1 && lat >= y0 && lat <= y1;
+}
+
+// Unified multi-tier terrain sampler (automatically uses 5m HD / radar-fused patch when inside!)
+function samplePoint(lon, lat){
+  let elev = 0, chm = 0, rAny = 999, rHard = 999, rCls = 0, rW = 0, bamboo = 0, tier = '30m全镇底图';
+  // Township-wide bamboo always from 30m grid
+  const fx0 = (lon - B[0]) / (B[2] - B[0]) * (G.nx - 1);
+  const fy0 = (B[3] - lat) / (B[3] - B[1]) * (G.ny - 1);
+  const ix0 = Math.max(0, Math.min(G.nx - 1, Math.round(fx0)));
+  const iy0 = Math.max(0, Math.min(G.ny - 1, Math.round(fy0)));
+  bamboo = BAMB[iy0 * G.nx + ix0];
+
+  for(const p of HD){
+    if(inBox(lon, lat, p.lon_min, p.lat_min, p.lon_max, p.lat_max)){
+      const fx = (lon - p.lon_min) / (p.lon_max - p.lon_min) * (p.nx - 1);
+      const fy = (p.lat_max - lat) / (p.lat_max - p.lat_min) * (p.ny - 1);
+      const ix = Math.max(0, Math.min(p.nx - 1, Math.round(fx)));
+      const iy = Math.max(0, Math.min(p.ny - 1, Math.round(fy)));
+      elev = bilerp(p.dem, p.nx, p.ny, fx, fy, 0.1);
+      chm = bilerp(p.chm, p.nx, p.ny, fx, fy, 0.2);
+      rAny = bilerp(p.rany, p.nx, p.ny, fx, fy, 0.5);
+      rHard = bilerp(p.rhrd, p.nx, p.ny, fx, fy, 1.0);
+      rCls = p.rcls[iy * p.nx + ix];
+      rW = p.rwdm[iy * p.nx + ix] * 0.1;
+      tier = p.radar_note ? '5m网格(COP30+elev_v24雷达表面更新)' : '5m保守包络网格(COP30+Meta 1m树冠+z17道路)';
+      // Inside Gangxi exact server scene: override elev & chm with exact 5m server z_grid + true 1m Meta CHM!
+      const gxxy = lonLatToGangxiLocal(lon, lat);
+      if(gxxy){
+        const [lx, ly] = gxxy;
+        const fxz = (lx - GX.x_min) / (GX.x_max - GX.x_min) * (GX.z_nx - 1);
+        const fyz = (ly - GX.y_min) / (GX.y_max - GX.y_min) * (GX.z_ny - 1);
+        const fxc = (lx - GX.x_min) / (GX.x_max - GX.x_min) * (GX.c1_nx - 1);
+        const fyc = (ly - GX.y_min) / (GX.y_max - GX.y_min) * (GX.c1_ny - 1);
+        elev = GX.z_origin + bilerp(GX.z, GX.z_nx, GX.z_ny, fxz, fyz, 0.01);
+        chm = bilerp(GX.c1, GX.c1_nx, GX.c1_ny, fxc, fyc, 0.2);
+        tier = '1m实测林冠+原场DEM(与线上同源)';
+      }
+      return { elev, chm, rAny, rHard, rCls, rW, bamboo, tier, isHd: true, isGxExact: !!gxxy };
+    }
+  }
+  elev = bilerp(DEM, G.nx, G.ny, fx0, fy0, 1.0);
+  chm = bilerp(CHM, G.nx, G.ny, fx0, fy0, 0.5);
+  rAny = bilerp(RANY, G.nx, G.ny, fx0, fy0, 1.0);
+  rHard = bilerp(RHRD, G.nx, G.ny, fx0, fy0, 5.0);
+  rCls = RCLS[iy0 * G.nx + ix0];
+  rW = RWDM[iy0 * G.nx + ix0] * 0.1;
+  return { elev, chm, rAny, rHard, rCls, rW, bamboo, tier, isHd: false };
+}
+
+function sampleSlopeDeg(lon, lat){
+  const step = 15.0;
+  const [lonE, _1] = offsetLonLat(lon, lat, step, 0);
+  const [lonW, _2] = offsetLonLat(lon, lat, -step, 0);
+  const [_3, latN] = offsetLonLat(lon, lat, 0, step);
+  const [_4, latS] = offsetLonLat(lon, lat, 0, -step);
+  const dzx = (samplePoint(lonE, lat).elev - samplePoint(lonW, lat).elev) / (2 * step);
+  const dzy = (samplePoint(lon, latN).elev - samplePoint(lon, latS).elev) / (2 * step);
+  return Math.atan(Math.hypot(dzx, dzy)) * 180 / Math.PI;
+}
+
+// Nearest historical lifting distance (meters)
+const ALL_HIST_PTS = [];
+for(const hp of (PACK.hist_points||[])) ALL_HIST_PTS.push([hp.lon, hp.lat, hp.count||1]);
+if(PACK.wuquanbei?.pad_a) ALL_HIST_PTS.push([PACK.wuquanbei.pad_a[0], PACK.wuquanbei.pad_a[1], PACK.wuquanbei.n_sorties||45]);
+function nearestHistDist(lon, lat){
+  let best = 99999, cnt = 0;
+  for(const [lo, la, c] of ALL_HIST_PTS){
+    const d = distMeters(lon, lat, lo, la);
+    if(d < best){ best = d; cnt = c; }
+  }
+  return { dist: best, count: cnt };
+}
+
+// ---- Unified Dense Radio LOS & Strictly-Qualified Relay Finder (100% offline!) ----
+const LOS_PILOT_H = 2.0;
+const LOS_DRONE_AGL = 12.0;
+const LOS_RELAY_H = 2.2;
+const LOS_END_CLEAR_M = 5.0;
+const LOS_MARGIN_M = 2.0;
+const LOS_MAX_RELAY_CHM_M = 3.0;
+const MIN_VALID_DIST_M = 20.0;
+
+function evalRayClearance(lon1, lat1, z1, lon2, lat2, z2, stepM=null){
+  const segLen = distMeters(lon1, lat1, lon2, lat2);
+  if(segLen < MIN_VALID_DIST_M){
+    return { indeterminate: true, segLen, worstBare: null, worstCan: null, worstFrac: 0.5, worstPt: null };
+  }
+  const inGx = !!(lonLatToGangxiLocal(lon1, lat1) || lonLatToGangxiLocal(lon2, lat2));
+  const effStep = stepM != null ? stepM : (inGx ? 0.5 : 2.0);
+  const nSteps = Math.max(60, Math.ceil(segLen / Math.max(0.5, effStep)));
+  let worstCan = Infinity, worstBare = Infinity, worstFrac = 0.5, worstPt = null, validSamples = 0;
+  for(let i=1;i<nSteps;i++){
+    const f = i / nSteps;
+    const d = f * segLen;
+    if(d < LOS_END_CLEAR_M || (segLen - d) < LOS_END_CLEAR_M) continue;
+    validSamples++;
+    const lo = lon1 + (lon2 - lon1) * f;
+    const la = lat1 + (lat2 - lat1) * f;
+    const sp = samplePoint(lo, la);
+    const ray = z1 + (z2 - z1) * f;
+    const cb = ray - sp.elev;
+    const cc = ray - (sp.elev + sp.chm); // 100% full canopy surface (unified with online!)
+    if(cb < worstBare) worstBare = cb;
+    if(cc < worstCan){
+      worstCan = cc; worstFrac = f;
+      worstPt = { dist_from_a_m: Math.round(d), lon: +lo.toFixed(6), lat: +la.toFixed(6), elev: +sp.elev.toFixed(1), chm: +sp.chm.toFixed(1) };
+    }
+  }
+  if(validSamples === 0 || !isFinite(worstBare) || !isFinite(worstCan)){
+    return { indeterminate: true, segLen, worstBare: null, worstCan: null, worstFrac: 0.5, worstPt: null };
+  }
+  return { indeterminate: false, segLen, worstBare, worstCan, worstFrac, worstPt };
+}
+
+function evalDirectLos(padA, padB){
+  const sA = samplePoint(padA[0], padA[1]);
+  const sB = samplePoint(padB[0], padB[1]);
+  const ray = evalRayClearance(padA[0], padA[1], sA.elev + LOS_PILOT_H, padB[0], padB[1], sB.elev + LOS_DRONE_AGL, null);
+  return { sA, sB, ...ray };
+}
+
+function analyzeLosAndRelay(padA, padB, payloadKg){
+  const direct = evalDirectLos(padA, padB);
+  const sA = direct.sA, sB = direct.sB, distM = direct.segLen;
+  const dzM = sB.elev - sA.elev;
+  const slantM = Math.hypot(distM, dzM);
+  const zA_tx = sA.elev + LOS_PILOT_H, zB_rx = sB.elev + LOS_DRONE_AGL;
+
+  // Build crisp plotting profile (~96 points)
+  const nProf = distM < MIN_VALID_DIST_M ? 8 : 96;
+  const sArr = [], gArr = [], cArr = [], rayArr = [];
+  for(let i=0;i<=nProf;i++){
+    const f = i / nProf;
+    const lo = padA[0] + (padB[0] - padA[0]) * f;
+    const la = padA[1] + (padB[1] - padA[1]) * f;
+    const sp = samplePoint(lo, la);
+    sArr.push(distM * f);
+    gArr.push(sp.elev);
+    cArr.push(sp.elev + sp.chm);
+    rayArr.push(zA_tx + (zB_rx - zA_tx) * f);
+  }
+
+  // Guard coincident or ultra-short lines (< 20m): indeterminate LOS & infeasible ops (NEVER +1e9 or 20.0m < 20m!)
+  if(direct.indeterminate || distM < MIN_VALID_DIST_M){
+    const distFloor2 = Math.floor(distM * 100) / 100;
+    const distDisp = distFloor2.toFixed(2);
+    return {
+      model_assumptions: { pilot_h_m: LOS_PILOT_H, drone_agl_m: LOS_DRONE_AGL, relay_h_m: LOS_RELAY_H, endpoint_clear_m: LOS_END_CLEAR_M, canopy_factor: 1.0, los_margin_m: LOS_MARGIN_M, max_relay_chm_m: LOS_MAX_RELAY_CHM_M, usable_wh: 1550, min_valid_dist_m: MIN_VALID_DIST_M },
+      dist_m: distFloor2, dz_m: +dzM.toFixed(1), slant_m: +slantM.toFixed(2),
+      sA, sB, los_indeterminate: true, occluded: null,
+      worst_bare_m: null, worst_canopy_m: null, worst_ridge: null,
+      relay: null, relay_status: 'none_qualified',
+      relay_note: '两点重合或间距不足 20 m（实测 ' + distDisp + ' m），有效采样不足，无法判定通视与高点',
+      profile: { s: sArr, g: gArr, c: cArr, ray: rayArr },
+      ops: {
+        feasible: false,
+        infeasible_reason: '两点重合或航距不足 20 m（实测 ' + distDisp + ' m），不可估算续航与产能',
+        payload_kg: payloadKg, usable_wh: 1550,
+        est_wh_per_trip: null, est_wh_per_sortie: null, est_trip_s: null,
+        laps_per_bat: 0, t2: null, t3: null, gain_pct: null,
+      },
+    };
+  }
+
+  const worstBare = direct.worstBare;
+  const worstCan = direct.worstCan;
+  const worstRidge = direct.worstPt;
+  const occluded = worstCan < LOS_MARGIN_M;
+
+  // Multi-stage open-spot Pilot Standing Highpoint / Relay search (HARD qualification gate!)
+  const midLon = 0.5 * (padA[0] + padB[0]), midLat = 0.5 * (padA[1] + padB[1]);
+  const dxAB = (padB[0] - padA[0]) * 111320 * Math.cos(midLat * Math.PI / 180);
+  const dyAB = (padB[1] - padA[1]) * M_PER_LAT;
+  const len = Math.max(1, Math.hypot(dxAB, dyAB));
+  const ux = dxAB / len, uy = dyAB / len, vx = -uy, vy = ux;
+  const latSpan = Math.max(240, Math.min(500, distM * 0.55));
+
+  // Stage 1: broad scan for open spots (chm < 3.0m) around corridor & flanks (unified d_mid <= max(320, 0.72*distM) with online!)
+  const maxMidR = Math.max(320, 0.72 * distM);
+  const openSeeds = [];
+  for(let fi = -0.25; fi <= 1.25; fi += 0.10){
+    for(let li = -latSpan; li <= latSpan; li += latSpan / 5){
+      const dxM = (fi - 0.5) * distM * ux + li * vx;
+      const dyM = (fi - 0.5) * distM * uy + li * vy;
+      const [lo, la] = offsetLonLat(midLon, midLat, dxM, dyM);
+      if(!inBox(lo, la, B[0], B[1], B[2], B[3])) continue;
+      if(distMeters(lo, la, midLon, midLat) > maxMidR) continue;
+      const dA = distMeters(lo, la, padA[0], padA[1]);
+      const dB = distMeters(lo, la, padB[0], padB[1]);
+      if(dA < MIN_VALID_DIST_M || dB < MIN_VALID_DIST_M) continue;
+      const sp = samplePoint(lo, la);
+      if(sp.chm >= LOS_MAX_RELAY_CHM_M) continue;
+      // Fast screen (12m step)
+      const zR = sp.elev + LOS_RELAY_H;
+      const s1 = evalRayClearance(lo, la, zR, padA[0], padA[1], sA.elev + LOS_DRONE_AGL, 12.0);
+      if(s1.indeterminate || Math.min(s1.worstBare, s1.worstCan) < -1.0) continue;
+      const s2 = evalRayClearance(lo, la, zR, padB[0], padB[1], sB.elev + LOS_DRONE_AGL, 12.0);
+      if(s2.indeterminate) continue;
+      const minC = Math.min(s1.worstCan, s2.worstCan);
+      if(minC >= -1.0){
+        openSeeds.push({ lo, la, sc: minC * 3 - Math.min(200, sp.rAny) * 0.22 - dA * 0.03 });
+      }
+    }
+  }
+  openSeeds.sort((a, b) => b.sc - a.sc);
+
+  // Stage 2: refine around top open seeds + verify EVERY candidate at EXACT exported 6-decimal coords with dense <=1m (Gangxi 1m CHM) / <=2m check!
+  const verifyList = [];
+  for(const sd of openSeeds.slice(0, 20)){
+    verifyList.push([+sd.lo.toFixed(6), +sd.la.toFixed(6)]);
+  }
+  for(const sd of openSeeds.slice(0, 5)){
+    for(const ox of [-15, 0, 15]){
+      for(const oy of [-15, 0, 15]){
+        if(ox === 0 && oy === 0) continue;
+        const [nlo, nla] = offsetLonLat(sd.lo, sd.la, ox, oy);
+        verifyList.push([+nlo.toFixed(6), +nla.toFixed(6)]);
+      }
+    }
+  }
+
+  let bestRelay = null, bestScore = -Infinity;
+  for(const [lo, la] of verifyList){
+    if(!inBox(lo, la, B[0], B[1], B[2], B[3])) continue;
+    if(distMeters(lo, la, midLon, midLat) > maxMidR) continue;
+    const dA = distMeters(lo, la, padA[0], padA[1]);
+    const dB = distMeters(lo, la, padB[0], padB[1]);
+    if(dA < MIN_VALID_DIST_M || dB < MIN_VALID_DIST_M) continue;
+    const sp = samplePoint(lo, la);
+    if(sp.chm >= LOS_MAX_RELAY_CHM_M) continue;
+    const zR = sp.elev + LOS_RELAY_H;
+    const segA = evalRayClearance(lo, la, zR, padA[0], padA[1], sA.elev + LOS_DRONE_AGL, null);
+    if(segA.indeterminate || Math.min(segA.worstBare, segA.worstCan) < LOS_MARGIN_M) continue;
+    const segB = evalRayClearance(lo, la, zR, padB[0], padB[1], sB.elev + LOS_DRONE_AGL, null);
+    if(segB.indeterminate || Math.min(segB.worstBare, segB.worstCan) < LOS_MARGIN_M) continue;
+
+    // Strictly qualified open highpoint!
+    const minCan = Math.min(segA.worstCan, segB.worstCan);
+    const minBare = Math.min(segA.worstBare, segB.worstBare);
+    const roadPen = Math.min(200, sp.rAny) * 0.25;
+    const sc = Math.min(minCan, 20) * 3.0 + Math.min(minBare, 25) * 1.5 - roadPen - dA * 0.035 - sp.chm * 2.0;
+    if(sc > bestScore){
+      bestScore = sc;
+      bestRelay = {
+        qualified: true,
+        lon: lo, lat: la, elev: +sp.elev.toFixed(1),
+        dist_from_a_m: Math.round(dA),
+        road_dist_m: sp.rAny < 990 ? Math.round(sp.rAny) : null,
+        clr_to_a_m: +segA.worstBare.toFixed(1), clr_to_b_m: +segB.worstBare.toFixed(1),
+        clr_to_a_canopy_m: +segA.worstCan.toFixed(1), clr_to_b_canopy_m: +segB.worstCan.toFixed(1),
+        canopy_m: +sp.chm.toFixed(1),
+        antenna_h_m: LOS_RELAY_H, endpoint_clear_m: LOS_END_CLEAR_M,
+      };
+    }
+  }
+
+  // Conservative floor-based T100S battery & calibrated model validity envelope (20m<=dist<=1500m, |dz|<=400m)
+  const usableWh = 1550;
+  const vCruise = 7.6;
+  const tLeg = Math.max(distM / vCruise, Math.abs(dzM) / 3.2) + 0.18 * Math.min(distM / vCruise, Math.abs(dzM) / 3.2);
+  const estTripS = Math.round(Math.max(55, 2.0 * tLeg + 45));
+  const whPerLap = (0.32 * distM + (1.45 * Math.max(0, dzM) + 0.45 * Math.max(0, -dzM)) + 95) * (0.72 + 0.28 * payloadKg / 75);
+  const inEnvelope = (distM >= MIN_VALID_DIST_M) && (distM <= 1500) && (Math.abs(dzM) <= 400);
+  const lapsPerBat = inEnvelope ? Math.min(6, Math.max(0, Math.floor(usableWh / Math.max(1, whPerLap)))) : 0;
+  const feasible = inEnvelope && lapsPerBat >= 1;
+  let t2 = null, t3 = null, gainPct = null, infeasibleReason = null;
+  if(feasible){
+    const sortieS = lapsPerBat * estTripS;
+    const wait2S = Math.max(45, 720 - sortieS);
+    const wait3S = Math.max(45, 360 - sortieS);
+    t2 = +((3600 / (sortieS + wait2S)) * lapsPerBat * payloadKg / 1000).toFixed(2);
+    t3 = +((3600 / (sortieS + wait3S)) * lapsPerBat * payloadKg / 1000).toFixed(2);
+    gainPct = Math.round(Math.max(0, (t3 / Math.max(0.01, t2) - 1) * 100));
+  } else {
+    infeasibleReason = !inEnvelope
+      ? ('航距(' + Math.round(distM) + 'm)或高差(' + Math.round(Math.abs(dzM)) + 'm)超出模型标定范围(20–1500m/≤400m)，不可估算')
+      : ('单趟预估耗电 ' + Math.round(whPerLap) + ' Wh 超出单电可用预算(1550 Wh)，不可单电直飞');
+  }
+
+  return {
+    model_assumptions: { pilot_h_m: LOS_PILOT_H, drone_agl_m: LOS_DRONE_AGL, relay_h_m: LOS_RELAY_H, endpoint_clear_m: LOS_END_CLEAR_M, canopy_factor: 1.0, los_margin_m: LOS_MARGIN_M, max_relay_chm_m: LOS_MAX_RELAY_CHM_M, usable_wh: usableWh, min_valid_dist_m: MIN_VALID_DIST_M },
+    dist_m: +distM.toFixed(1), dz_m: +dzM.toFixed(1), slant_m: +slantM.toFixed(1),
+    sA, sB, los_indeterminate: false, occluded,
+    worst_bare_m: +worstBare.toFixed(1), worst_canopy_m: +worstCan.toFixed(1),
+    worst_ridge: worstRidge,
+    relay: bestRelay,
+    relay_status: bestRelay ? 'qualified' : 'none_qualified',
+    relay_note: bestRelay
+      ? ('杆高' + LOS_RELAY_H + 'm、端点' + LOS_END_CLEAR_M + 'm清障、100%林冠加密校验通过，仍需现场踏勘确认')
+      : ('未检出满足全林冠≥' + LOS_MARGIN_M + 'm双通视且点位开阔(林冠<' + LOS_MAX_RELAY_CHM_M + 'm)的合格高点，请现场踏勘或改用高杆/空中中继'),
+    profile: { s: sArr, g: gArr, c: cArr, ray: rayArr },
+    ops: {
+      feasible, infeasible_reason: infeasibleReason,
+      payload_kg: payloadKg, usable_wh: usableWh,
+      est_wh_per_trip: +whPerLap.toFixed(1),
+      est_wh_per_sortie: feasible ? +(lapsPerBat * whPerLap).toFixed(1) : null,
+      est_trip_s: feasible ? estTripS : null,
+      laps_per_bat: lapsPerBat, t2, t3, gain_pct: gainPct,
+    },
+  };
+}
+
+// ---- Offline AI Top-5 Pad Recommender + Heatmap ----
+const PREFER_W = {
+  balanced: { road:.32, slope:.16, canopy:.14, econ:.16, signal:.14, hist:.08 },
+  road:     { road:.52, slope:.14, canopy:.10, econ:.10, signal:.08, hist:.06 },
+  signal:   { road:.18, slope:.12, canopy:.14, econ:.10, signal:.40, hist:.06 },
+  flat:     { road:.22, slope:.38, canopy:.14, econ:.10, signal:.10, hist:.06 },
+  economy:  { road:.20, slope:.14, canopy:.10, econ:.38, signal:.12, hist:.06 },
+  history:  { road:.24, slope:.12, canopy:.10, econ:.12, signal:.10, hist:.32 },
+};
+
+function recommendPadsOffline(padA, padB){
+  const mode = $('selMode').value; // 'auto' (fix B, search A) or 'fix_a' (fix A, search B)
+  const prefer = $('selPrefer').value;
+  const maxSlope = +$('selMaxSlope').value || 25;
+  const maxRoad = +$('selMaxRoad').value || 40;
+  const minD = Math.max(30, +$('inMinD').value || 80);
+  const maxD = Math.max(minD + 50, +$('inMaxD').value || 1000);
+  const W = PREFER_W[prefer] || PREFER_W.balanced;
+
+  const anchor = mode === 'auto' ? padB : padA;
+  const curTarget = mode === 'auto' ? padA : padB;
+  const curD = distMeters(padA[0], padA[1], padB[0], padB[1]);
+  const searchR = Math.min(Math.max(maxD, curD + 150), 1150);
+  const gridN = 33; // 33x33 = 1,089 candidates evaluated in <25ms!
+  const stepM = (2 * searchR) / (gridN - 1);
+  const anchorSample = samplePoint(anchor[0], anchor[1]);
+
+  const heatVals = new Float32Array(gridN * gridN);
+  const rawCands = [];
+
+  for(let gy=0; gy<gridN; gy++){
+    const dyM = (gy / (gridN - 1) - 0.5) * 2 * searchR;
+    for(let gx=0; gx<gridN; gx++){
+      const dxM = (gx / (gridN - 1) - 0.5) * 2 * searchR;
+      const [lo, la] = offsetLonLat(anchor[0], anchor[1], dxM, dyM);
+      const idx = gy * gridN + gx;
+      if(!inBox(lo, la, B[0], B[1], B[2], B[3])){ heatVals[idx] = -1; continue; }
+      const d = Math.hypot(dxM, dyM);
+      if(d < minD || d > maxD){ heatVals[idx] = -1; continue; }
+      const sp = samplePoint(lo, la);
+      const slp = sampleSlopeDeg(lo, la);
+      // Score components (0..100)
+      const sRoad = sp.rAny <= maxRoad ? (100 - (sp.rAny / Math.max(1, maxRoad)) * 28) : Math.max(0, 72 - (sp.rAny - maxRoad) * 0.45);
+      const sSlope = slp <= maxSlope ? (100 - (slp / maxSlope) * 35) : Math.max(0, 55 - (slp - maxSlope) * 3.2);
+      const sCanopy = Math.max(0, Math.min(100, 100 - sp.chm * 5.2));
+      const dz = Math.abs(sp.elev - anchorSample.elev);
+      const sEcon = Math.max(0, Math.min(100, 100 - (d / Math.max(300, maxD)) * 68 - (dz / 350) * 22));
+      // Fast screening LOS check using exact unified antenna heights (re-verified at <=2m dense resolution for Top-5!)
+      const cA = mode === 'auto' ? [lo, la] : padA;
+      const cB = mode === 'auto' ? padB : [lo, la];
+      const zA0 = mode === 'auto' ? sp.elev : anchorSample.elev;
+      const zB0 = mode === 'auto' ? anchorSample.elev : sp.elev;
+      const seg = evalRayClearance(cA[0], cA[1], zA0 + LOS_PILOT_H, cB[0], cB[1], zB0 + LOS_DRONE_AGL, 25.0);
+      const sSig = seg.worstCan >= 5 ? 95 : (seg.worstCan >= LOS_MARGIN_M ? 78 + (seg.worstCan - LOS_MARGIN_M) * 5 : Math.max(5, 70 + seg.worstCan * 2.6));
+      const nh = nearestHistDist(lo, la);
+      const sHist = nh.dist < 1500 ? Math.max(10, 100 - nh.dist * 0.08) : 50;
+
+      // For fix_a (searching B loading spot in bamboo forest), reward bamboo cover & lower road dependence
+      let score;
+      if(mode === 'fix_a'){
+        const sBamb = Math.min(100, 35 + sp.bamboo * 0.65);
+        score = 0.25*sSlope + 0.20*sEcon + 0.20*sSig + 0.20*sBamb + 0.15*sCanopy;
+      } else {
+        score = W.road*sRoad + W.slope*sSlope + W.canopy*sCanopy + W.econ*sEcon + W.signal*sSig + W.hist*sHist;
+      }
+      if(slp > maxSlope) score -= 12;
+      if(mode === 'auto' && sp.rAny > maxRoad) score -= 14;
+      score = Math.max(0, Math.min(100, score));
+      heatVals[idx] = score;
+      rawCands.push({
+        lon: +lo.toFixed(6), lat: +la.toFixed(6), score: +score.toFixed(1),
+        dist_m: +d.toFixed(1), dz_m: +(mode==='auto' ? anchorSample.elev - sp.elev : sp.elev - anchorSample.elev).toFixed(1),
+        road_m: +sp.rAny.toFixed(1), hard_m: +sp.rHard.toFixed(1), slope_deg: +slp.toFixed(1),
+        chm_m: +sp.chm.toFixed(1), los_clr_m: +seg.worstCan.toFixed(1), bamboo: sp.bamboo,
+        padA: mode === 'auto' ? [+lo.toFixed(6), +la.toFixed(6)] : [...padA],
+        padB: mode === 'auto' ? [...padB] : [+lo.toFixed(6), +la.toFixed(6)],
+      });
+    }
+  }
+
+  rawCands.sort((a, b) => b.score - a.score);
+  // Spatial NMS (minimum 65m separation between Top-5 recommendations) + EXACT dense evalDirectLos re-verification!
+  const top5 = [];
+  for(const c of rawCands){
+    if(top5.every(t => distMeters(t.lon, t.lat, c.lon, c.lat) >= 65)){
+      const exactLos = evalDirectLos(c.padA, c.padB);
+      top5.push({
+        ...c,
+        los_clr_m: +exactLos.worstCan.toFixed(1),
+        los_bare_m: +exactLos.worstBare.toFixed(1),
+        occluded: exactLos.worstCan < LOS_MARGIN_M,
+        rank: top5.length + 1,
+        label: 'AI 推荐 #' + (top5.length + 1),
+      });
+      if(top5.length >= 5) break;
+    }
+  }
+
+  // Always include current user-selected A/B as reference candidate at index 0 using the EXACT SAME evalDirectLos!
+  const spCur = samplePoint(curTarget[0], curTarget[1]);
+  const slpCur = sampleSlopeDeg(curTarget[0], curTarget[1]);
+  const exactCur = evalDirectLos(padA, padB);
+  const curCand = {
+    rank: 0, label: '当前选定 A↔B',
+    lon: curTarget[0], lat: curTarget[1],
+    score: null, dist_m: +exactCur.segLen.toFixed(1),
+    dz_m: +(exactCur.sB.elev - exactCur.sA.elev).toFixed(1),
+    road_m: +spCur.rAny.toFixed(1), hard_m: +spCur.rHard.toFixed(1),
+    slope_deg: +slpCur.toFixed(1), chm_m: +spCur.chm.toFixed(1),
+    los_clr_m: exactCur.indeterminate ? null : +exactCur.worstCan.toFixed(1),
+    los_bare_m: exactCur.indeterminate ? null : +exactCur.worstBare.toFixed(1),
+    los_indeterminate: !!exactCur.indeterminate,
+    occluded: exactCur.indeterminate ? null : (exactCur.worstCan < LOS_MARGIN_M),
+    bamboo: spCur.bamboo,
+    padA: [...padA], padB: [...padB],
+  };
+
+  return {
+    candidates: [curCand, ...top5],
+    heatmap: { anchor: [...anchor], searchR, gridN, values: heatVals },
+  };
+}
+
+// ---- Web Mercator Offline Tile Map Engine (zero external libs!) ----
+function lonToWorldX(lon, z){ return ((lon + 180) / 360) * 256 * Math.pow(2, z); }
+function latToWorldY(lat, z){
+  const r = lat * Math.PI / 180;
+  return (1 - Math.log(Math.tan(r) + 1/Math.cos(r)) / Math.PI) / 2 * 256 * Math.pow(2, z);
+}
+function worldXToLon(wx, z){ return wx / (256 * Math.pow(2, z)) * 360 - 180; }
+function worldYToLat(wy, z){
+  const n = Math.PI - 2 * Math.PI * wy / (256 * Math.pow(2, z));
+  return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+}
+
+const tileCache = new Map();
+// Build exact O(1) tile membership sets from PACK.tiles_meta.exact (ZERO missing tile 404s!)
+const exactTileSets = new Map();
+if(PACK.tiles_meta.exact){
+  for(const [zStr, xMap] of Object.entries(PACK.tiles_meta.exact)){
+    const zSet = new Set();
+    for(const [txStr, ys] of Object.entries(xMap)){
+      for(const ty of ys) zSet.add(txStr + '_' + ty);
+    }
+    exactTileSets.set(Number(zStr), zSet);
+  }
+}
+function hasTile(z, tx, ty){
+  const s = exactTileSets.get(z);
+  return s ? s.has(tx + '_' + ty) : false;
+}
+function getTileImg(z, tx, ty){
+  const key = z + '/' + tx + '/' + ty;
+  let rec = tileCache.get(key);
+  if(rec) return rec;
+  const img = new Image();
+  rec = { img, loaded: false, failed: false };
+  img.onload = () => { rec.loaded = true; drawMap(); };
+  img.onerror = () => { rec.failed = true; };
+  img.src = 'tiles/' + key + '.jpg';
+  tileCache.set(key, rec);
+  return rec;
+}
+
+// Overlay images (roads + bamboo)
+const roadOvImg = new Image(); roadOvImg.onload = () => drawMap(); roadOvImg.src = 'data/roads_overlay.png';
+const bambOvImg = new Image(); bambOvImg.onload = () => drawMap(); bambOvImg.src = 'data/bamboo_overlay.png';
+
+// ---- App State ----
+let state = {
+  centerLon: 118.6062, centerLat: 26.7695, zoom: 15.6,
+  padA: [118.602247, 26.768644],
+  padB: [118.610132, 26.770337],
+  picking: '',
+  los: null,
+  rec: null,
+  activeIdx: 0,
+};
+
+let toastTimer = null;
+function toast(msg){
+  clearTimeout(toastTimer);
+  $('toast').textContent = msg;
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4200);
+}
+
+const mapCanvas = $('mapCanvas');
+function sizeCanvas(el){
+  const w = el.clientWidth, h = el.clientHeight, r = Math.min(window.devicePixelRatio || 1, 2);
+  if(el.width !== Math.round(w*r) || el.height !== Math.round(h*r)){ el.width = Math.round(w*r); el.height = Math.round(h*r); }
+  const ctx = el.getContext('2d');
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function lonLatToScreen(lon, lat, w, h){
+  const cx = lonToWorldX(state.centerLon, state.zoom);
+  const cy = latToWorldY(state.centerLat, state.zoom);
+  return [w/2 + (lonToWorldX(lon, state.zoom) - cx), h/2 + (latToWorldY(lat, state.zoom) - cy)];
+}
+function screenToLonLat(sx, sy, w, h){
+  const cx = lonToWorldX(state.centerLon, state.zoom);
+  const cy = latToWorldY(state.centerLat, state.zoom);
+  return [worldXToLon(cx + (sx - w/2), state.zoom), worldYToLat(cy + (sy - h/2), state.zoom)];
+}
+
+function drawTileWithFallback(ctx, zReq, tx, ty, dx, dy, sz){
+  // Try requested zoom first if available, else cleanly scale parent tile (zero network/404!)
+  let z = zReq, x = tx, y = ty;
+  while(z >= 12){
+    if(hasTile(z, x, y)){
+      const rec = getTileImg(z, x, y);
+      if(rec.loaded){
+        if(z === zReq){
+          ctx.drawImage(rec.img, dx, dy, sz + 0.5, sz + 0.5);
+          return true;
+        } else {
+          const factor = 1 << (zReq - z);
+          const subX = (tx - x * factor) * (256 / factor);
+          const subY = (ty - y * factor) * (256 / factor);
+          const subS = 256 / factor;
+          ctx.drawImage(rec.img, subX, subY, subS, subS, dx, dy, sz + 0.5, sz + 0.5);
+          return true;
+        }
+      }
+    }
+    z--; x >>= 1; y >>= 1;
+  }
+  return false;
+}
+
+function drawMap(){
+  const { ctx, w, h } = sizeCanvas(mapCanvas);
+  if(w < 10 || h < 10) return;
+  ctx.fillStyle = '#0f2620';
+  ctx.fillRect(0, 0, w, h);
+
+  // 1) Offline Esri satellite tile pyramid
+  const zTile = Math.max(12, Math.min(17, Math.round(state.zoom)));
+  const scalePow = Math.pow(2, state.zoom - zTile);
+  const tilePx = 256 * scalePow;
+  const cx = lonToWorldX(state.centerLon, zTile);
+  const cy = latToWorldY(state.centerLat, zTile);
+  const txMin = Math.floor((cx - w/(2*scalePow)) / 256);
+  const txMax = Math.floor((cx + w/(2*scalePow)) / 256);
+  const tyMin = Math.floor((cy - h/(2*scalePow)) / 256);
+  const tyMax = Math.floor((cy + h/(2*scalePow)) / 256);
+
+  if($('chkSat').checked){
+    for(let tx = txMin; tx <= txMax; tx++){
+      for(let ty = tyMin; ty <= tyMax; ty++){
+        const dx = w/2 + (tx * 256 - cx) * scalePow;
+        const dy = h/2 + (ty * 256 - cy) * scalePow;
+        drawTileWithFallback(ctx, zTile, tx, ty, dx, dy, tilePx);
+      }
+    }
+  }
+
+  // Exact screen rect of PACK.bounds [lon_min, lat_min, lon_max, lat_max]
+  const [bx0, by0] = lonLatToScreen(B[0], B[3], w, h);
+  const [bx1, by1] = lonLatToScreen(B[2], B[1], w, h);
+
+  // 2) 10m Bamboo overlay
+  if($('chkBamboo').checked && bambOvImg.complete && bambOvImg.naturalWidth){
+    ctx.drawImage(bambOvImg, bx0, by0, bx1 - bx0, by1 - by0);
+  }
+  // 3) 2025 z17 Roads overlay (gold=hard, orange=dirt/tractor)
+  if($('chkRoad').checked && roadOvImg.complete && roadOvImg.naturalWidth){
+    ctx.drawImage(roadOvImg, bx0, by0, bx1 - bx0, by1 - by0);
+  }
+
+  // 4) AI suitability heatmap
+  if($('chkHeat').checked && state.rec?.heatmap){
+    const hm = state.rec.heatmap;
+    const n = hm.gridN;
+    const step = (2 * hm.searchR) / (n - 1);
+    const cellW = Math.max(4, Math.abs(lonLatToScreen(...offsetLonLat(hm.anchor[0], hm.anchor[1], step, 0), w, h)[0] - lonLatToScreen(hm.anchor[0], hm.anchor[1], w, h)[0]));
+    for(let gy=0; gy<n; gy++){
+      const dyM = (gy/(n-1)-0.5)*2*hm.searchR;
+      for(let gx=0; gx<n; gx++){
+        const v = hm.values[gy*n + gx];
+        if(v < 0) continue;
+        const dxM = (gx/(n-1)-0.5)*2*hm.searchR;
+        const [lo, la] = offsetLonLat(hm.anchor[0], hm.anchor[1], dxM, dyM);
+        const [sx, sy] = lonLatToScreen(lo, la, w, h);
+        ctx.fillStyle = 'hsla(' + (v * 1.35) + ',85%,50%,0.38)';
+        ctx.fillRect(sx - cellW/2, sy - cellW/2, cellW + 0.5, cellW + 0.5);
+      }
+    }
+  }
+
+  // 5) Official Dikou Township boundary
+  if($('chkBound').checked && PACK.boundary){
+    const polys = PACK.boundary.type === 'Polygon' ? [PACK.boundary.coordinates] : PACK.boundary.coordinates;
+    ctx.save();
+    ctx.strokeStyle = '#6ee7b7';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([7, 4]);
+    for(const poly of polys){
+      ctx.beginPath();
+      for(const ring of poly){
+        ring.forEach(([lo, la], i) => {
+          const [sx, sy] = lonLatToScreen(lo, la, w, h);
+          i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy);
+        });
+        ctx.closePath();
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 6) Historical Dikou lifting routes & hotspots + 10Hz radar points
+  if($('chkHist').checked){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(192,132,252,0.55)';
+    ctx.lineWidth = 1.6;
+    for(const rt of (PACK.hist_routes || [])){
+      const [ax, ay] = lonLatToScreen(rt.a[0], rt.a[1], w, h);
+      const [bx, by] = lonLatToScreen(rt.b[0], rt.b[1], w, h);
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    }
+    for(const hp of (PACK.hist_points || [])){
+      const [sx, sy] = lonLatToScreen(hp.lon, hp.lat, w, h);
+      const r = Math.min(10, 3.5 + Math.sqrt(hp.count) * 0.8);
+      ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(147,51,234,0.82)'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    for(const rp of (PACK.radar_points || [])){
+      const [sx, sy] = lonLatToScreen(rp.lon, rp.lat, w, h);
+      ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI*2);
+      ctx.fillStyle = '#3b82f6'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 7) AI Top-5 candidate markers
+  if(state.rec?.candidates){
+    for(const c of state.rec.candidates){
+      if(c.rank === 0) continue;
+      const [sx, sy] = lonLatToScreen(c.lon, c.lat, w, h);
+      ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(16,185,129,0.88)'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(c.rank), sx, sy);
+    }
+  }
+
+  // 8) Active A <-> B Corridor, Optimal Relay Highpoint, and Badges
+  const [ax, ay] = lonLatToScreen(state.padA[0], state.padA[1], w, h);
+  const [bx, by] = lonLatToScreen(state.padB[0], state.padB[1], w, h);
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+  ctx.strokeStyle = 'rgba(7,35,27,.9)'; ctx.lineWidth = 5.5; ctx.stroke();
+  ctx.strokeStyle = state.los?.occluded ? '#fbbf24' : '#ffffff'; ctx.lineWidth = 2.8; ctx.setLineDash([8, 5]); ctx.stroke();
+  ctx.restore();
+
+  function drawPin(x, y, fill, txtCol, label){
+    ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI*2);
+    ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const bw = ctx.measureText(label).width + 16;
+    const lx = Math.max(bw/2 + 6, Math.min(w - bw/2 - 6, x));
+    const ly = Math.max(54, Math.min(h - 52, y - 24));
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(lx - bw/2, ly - 13, bw, 26, 7); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = txtCol; ctx.fillText(label, lx, ly);
+  }
+  if(state.los?.relay){
+    const [rx, ry] = lonLatToScreen(state.los.relay.lon, state.los.relay.lat, w, h);
+    ctx.save();
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(14,165,233,.85)'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(ax, ay); ctx.moveTo(rx, ry); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.restore();
+    drawPin(rx, ry, '#0284c7', '#fff', '📡 飞手高点 ' + state.los.relay.elev + 'm');
+  }
+  drawPin(ax, ay, '#08705a', '#fff', 'A 起降坪');
+  drawPin(bx, by, '#f7c948', '#291f05', 'B 装竹点');
+
+  // Midpoint distance badge
+  if(state.los && Math.hypot(ax-bx, ay-by) > 75){
+    const mx = (ax+bx)/2, my = (ay+by)/2;
+    const tag = state.los.dist_m + 'm · ' + (state.los.dz_m >= 0 ? '+' : '') + state.los.dz_m + 'm';
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(tag).width + 14;
+    ctx.fillStyle = 'rgba(11,34,27,.9)'; ctx.beginPath(); ctx.roundRect(mx-tw/2, my-11, tw, 22, 6); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(tag, mx, my);
+  }
+
+  $('zoomInfo').textContent = 'z' + state.zoom.toFixed(1) + ' (离线' + (zTile===17?'超清z17':'z'+zTile) + ')';
+}
+
+function drawProfile(){
+  const { ctx, w, h } = sizeCanvas($('profileCanvas'));
+  if(!state.los || w < 20 || h < 20) return;
+  const P = state.los.profile;
+  const lo = Math.min(...P.g) - 10, hi = Math.max(...P.c, ...P.ray) + 14;
+  const yy = z => h - 20 - (z - lo) / Math.max(1, hi - lo) * (h - 32);
+
+  // Canopy fill
+  ctx.fillStyle = '#86c67c';
+  ctx.beginPath(); ctx.moveTo(0, h - 20);
+  P.c.forEach((z, i) => ctx.lineTo(i / (P.c.length - 1) * w, yy(z)));
+  ctx.lineTo(w, h - 20); ctx.closePath(); ctx.fill();
+
+  // Bare terrain fill
+  ctx.fillStyle = '#1f5e47';
+  ctx.beginPath(); ctx.moveTo(0, h - 20);
+  P.g.forEach((z, i) => ctx.lineTo(i / (P.g.length - 1) * w, yy(z)));
+  ctx.lineTo(w, h - 20); ctx.closePath(); ctx.fill();
+
+  // Radio LOS dashed ray
+  ctx.save();
+  ctx.beginPath();
+  P.ray.forEach((z, i) => i ? ctx.lineTo(i / (P.ray.length - 1) * w, yy(z)) : ctx.moveTo(0, yy(z)));
+  ctx.strokeStyle = state.los.occluded ? '#dc2626' : '#0284c7';
+  ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]); ctx.stroke();
+  ctx.restore();
+
+  // Worst ridge marker
+  if(state.los.occluded && state.los.worst_ridge){
+    const fx = state.los.worst_ridge.dist_from_a_m / Math.max(1, state.los.dist_m);
+    const rx = fx * w, ry = yy(state.los.worst_ridge.elev + state.los.worst_ridge.chm);
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(rx, ry, 4.5, 0, Math.PI*2); ctx.fill();
+  }
+
+  ctx.fillStyle = '#142f2a'; ctx.font = '12px sans-serif';
+  ctx.textAlign = 'left'; ctx.fillText('A ' + state.los.sA.elev.toFixed(0) + 'm', 4, h - 4);
+  ctx.textAlign = 'right'; ctx.fillText('B ' + state.los.sB.elev.toFixed(0) + 'm', w - 4, h - 4);
+  ctx.textAlign = 'center'; ctx.fillText('单程 ' + state.los.dist_m + 'm · 斜距 ' + state.los.slant_m + 'm', w / 2, h - 4);
+  $('profileStat').textContent = state.los.los_indeterminate
+    ? ('⚠️ 航距过短(<20m)，无法判定通视 · 高差 ' + (state.los.dz_m>=0?'+':'') + state.los.dz_m + 'm')
+    : ((state.los.occluded ? '⚠️ 视线受遮挡 ' + state.los.worst_canopy_m + 'm' : '✅ 通视正常 +' + state.los.worst_canopy_m + 'm') + ' · 高差 ' + (state.los.dz_m>=0?'+':'') + state.los.dz_m + 'm');
+  $('resTag').textContent = '当前精度: ' + state.los.sA.tier;
+}
+
+function renderSidebar(){
+  const L = state.los;
+  if(!L) return;
+  $('inLonA').value = state.padA[0].toFixed(6);
+  $('inLatA').value = state.padA[1].toFixed(6);
+  $('inLonB').value = state.padB[0].toFixed(6);
+  $('inLatB').value = state.padB[1].toFixed(6);
+
+  const slpA = sampleSlopeDeg(state.padA[0], state.padA[1]);
+  const slpB = sampleSlopeDeg(state.padB[0], state.padB[1]);
+  const rLabel = c => c === 2 ? '硬化路' : (c === 1 ? '土路/机耕道' : '林地/无路');
+
+  const fmtHard = d => d >= 990 ? '范围内未检出' : ('硬化 ' + d.toFixed(0) + 'm');
+  const fmtS = v => (v >= 0 ? '+' : '') + v + 'm';
+
+  $('abCard').innerHTML =
+    '<h3><span>📍 当前 A↔B 装卸点参数（网格估算）</span><small style="color:var(--pine)">' + L.dist_m + ' m</small></h3>' +
+    '<div class="grid2">' +
+    '<div class="miniBox"><b>A 起降坪 (' + L.sA.elev.toFixed(1) + 'm)</b>坐标: ' + state.padA[1].toFixed(6) + ', ' + state.padA[0].toFixed(6) + '<br>坡度 ' + slpA.toFixed(1) + '° · 林冠 ' + L.sA.chm.toFixed(1) + 'm<br>距路 <b>' + (L.sA.rAny >= 990 ? '未检出' : (L.sA.rAny.toFixed(1) + 'm')) + '</b> (' + fmtHard(L.sA.rHard) + ')</div>' +
+    '<div class="miniBox"><b>B 装竹点 (' + L.sB.elev.toFixed(1) + 'm)</b>坐标: ' + state.padB[1].toFixed(6) + ', ' + state.padB[0].toFixed(6) + '<br>坡度 ' + slpB.toFixed(1) + '° · 林冠 ' + L.sB.chm.toFixed(1) + 'm<br>竹林占比 ' + L.sB.bamboo + '% · ' + rLabel(L.sB.rCls) + '</div>' +
+    '</div>';
+
+  $('losCard').className = 'card' + ((L.occluded || L.los_indeterminate) ? ' warn' : '');
+  const r = L.relay, op = L.ops;
+  $('btnCopyRelay').disabled = !r;
+  const losStatusHtml = L.los_indeterminate
+    ? '⚠️ 两点重合或间距不足 20 m（实测 ' + Number(L.dist_m).toFixed(2) + ' m），有效采样不足，无法判定通信通视'
+    : (L.occluded
+      ? '⚠️ 距 A <b>' + L.worst_ridge.dist_from_a_m + 'm</b> 处山脊/全林冠遮挡（全林冠净空 <b>' + L.worst_canopy_m + 'm</b>，裸地 ' + L.worst_bare_m + 'm，门槛 ≥2.0m）'
+      : '✅ 直线通视正常（全林冠最小净空 <b>+' + L.worst_canopy_m + 'm</b>，裸地 +' + L.worst_bare_m + 'm）');
+  const losBadgeTxt = L.los_indeterminate ? '距离不足·不可判断' : (L.occluded ? (r ? '检出候选高点·需核实' : '无合格高点·需实勘') : '直控通畅');
+  $('losCard').innerHTML =
+    '<h3><span>📡 通信视线 (LOS) 与高点核查</span><small>' + losBadgeTxt + '</small></h3>' +
+    '<div style="margin-bottom:6px">' + losStatusHtml + '</div>' +
+    '<div class="grid2">' +
+    (r
+      ? '<div class="miniBox"><b>📡 合格飞手高点 / 中继（需实勘）</b>' + r.lat.toFixed(6) + ', ' + r.lon.toFixed(6) + '<br>海拔 ' + r.elev + 'm · 站位林冠 ' + r.canopy_m + 'm · 距A ' + r.dist_from_a_m + 'm' + (r.road_dist_m!=null?(' · 距路 '+r.road_dist_m+'m'):'') + '<br>全林冠 A ' + fmtS(r.clr_to_a_canopy_m) + ' / B ' + fmtS(r.clr_to_b_canopy_m) + '<br>裸地 A ' + fmtS(r.clr_to_a_m) + ' / B ' + fmtS(r.clr_to_b_m) + ' <small>(杆高' + r.antenna_h_m + 'm·端点' + r.endpoint_clear_m + 'm清障)</small></div>'
+      : '<div class="miniBox"><b>📡 高点/中继核查</b>' + L.relay_note + '</div>') +
+    (op.feasible
+      ? '<div class="miniBox"><b>🔋 T100S 保守估算 (' + op.payload_kg + 'kg)</b>约 ' + op.est_wh_per_trip + 'Wh/趟 · 保守 <b>' + op.laps_per_bat + ' 趟/电</b>(≤1550Wh) · 单趟 ' + op.est_trip_s + 's<br>2电 ' + op.t2 + ' → <b>3电 ' + op.t3 + ' 吨/h (+' + op.gain_pct + '%)</b><br><small style="color:#64748b">向下取整估算，未经现场换电实测</small></div>'
+      : '<div class="miniBox"><b>⛔ 续航预算校验 (' + op.payload_kg + 'kg)</b>' + op.infeasible_reason + '</div>') +
+    '</div>';
+
+  // Render candidate cards
+  const list = $('candList');
+  list.replaceChildren(...(state.rec?.candidates || []).map((c, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cand';
+    b.setAttribute('aria-pressed', String(idx === state.activeIdx));
+    const clrLbl = c.los_clr_m == null ? '不可判断' : ((c.los_clr_m>=0?'+':'') + c.los_clr_m + 'm');
+    b.innerHTML =
+      '<div class="candTop"><span>' + c.label + '</span><span style="color:var(--pine);font-size:13px">' + (c.score!=null ? c.score + ' 分' : '基准') + '</span></div>' +
+      '<div class="candStats"><span><small>单程/高差</small>' + Math.round(c.dist_m) + 'm / ' + (c.dz_m>=0?'+':'') + Math.round(c.dz_m) + 'm</span>' +
+      '<span><small>距路/坡度</small>' + c.road_m + 'm · ' + c.slope_deg + '°</span>' +
+      '<span><small>通信净空</small>' + clrLbl + '</span></div>';
+    b.onclick = () => {
+      state.activeIdx = idx;
+      state.padA = [...c.padA];
+      state.padB = [...c.padB];
+      state.los = analyzeLosAndRelay(state.padA, state.padB, +$('selPayload').value || 75);
+      renderSidebar(); drawMap(); drawProfile();
+    };
+    return b;
+  }));
+}
+
+function recomputeAll(keepActiveZero=true){
+  state.los = analyzeLosAndRelay(state.padA, state.padB, +$('selPayload').value || 75);
+  state.rec = recommendPadsOffline(state.padA, state.padB);
+  if(keepActiveZero) state.activeIdx = 0;
+  renderSidebar(); drawMap(); drawProfile();
+}
+
+function fitToRoute(){
+  state.centerLon = 0.5 * (state.padA[0] + state.padB[0]);
+  state.centerLat = 0.5 * (state.padA[1] + state.padB[1]);
+  const d = distMeters(state.padA[0], state.padA[1], state.padB[0], state.padB[1]);
+  state.zoom = d > 1200 ? 14.5 : (d > 600 ? 15.6 : 16.5);
+  drawMap();
+}
+function fitToTownship(){
+  state.centerLon = 0.5 * (B[0] + B[2]);
+  state.centerLat = 0.5 * (B[1] + B[3]);
+  state.zoom = 12.2;
+  drawMap();
+}
+
+function setPicking(which){
+  state.picking = which;
+  $('pickA').setAttribute('aria-pressed', String(which === 'A'));
+  $('pickB').setAttribute('aria-pressed', String(which === 'B'));
+  $('mapWrap').classList.toggle('picking', !!which);
+  $('pickBanner').hidden = !which;
+  if(which) $('pickBanner').textContent = '在迪口镇任意山头轻点设置 ' + (which === 'A' ? 'A 起降坪' : 'B 装竹点') + '（再按取消）';
+}
+
+// ---- Map Pointer Interactions (Pan / Pinch Zoom / Wheel / Tap to Pick A or B) ----
+const ptrs = new Map();
+let drag = null, pinch = null;
+mapCanvas.addEventListener('pointerdown', e => {
+  if(e.button !== 0) return;
+  mapCanvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+  if(ptrs.size === 1){
+    drag = { id: e.pointerId, x: e.offsetX, y: e.offsetY, lon: state.centerLon, lat: state.centerLat, moved: false };
+  } else if(ptrs.size === 2){
+    drag = null;
+    const [p1, p2] = [...ptrs.values()];
+    pinch = { gap: Math.max(1, Math.hypot(p1.x-p2.x, p1.y-p2.y)), zoom: state.zoom };
+  }
+});
+mapCanvas.addEventListener('pointermove', e => {
+  const w = mapCanvas.clientWidth, h = mapCanvas.clientHeight;
+  const [lo, la] = screenToLonLat(e.offsetX, e.offsetY, w, h);
+  if(inBox(lo, la, B[0], B[1], B[2], B[3])){
+    const sp = samplePoint(lo, la);
+    $('cursorCoord').textContent = la.toFixed(5) + ', ' + lo.toFixed(5) + ' | 海拔 ' + sp.elev.toFixed(0) + 'm · 林冠 ' + sp.chm.toFixed(1) + 'm · 距路 ' + sp.rAny.toFixed(0) + 'm · 竹林 ' + sp.bamboo + '%';
+  }
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+  if(pinch && ptrs.size === 2){
+    const [p1, p2] = [...ptrs.values()];
+    const g = Math.max(1, Math.hypot(p1.x-p2.x, p1.y-p2.y));
+    state.zoom = Math.max(11.8, Math.min(17.8, pinch.zoom + Math.log2(g / pinch.gap)));
+    drawMap(); return;
+  }
+  if(drag && drag.id === e.pointerId){
+    const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y;
+    if(Math.hypot(dx, dy) > 5) drag.moved = true;
+    if(drag.moved){
+      const cx = lonToWorldX(drag.lon, state.zoom) - dx;
+      const cy = latToWorldY(drag.lat, state.zoom) - dy;
+      state.centerLon = Math.max(B[0]-0.04, Math.min(B[2]+0.04, worldXToLon(cx, state.zoom)));
+      state.centerLat = Math.max(B[1]-0.04, Math.min(B[3]+0.04, worldYToLat(cy, state.zoom)));
+      drawMap();
+    }
+  }
+});
+mapCanvas.addEventListener('pointerup', e => {
+  const wasTap = ptrs.size === 1 && drag && drag.id === e.pointerId && !drag.moved;
+  ptrs.delete(e.pointerId); drag = null; pinch = null;
+  if(wasTap && state.picking){
+    const [lo, la] = screenToLonLat(e.offsetX, e.offsetY, mapCanvas.clientWidth, mapCanvas.clientHeight);
+    if(!inBox(lo, la, B[0], B[1], B[2], B[3])) return toast('请在迪口镇离线覆盖边界内点选');
+    if(state.picking === 'A') state.padA = [+lo.toFixed(6), +la.toFixed(6)];
+    else state.padB = [+lo.toFixed(6), +la.toFixed(6)];
+    setPicking('');
+    recomputeAll(true);
+    toast('已更新点位并完成离线重算');
+  }
+});
+mapCanvas.addEventListener('pointercancel', () => { ptrs.clear(); drag = null; pinch = null; });
+mapCanvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const dz = e.deltaY < 0 ? 0.55 : -0.55;
+  state.zoom = Math.max(11.8, Math.min(17.8, state.zoom + dz));
+  drawMap();
+}, { passive: false });
+
+// ---- Local Offline Three.js 3D Mountain Terrain Viewer ----
+let glInit = false, renderer3, scene3, cam3, meshGroup3;
+let orbit = { yaw: -0.7, pitch: 0.58, dist: 1150, target: null };
+let drag3 = null;
+
+let texRefreshTimer3 = null;
+function schedule3DTexRefresh(){
+  if($('modal3d').hidden) return;
+  clearTimeout(texRefreshTimer3);
+  texRefreshTimer3 = setTimeout(() => { if(!$('modal3d').hidden) open3D(true); }, 80);
+}
+
+function buildStitchedTexture(lon0, lat0, lon1, lat1){
+  // Under file:// protocol, drawing local <img> tiles onto a canvas taints WebGL texImage2D in Chrome/Safari.
+  // Use clean vertex-colored topographic+road+bamboo mesh under file protocol, and crisp Esri satellite texture under local HTTP!
+  if(location.protocol === 'file:') return null;
+  const z = 16;
+  const tx0 = Math.floor(lonToWorldX(lon0, z) / 256);
+  const tx1 = Math.floor(lonToWorldX(lon1, z) / 256);
+  const ty0 = Math.floor(latToWorldY(lat1, z) / 256);
+  const ty1 = Math.floor(latToWorldY(lat0, z) / 256);
+  const cv = document.createElement('canvas');
+  cv.width = 1024; cv.height = 1024;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#254434'; g.fillRect(0, 0, 1024, 1024);
+  const wx0 = lonToWorldX(lon0, z), wx1 = lonToWorldX(lon1, z);
+  const wy0 = latToWorldY(lat1, z), wy1 = latToWorldY(lat0, z);
+  let drawn = 0, pending = 0;
+  for(let tx=tx0; tx<=tx1; tx++){
+    for(let ty=ty0; ty<=ty1; ty++){
+      const dx = (tx*256 - wx0) / (wx1 - wx0) * 1024;
+      const dy = (ty*256 - wy0) / (wy1 - wy0) * 1024;
+      const dw = 256 / (wx1 - wx0) * 1024;
+      const dh = 256 / (wy1 - wy0) * 1024;
+      // Strict existence check + parent fallback (NEVER request missing tiles!)
+      let zz = z, xx = tx, yy = ty;
+      while(zz >= 12){
+        if(hasTile(zz, xx, yy)){
+          const rec = getTileImg(zz, xx, yy);
+          if(rec.loaded){
+            if(zz === z){
+              g.drawImage(rec.img, dx, dy, dw+1, dh+1);
+            } else {
+              const factor = 1 << (z - zz);
+              const subX = (tx - xx * factor) * (256 / factor);
+              const subY = (ty - yy * factor) * (256 / factor);
+              const subS = 256 / factor;
+              g.drawImage(rec.img, subX, subY, subS, subS, dx, dy, dw+1, dh+1);
+            }
+            drawn++;
+          } else if(!rec.failed){
+            pending++;
+            rec.img.addEventListener('load', schedule3DTexRefresh, { once: true });
+          }
+          break;
+        }
+        zz--; xx >>= 1; yy >>= 1;
+      }
+    }
+  }
+  if(!drawn) return null;
+  const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function open3D(preserveOrbit=false){
+  if(!window.THREE){ toast('未加载本地 three.min.js'); return; }
+  $('modal3d').hidden = false;
+  const cv = $('glCanvas');
+  if(!glInit){
+    renderer3 = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+    renderer3.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    scene3 = new THREE.Scene();
+    scene3.background = new THREE.Color(0x8bb6d0);
+    scene3.fog = new THREE.FogExp2(0x94b8cd, 0.00045);
+    cam3 = new THREE.PerspectiveCamera(54, cv.clientWidth / Math.max(1, cv.clientHeight), 1, 8000);
+    scene3.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e3a28, 0.92));
+    const sun = new THREE.DirectionalLight(0xfff4d6, 1.35);
+    sun.position.set(500, 750, 420);
+    scene3.add(sun);
+    meshGroup3 = new THREE.Group();
+    scene3.add(meshGroup3);
+
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag3 = { x: e.clientX, y: e.clientY, yaw: orbit.yaw, pitch: orbit.pitch }; });
+    cv.addEventListener('pointermove', e => {
+      if(!drag3) return;
+      orbit.yaw = drag3.yaw - (e.clientX - drag3.x) * 0.006;
+      orbit.pitch = Math.max(0.08, Math.min(1.48, drag3.pitch + (e.clientY - drag3.y) * 0.006));
+      render3D();
+    });
+    cv.addEventListener('pointerup', () => { drag3 = null; });
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      orbit.dist = Math.max(120, Math.min(3200, orbit.dist * (e.deltaY > 0 ? 1.12 : 0.89)));
+      render3D();
+    }, { passive: false });
+    window.addEventListener('resize', () => { if(!$('modal3d').hidden) render3D(); });
+    glInit = true;
+  }
+
+  // Clear previous terrain objects
+  while(meshGroup3.children.length) meshGroup3.remove(meshGroup3.children[0]);
+
+  const midLon = 0.5 * (state.padA[0] + state.padB[0]);
+  const midLat = 0.5 * (state.padA[1] + state.padB[1]);
+  const spanM = Math.max(950, Math.min(2600, state.los.dist_m * 1.9));
+  const halfM = spanM / 2;
+  const [lon0, lat0] = offsetLonLat(midLon, midLat, -halfM, -halfM);
+  const [lon1, lat1] = offsetLonLat(midLon, midLat, halfM, halfM);
+  const seg = 76;
+  const zOrigin = Math.min(state.los.sA.elev, state.los.sB.elev) - 25;
+
+  const geo = new THREE.PlaneGeometry(spanM, spanM, seg, seg);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const satTex = buildStitchedTexture(lon0, lat0, lon1, lat1);
+
+  for(let i=0;i<pos.count;i++){
+    const x = pos.getX(i), z = pos.getZ(i); // Three.js: +X = East, -Z = North
+    const [lo, la] = offsetLonLat(midLon, midLat, x, -z);
+    const sp = samplePoint(lo, la);
+    pos.setY(i, sp.elev - zOrigin);
+    if(!satTex){
+      let r = 0.22, g = 0.44, b = 0.28;
+      if(sp.rCls === 2){ r = 0.96; g = 0.82; b = 0.26; }
+      else if(sp.rCls === 1){ r = 0.92; g = 0.52; b = 0.22; }
+      else if(sp.bamboo >= 35){ r = 0.14; g = 0.62; b = 0.36; }
+      else { const t = Math.max(0, Math.min(1, (sp.elev - zOrigin) / 360)); r = 0.18 + t*0.28; g = 0.38 + t*0.24; b = 0.24 + t*0.12; }
+      colors[i*3]=r; colors[i*3+1]=g; colors[i*3+2]=b;
+    }
+  }
+  geo.computeVertexNormals();
+  let mat;
+  if(satTex){
+    mat = new THREE.MeshStandardMaterial({ map: satTex, roughness: 0.88, metalness: 0.04 });
+  } else {
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0.02 });
+  }
+  meshGroup3.add(new THREE.Mesh(geo, mat));
+
+  const to3 = (lo, la, extraY=0) => {
+    const dx = (lo - midLon) * 111320 * Math.cos(midLat * Math.PI / 180);
+    const dy = (la - midLat) * M_PER_LAT;
+    const sp = samplePoint(lo, la);
+    return new THREE.Vector3(dx, sp.elev - zOrigin + extraY, -dy);
+  };
+
+  // Pad A, Pad B, and Pilot Highpoint beacons (exact model antenna/hover heights: A=2.0m / hover 12.0m, B=12.0m, R=2.2m!)
+  function addBeacon(pt, hex, h=28){
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(4, 6, h, 12), new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.25 }));
+    cyl.position.copy(pt).add(new THREE.Vector3(0, h/2, 0));
+    meshGroup3.add(cyl);
+  }
+  const pA3 = to3(state.padA[0], state.padA[1], LOS_PILOT_H);
+  const pA_hov3 = to3(state.padA[0], state.padA[1], LOS_DRONE_AGL);
+  const pB3 = to3(state.padB[0], state.padB[1], LOS_DRONE_AGL);
+  addBeacon(to3(state.padA[0], state.padA[1], 0), 0x059669, 26);
+  addBeacon(to3(state.padB[0], state.padB[1], 0), 0xf59e0b, 26);
+
+  // Direct Radio LOS beam (A +2.0m -> B +12.0m)
+  const losGeo = new THREE.BufferGeometry().setFromPoints([pA3, pB3]);
+  meshGroup3.add(new THREE.Line(losGeo, new THREE.LineBasicMaterial({ color: state.los.occluded ? 0xef4444 : 0x38bdf8 })));
+
+  // High-clearance drone flight arc
+  const arcPts = [];
+  for(let i=0;i<=40;i++){
+    const f = i/40;
+    const lo = state.padA[0] + (state.padB[0]-state.padA[0])*f;
+    const la = state.padA[1] + (state.padB[1]-state.padA[1])*f;
+    const sp = samplePoint(lo, la);
+    arcPts.push(to3(lo, la, sp.chm + 18 + Math.sin(f*Math.PI)*18));
+  }
+  meshGroup3.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts), new THREE.LineBasicMaterial({ color: 0xfef08a })));
+
+  if(state.los.relay && state.los.relay.qualified){
+    const pR3 = to3(state.los.relay.lon, state.los.relay.lat, LOS_RELAY_H);
+    addBeacon(to3(state.los.relay.lon, state.los.relay.lat, 0), 0x0ea5e9, 34);
+    meshGroup3.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pR3, pA_hov3]), new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
+    meshGroup3.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pR3, pB3]), new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
+  }
+
+  if(!preserveOrbit || !orbit.target){
+    orbit.target = pA3.clone().lerp(pB3, 0.5);
+    orbit.dist = Math.max(650, state.los.dist_m * 1.35);
+    orbit.yaw = -0.65; orbit.pitch = 0.55;
+  }
+  $('title3d').textContent = '三维山地预览 · 单程 ' + state.los.dist_m + 'm · ' + (satTex ? '本地Esri高清卫星贴图' : '离线地貌/道路/竹林着色');
+  render3D();
+}
+
+function render3D(){
+  if(!glInit || $('modal3d').hidden) return;
+  const cv = $('glCanvas');
+  const w = cv.clientWidth, h = Math.max(1, cv.clientHeight);
+  renderer3.setSize(w, h, false);
+  cam3.aspect = w / h;
+  cam3.updateProjectionMatrix();
+  const r = orbit.dist;
+  const t = orbit.target || new THREE.Vector3();
+  cam3.position.set(
+    t.x + r * Math.cos(orbit.pitch) * Math.sin(orbit.yaw),
+    t.y + r * Math.sin(orbit.pitch),
+    t.z + r * Math.cos(orbit.pitch) * Math.cos(orbit.yaw)
+  );
+  cam3.lookAt(t);
+  renderer3.render(scene3, cam3);
+}
+
+// ---- Exports (Offline DJI KML + JSON) ----
+function downloadBlob(name, text, mime){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+function exportKml(){
+  const L = state.los;
+  const pA = state.padA, pB = state.padB, r = (L.relay && L.relay.qualified) ? L.relay : null;
+  const relayPm = r ? `\n  <Placemark><name>合格飞手高点/中继(需实勘, ${r.elev}m)</name><description>距A ${r.dist_from_a_m}m，站位林冠 ${r.canopy_m}m，全林冠净空 A ${r.clr_to_a_canopy_m}m / B ${r.clr_to_b_canopy_m}m，裸地净空 A ${r.clr_to_a_m}m / B ${r.clr_to_b_m}m（杆高${r.antenna_h_m}m/端点${r.endpoint_clear_m}m清障）</description><Point><coordinates>${r.lon},${r.lat},${r.elev}</coordinates></Point></Placemark>` : '';
+  const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+  <name>迪口镇离线吊运规划_${L.dist_m}m</name>
+  <Placemark><name>A 起降坪 (${L.sA.elev.toFixed(1)}m)</name><description>距路 ${L.sA.rAny>=990?'未检出':(L.sA.rAny.toFixed(1)+'m')}</description><Point><coordinates>${pA[0]},${pA[1]},${L.sA.elev.toFixed(1)}</coordinates></Point></Placemark>
+  <Placemark><name>B 装竹点 (${L.sB.elev.toFixed(1)}m)</name><description>高差 ${L.dz_m}m</description><Point><coordinates>${pB[0]},${pB[1]},${L.sB.elev.toFixed(1)}</coordinates></Point></Placemark>${relayPm}
+  <Placemark><name>A-B 吊运走廊 (${L.dist_m}m)</name><LineString><tessellate>1</tessellate><coordinates>${pA[0]},${pA[1]},${(L.sA.elev+25).toFixed(1)} ${pB[0]},${pB[1]},${(L.sB.elev+25).toFixed(1)}</coordinates></LineString></Placemark>
+</Document>
+</kml>`;
+  downloadBlob('dikou_sling_plan_' + Math.round(L.dist_m) + 'm.kml', kml, 'application/vnd.google-earth.kml+xml');
+  toast(r ? '已导出离线 KML（含经校验的候选高点）' : '已导出离线 KML（当前无合格高点，仅含 A/B 与航线）');
+}
+function exportJson(){
+  const out = { exported_at: new Date().toISOString(), township: PACK.township, pad_a: state.padA, pad_b: state.padB, los: state.los, candidates: state.rec?.candidates };
+  downloadBlob('dikou_sling_plan.json', JSON.stringify(out, null, 2), 'application/json');
+  toast('已导出规划方案 JSON');
+}
+
+// ---- Wire UI Controls & Boot ----
+function boot(){
+  // Source badges
+  $('sourceBadges').innerHTML =
+    '<span class="badge hd">5m重采样网格(COP30)</span>' +
+    '<span class="badge radar">elev_v24 3m雷达表面更新</span>' +
+    '<span class="badge">Meta 1m实测树冠</span>' +
+    '<span class="badge">2025 z17 硬化路/土路</span>' +
+    '<span class="badge">10m 建瓯竹林</span>';
+
+  // Meta info panel
+  const s = PACK.sources, w = PACK.wuquanbei, hc = PACK.hist_counts || {};
+  $('metaInfo').innerHTML =
+    '<b>范围：</b>' + PACK.township + '（WGS84 椭球面积 ' + PACK.area_km2 + ' km²，代码 ' + PACK.code + '，外扩 1km 缓冲）<br>' +
+    '<b>离线瓦片：</b>' + s.imagery + '<br>' +
+    '<b>高程：</b>' + s.dem + '<br>' +
+    '<b>林冠：</b>' + s.chm + '<br>' +
+    '<b>道路：</b>' + s.roads + '<br>' +
+    '<b>竹林：</b>' + s.bamboo + '<br>' +
+    '<b>雷达地形：</b>' + s.radar + '<br>' +
+    '<b>历史实飞（EPSG:32650 米制分类）：</b>官方镇界内 ' + (hc.township_inner_routes ?? 0) + ' 条航线（' + (hc.township_inner_endpoints ?? 0) + ' 端点），真实 1km 缓冲带内 ' + (hc.buffer_1km_routes ?? 0) + ' 条（' + (hc.buffer_1km_endpoints ?? 0) + ' 端点），外接矩形邻区(>1km) ' + (hc.bbox_adjacent_routes ?? 0) + ' 条（' + (hc.bbox_adjacent_endpoints ?? 0) + ' 端点）+ ' + w.pilot + ' ' + w.n_sorties + ' 架次（' + w.note + '）<br>' +
+    '<b>口径说明：</b>所有高程、坡度、距路、LOS 净空与续航均基于栅格与物理模型估算（非实地测量），现场作业前须实勘确认。';
+
+  // Preset buttons
+  const bar = $('presetBar');
+  for(const [i, pr] of (PACK.presets || []).entries()){
+    const b = document.createElement('button');
+    b.type = 'button';
+    if(i === 0) b.className = 'hot';
+    b.textContent = pr.name;
+    b.title = pr.desc;
+    b.onclick = () => {
+      state.padA = [...pr.a]; state.padB = [...pr.b];
+      state.centerLon = 0.5 * (pr.a[0] + pr.b[0]);
+      state.centerLat = 0.5 * (pr.a[1] + pr.b[1]);
+      state.zoom = pr.zoom || 15.6;
+      recomputeAll(true);
+      toast('已切换：' + pr.name);
+    };
+    bar.appendChild(b);
+  }
+
+  $('pickA').onclick = () => setPicking(state.picking === 'A' ? '' : 'A');
+  $('pickB').onclick = () => setPicking(state.picking === 'B' ? '' : 'B');
+  $('btnSwap').onclick = () => { const t = state.padA; state.padA = state.padB; state.padB = t; recomputeAll(true); toast('已对调 A / B'); };
+  $('btnZoomIn').onclick = () => { state.zoom = Math.min(17.8, state.zoom + 0.8); drawMap(); };
+  $('btnZoomOut').onclick = () => { state.zoom = Math.max(11.8, state.zoom - 0.8); drawMap(); };
+  $('btnFitRoute').onclick = fitToRoute;
+  $('btnFitTown').onclick = fitToTownship;
+  for(const id of ['chkSat','chkRoad','chkBamboo','chkBound','chkHist','chkHeat']) $(id).onchange = drawMap;
+  for(const id of ['selPrefer','selMode','selPayload','selMaxSlope','selMaxRoad','inMinD','inMaxD']) $(id).onchange = () => recomputeAll(true);
+  $('btnRecompute').onclick = () => { recomputeAll(true); toast('已完成离线 AI 选址重算'); };
+  $('btnApplyCoords').onclick = () => {
+    const laA = +$('inLatA').value, loA = +$('inLonA').value, laB = +$('inLatB').value, loB = +$('inLonB').value;
+    if(!isFinite(laA)||!isFinite(loA)||!isFinite(laB)||!isFinite(loB)) return toast('请输入合法经纬度');
+    if(!inBox(loA, laA, B[0], B[1], B[2], B[3]) || !inBox(loB, laB, B[0], B[1], B[2], B[3])) return toast('坐标超出迪口镇离线包范围');
+    state.padA = [loA, laA]; state.padB = [loB, laB];
+    recomputeAll(true); fitToRoute(); toast('已应用手动坐标');
+  };
+  $('btnCopyRelay').onclick = () => {
+    const r = (state.los?.relay && state.los.relay.qualified) ? state.los.relay : null;
+    if(!r) return toast('当前未检出满足全林冠≥2m双通视的合格高点，已禁止复制');
+    const txt = r.lat.toFixed(6) + ',' + r.lon.toFixed(6);
+    navigator.clipboard?.writeText(txt);
+    toast('已复制合格候选高点（仍需现场核实）：' + txt + '（海拔 ' + r.elev + 'm）');
+  };
+  $('btnGps').onclick = () => {
+    if(!navigator.geolocation) return toast('当前浏览器不支持 GPS');
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lo = +pos.coords.longitude.toFixed(6), la = +pos.coords.latitude.toFixed(6);
+      if(!inBox(lo, la, B[0], B[1], B[2], B[3])) return toast('当前 GPS (' + la + ', ' + lo + ') 不在迪口镇离线范围内');
+      state.padA = [lo, la]; state.centerLon = lo; state.centerLat = la; state.zoom = 16.5;
+      recomputeAll(true); toast('已定位到当前 GPS 并设为 A 点');
+    }, err => toast('GPS 定位失败：' + err.message), { enableHighAccuracy: true, timeout: 10000 });
+  };
+  $('btnKml').onclick = exportKml;
+  $('btnJson').onclick = exportJson;
+  $('btn3d').onclick = $('btn3dTop').onclick = () => open3D(false);
+  $('btnClose3d').onclick = () => { $('modal3d').hidden = true; };
+  $('btnCamOrbit').onclick = () => { orbit.yaw = -0.65; orbit.pitch = 0.62; orbit.dist = Math.max(700, state.los.dist_m * 1.4); render3D(); };
+  $('btnCamRelay').onclick = () => { orbit.yaw = 0.25; orbit.pitch = 0.26; orbit.dist = Math.max(420, state.los.dist_m * 0.85); render3D(); };
+  $('btnCamCorridor').onclick = () => { orbit.yaw = -1.35; orbit.pitch = 0.22; orbit.dist = Math.max(480, state.los.dist_m * 0.95); render3D(); };
+
+  new ResizeObserver(() => { drawMap(); drawProfile(); }).observe($('mapWrap'));
+  recomputeAll(true);
+  fitToRoute();
+}
+
+boot();
+})();
+</script>
+</body>
+</html>

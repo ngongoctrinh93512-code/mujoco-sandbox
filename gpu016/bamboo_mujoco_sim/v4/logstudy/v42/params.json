@@ -1,0 +1,16 @@
+{
+  "T100": {
+    "cruise_clearance_m": 34.186496091626594,
+    "hook_dwell_s": 9.28774999996519,
+    "release_dwell_s": 8.28774999996519,
+    "up_cap": 4.1,
+    "down_cap": 4.0
+  },
+  "T100S": {
+    "cruise_clearance_m": 35.0,
+    "hook_dwell_s": 16.447124999970097,
+    "release_dwell_s": 15.447124999970097,
+    "up_cap": 4.05,
+    "down_cap": 4.0
+  }
+}

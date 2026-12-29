@@ -1,0 +1,14 @@
+{
+  "source": "Stage 1 held-out validation set (15 future dates, 0 overlap with Gate 4)",
+  "n_val": 1072,
+  "mae_m": 2.218,
+  "bias_mean_m": 0.805,
+  "std_m": 3.215,
+  "q80_under_m": 2.735,
+  "q85_under_m": 3.372,
+  "q90_under_m": 4.68,
+  "q95_under_m": 7.004,
+  "q975_under_m": 8.858,
+  "abs_q90_m": 5.603,
+  "abs_q95_m": 7.444
+}

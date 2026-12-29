@@ -1,0 +1,98 @@
+header{gap:12px;padding:0 22px;height:60px}
+.brand{letter-spacing:-.4px;font-size:19px}
+.brand svg{background:#06634f;border-radius:10px;width:34px;height:34px;padding:6px}
+.tabs button{white-space:nowrap;min-height:36px}
+#stagePlan{grid-template-columns:minmax(0,1fr) 398px}
+#planLeft{background:#edf2ef;min-width:0}
+#sceneSelect,#planToolbar .btn{min-width:0;height:42px}
+#mapBox{background:#142922;min-height:0;box-shadow:0 6px 20px #14372b13}
+#mapLayers label{font-weight:500}#mapLayers{padding:12px;gap:9px}
+#planCanvas{touch-action:none}
+#planPanel{gap:12px;padding:16px}
+#planAside,.form-grid>*{min-width:0}.field select{font-size:13px}
+#planFooter{padding:14px 16px}#planFooter button{font-size:16px!important;min-height:48px!important}
+#planPanel .card{border-color:#dce6e1;padding:15px;background:#fff}
+#planPanel .card:first-child{background:#edf6f0}
+#planPanel .card h3{font-size:15px;margin-bottom:12px}
+#scCfWrap{line-height:1.7}
+#scCfWrap strong{color:#135942;font-size:14px}
+.reading{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:10px 0}
+.reading span{display:flex;justify-content:space-between;gap:3px;border-bottom:1px solid #dde9e3;padding:3px 0}
+.reading b{color:#123e34}
+#mapLegend{gap:10px;right:auto;pointer-events:none}
+#zoom{position:absolute;left:12px;top:12px;display:flex;gap:3px}
+#zoom button,#layerToggle{border:1px solid #ffffff38;color:white;background:#142922ea;font-size:21px;width:36px;height:36px;border-radius:9px}
+#layerToggle{display:none}
+#loading,#notice{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#eef9ef;background:#0c2421ef;border:1px solid #ffffff30;border-radius:14px;padding:15px 22px;max-width:90%;width:max-content;z-index:6;box-shadow:0 8px 30px #0a161733;text-align:center}
+#notice button,#loading button{border:0;border-radius:7px;padding:6px 10px;background:#8ef6ca;color:#14382d;margin-left:10px}
+#refNote{color:#cfebdf;font-size:11px;line-height:1.6}
+#stageCockpit #rcLeft .slider-row input:disabled{opacity:.37}
+#rcHorizon{pointer-events:none}#stageCockpit #rcLeft .slider-row,#rcLeft .slider-row input{min-width:0}
+#stageCockpit .dpad button{touch-action:none}
+#stageCockpit #rcBottom button:disabled{opacity:.92}
+#stageCockpit #rcLeft #hudSceneName{font-size:12px!important}
+#hudSceneName{line-height:1.7}
+#stageBench .bench-card{min-width:0}
+#stageBench .bench-grid{grid-template-columns:minmax(0,1fr)}
+#stageBench .ledger-row{color:var(--ink);flex-wrap:wrap;gap:5px}
+button:disabled{cursor:default;opacity:.55}
+@media(max-width:990px){.brand .badge,.status-pill{display:none}#stagePlan{grid-template-columns:minmax(0,1fr) 355px}#mapLegend{max-width:calc(100% - 24px)}}
+@media(max-width:780px){
+ header{padding:0 9px;gap:5px;justify-content:space-between}.tabs{gap:1px}.tabs button{padding:0 9px;font-size:13px}.brand{gap:6px;font-size:14px}
+ #stagePlan{display:block;height:calc(100dvh - 60px);overflow:auto}
+ #planLeft{height:clamp(306px,51dvh,520px);padding:10px;gap:8px}
+ #planToolbar{gap:6px}#planToolbar .btn{padding:0 10px}#sceneSelect{font-size:13px}
+ #planAside{display:contents}#planPanel{display:grid;grid-template-columns:minmax(0,1fr);padding:0 10px 10px;gap:8px;overflow:visible}
+ #planFooter{position:sticky;bottom:0;z-index:5;box-shadow:0 -3px 16px #10252111;padding:9px 12px max(9px,env(safe-area-inset-bottom))}
+ #planPanel .card{padding:11px}
+ #layerToggle{display:block;position:absolute;top:10px;right:10px;font-size:13px;width:55px}
+ #mapLayers{display:none;top:52px}#mapLayers.show{display:flex}#mapLegend{font-size:10px;gap:6px;padding:6px;bottom:7px;left:7px}
+ #stageBench{padding:10px}.bench-card{padding:12px}
+ #stageCockpit #rcLeft #refNote{font-size:10px}
+}
+@media(max-width:560px){.brand span{display:none}header .tabs{flex:1}.tabs button{flex:1;padding:0 4px}#scDate{display:none}}
+@media(max-width:365px){.kpi{padding:6px}.kpi small{font-size:10px}.kpi b{font-size:14px}}
+#navMap{position:absolute;right:var(--rc-gap);bottom:calc(var(--rc-keys) + 24px);width:clamp(128px,12vw,188px);height:auto;z-index:4;border-radius:12px;background:#0e2522d9;border:1px solid #d5ffea66;box-shadow:0 4px 18px #12282533;pointer-events:none}
+#navMap[hidden]{display:none}
+#stageCockpit #rcRight{min-width:0}
+#stageCockpit #rcRight .ledger-row{min-height:0}
+.tele-item b{font-variant-numeric:tabular-nums}
+#stageCockpit #rcTop .rc-telemetry{min-width:0}
+#stageCockpit #rcTop .rc-telemetry b{white-space:nowrap}
+#stageCockpit #rcBottom .gate-btn{font-weight:600}
+#stageCockpit #rcLeft #refNote{line-height:1.4}
+@media(min-width:781px){#stageCockpit .rc-telemetry{overflow-x:auto}}
+@media(max-width:780px) and (min-height:541px){
+#navMap{bottom:calc(var(--rc-keys) + var(--rc-tray) + var(--rc-floor) + 7px);width:78px;right:7px;border-radius:9px}
+#stageCockpit #rcTop .rc-telemetry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 7px;align-items:center;height:100%;overflow:visible}
+#stageCockpit #rcTop .tele-item{display:flex;flex-direction:column;align-items:center;line-height:1.3;min-width:0}
+#stageCockpit #rcTop .tele-item small{font-size:10px}
+#stageCockpit #rcTop .tele-item b{font-size:12px;letter-spacing:0}
+#stageCockpit{--rc-top:126px}
+#stageCockpit #rcTop{grid-template-rows:38px 73px}
+#stageCockpit #rcHorizon{left:50%;font-size:10px}
+#stageCockpit #rcLeft #refNote{order:8}
+#stageCockpit #rcLeft>div:first-child{line-height:1.2}
+#stageCockpit #rcLeft .slider-row input[type=range]{height:18px}
+}
+@media(max-width:660px) and (min-height:541px){
+ #stageCockpit{--rc-top:158px}
+ #stageCockpit #rcTop{grid-template-rows:36px 36px 72px}
+}
+@media(max-height:720px){#navMap{display:none}}
+@media(max-width:400px){#mapLegend{bottom:6px;gap:4px;padding:5px;font-size:9px}.leg-dot{width:7px;height:7px}}
+#stageCockpit #rcHorizon{backdrop-filter:blur(6px)}
+#stageCockpit #rcRight .alert-chip{line-height:1.45}
+#stageCockpit #rcTop .tele-item small{white-space:nowrap}
+#stageCockpit:not(.isManual) #rcLeft .slider-row:has(#slDisc),#stageCockpit:not(.isManual) #rcLeft .slider-row:has(#slAuger),#stageCockpit:not(.isManual) #rcLeft>div:last-child{display:none}
+#stageCockpit #progress31{position:absolute;bottom:calc(var(--rc-floor) + 75px);left:50%;transform:translateX(-50%);width:min(330px,38%);background:#0c211fed;color:white;z-index:4;font-size:12px;padding:7px 12px;border-radius:10px;pointer-events:none}
+#progress31>div{background:#ffffff30;height:4px;border-radius:4px;margin-top:5px}
+#progress31 i{display:block;background:#79ecca;height:100%;border-radius:4px}
+@media(max-height:550px){#stageCockpit #progress31{display:none}}
+@media(max-width:780px) and (min-height:541px){
+#stageCockpit:not(.isManual){--rc-keys:56px}
+#stageCockpit:not(.isManual) #progress31{bottom:calc(var(--rc-tray) + var(--rc-keys) + var(--rc-floor) + 5px);width:51%;padding:5px 8px;font-size:11px}
+#stageCockpit #rcLeft #refNote{display:none}
+#stageCockpit:not(.isManual) #rcLeft #refNote{display:block;order:0}
+#stageCockpit #rcLeft{display:flex;flex-direction:column}
+}

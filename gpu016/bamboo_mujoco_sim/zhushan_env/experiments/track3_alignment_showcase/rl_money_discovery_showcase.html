@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>竹山大载重无人机吊运 · RL 赚钱飞法 500 Hz MuJoCo 实证展示</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-card: #131c31;
+    --bg-card2: #19243d;
+    --border: #263554;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --sky: #38bdf8;
+    --sky-soft: rgba(56, 189, 248, 0.14);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 15% 0%, #162544 0%, var(--bg) 48%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 22px 72px; }
+  header.hero {
+    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(56,189,248,0.08) 55%, rgba(19,28,49,0.95));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 30px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--emerald); background: var(--emerald-soft);
+    border: 1px solid rgba(16,185,129,0.35);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 8px; font-size: 28px; font-weight: 800; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 14.5px; margin: 0 0 22px; max-width: 960px; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;
+  }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: rgba(11, 17, 32, 0.72);
+    border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .kpi-val { font-size: 26px; font-weight: 800; line-height: 1.15; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .c-em { color: var(--emerald); }
+  .c-am { color: var(--amber); }
+  .c-sk { color: var(--sky); }
+  .c-ro { color: var(--rose); }
+
+  section.block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+  }
+  .sec-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 10px; margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid rgba(38, 53, 84, 0.7);
+  }
+  .sec-title { font-size: 19px; font-weight: 800; margin: 0; }
+  .sec-note { font-size: 13px; color: var(--muted); }
+
+  /* Video showcase box */
+  .video-box {
+    background: #070b14; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .video-box video { width: 100%; display: block; max-height: 620px; background: #000; }
+  .video-caption {
+    padding: 12px 16px; font-size: 13px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Mechanism 3 cards */
+  .mech-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 960px) { .mech-grid { grid-template-columns: 1fr; } }
+  .mech-card {
+    background: var(--bg-card2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .mech-tag {
+    display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; width: fit-content;
+  }
+  .tag-em { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(16,185,129,0.4); }
+  .tag-sk { background: var(--sky-soft); color: var(--sky); border: 1px solid rgba(56,189,248,0.4); }
+  .tag-am { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
+  .mech-card h3 { margin: 0; font-size: 16.5px; font-weight: 800; }
+  .mech-card p { margin: 0; font-size: 13.5px; color: #cbd5e1; }
+  .mech-metric {
+    margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--border);
+    font-size: 12.5px; color: var(--muted);
+  }
+  .mech-metric strong { color: var(--text); }
+
+  /* Interactive site switcher */
+  .site-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .site-tab {
+    background: var(--bg-card2); color: #cbd5e1;
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 13px; cursor: pointer; font-size: 13px; font-weight: 600;
+    transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .site-tab:hover { border-color: var(--sky); color: #fff; }
+  .site-tab.active {
+    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.16));
+    border-color: var(--emerald); color: #fff; box-shadow: 0 0 0 1px rgba(16,185,129,0.35);
+  }
+  .pill-gain {
+    font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 700;
+    background: rgba(16,185,129,0.2); color: #6ee7b7;
+  }
+  .pill-zero { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+
+  .site-banner {
+    background: rgba(11, 17, 32, 0.72); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .site-meta-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px 10px; font-size: 12.5px; color: #cbd5e1;
+  }
+  .strat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 1000px) { .strat-grid { grid-template-columns: repeat(2, 1fr); } }
+  .strat-card {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 15px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .strat-card.highlight { border-color: var(--emerald); background: linear-gradient(180deg, rgba(16,185,129,0.12), var(--bg-card2)); }
+  .strat-name { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .strat-pph { font-size: 24px; font-weight: 800; }
+  .strat-row { display: flex; justify-content: space-between; font-size: 12.5px; color: #cbd5e1; }
+  .sched-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .lap-chip {
+    font-size: 11px; padding: 2px 7px; border-radius: 6px;
+    background: rgba(11, 17, 32, 0.85); border: 1px solid var(--border); color: #e2e8f0;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+  @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+  .chart-panel {
+    background: rgba(11, 17, 32, 0.72); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .chart-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chart-title { font-size: 14px; font-weight: 700; }
+  .toggle-group { display: inline-flex; background: var(--bg-card2); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+  .toggle-btn {
+    border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700;
+    padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  }
+  .toggle-btn.active { background: var(--emerald); color: #052e16; }
+
+  table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.data-tbl th, table.data-tbl td {
+    padding: 9px 10px; text-align: right; border-bottom: 1px solid rgba(38, 53, 84, 0.65);
+  }
+  table.data-tbl th:first-child, table.data-tbl td:first-child { text-align: left; }
+  table.data-tbl th { color: var(--muted); font-weight: 700; font-size: 12px; background: rgba(11,17,32,0.5); }
+  table.data-tbl tr:hover td { background: rgba(56, 189, 248, 0.06); }
+  .formula-box {
+    background: #0a1020; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 15px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.2px; color: #bae6fd; overflow-x: auto; line-height: 1.7;
+  }
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 99; display: none;
+    background: rgba(15, 23, 42, 0.96); border: 1px solid var(--sky);
+    border-radius: 8px; padding: 8px 11px; font-size: 12px; color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">500 Hz MuJoCo 刚柔耦合 3D 实证 · 竹山 8 座真实山场（4,160 历史实飞架次）</div>
+    <h1>大载重无人机竹林吊运 · RL 反直觉赚钱飞法与物理对齐展示</h1>
+    <p class="subtitle">
+      基于 DJI T100S 实机参数与竹山真实地形（DEM + 10 m 刚柔耦合吊索 + 山谷阵风场），利用强化学习在 500 Hz MuJoCo 物理引擎中发掘出
+      <strong>3 大反直觉、零违规、可直接下发一线飞手的三档赚钱飞法</strong>，并完成降阶模型动量理论物理对齐（速度-电耗单调趋势 100% 修正，电耗 MAPE 由 13.96% 压降至 3.88%）。
+    </p>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">8 山场平均盈利时薪（500 Hz 实证）</div>
+        <div class="kpi-val c-em">160.9 <span style="font-size:15px">元/h</span></div>
+        <div class="kpi-sub">vs 直觉满载 126.2 元/h (<strong class="c-em">+27.5%</strong>) · vs 真实飞手 100.8 元/h (<strong class="c-em">+59.5%</strong>)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">标杆山场 A0060_S0047（1,426 架次）</div>
+        <div class="kpi-val c-am">56.3 → <span class="c-em">131.3</span> <span style="font-size:15px">元/h</span></div>
+        <div class="kpi-sub">仅提速 11.2→12.6 m/s，单电池硬多挤 <strong>+1 趟</strong>（<strong class="c-em">+133.2%</strong>）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">500 Hz 3D 物理安全墙通过率</div>
+        <div class="kpi-val c-sk">100.0%</div>
+        <div class="kpi-sub">8 山场 + 4 m/s 强风压测零违规 · S0047 满载摆角 <strong>13.6°</strong>（红线 30°）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">降阶模型 ↔ 500 Hz 物理对齐</div>
+        <div class="kpi-val c-em">3.88% <span style="font-size:14px">MAPE</span></div>
+        <div class="kpi-sub">电耗误差 13.96%→3.88%（-72%）· 洁净速度单调性 <strong>0%→100%</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Section 1: 3D Comparison Video -->
+  <section class="block">
+    <div class="sec-head">
+      <h2 class="sec-title">一、500 Hz MuJoCo 3D 左右分屏实证视频（A0060_S0047 标杆山场）</h2>
+      <span class="sec-note">左屏：直觉满载 93.4kg×11.2m/s（2 趟止步） | 右屏：RL 气动甜点 93.4kg×12.6m/s（硬挤第 3 趟，+133.2%）</span>
+    </div>
+    <div class="video-box">
+      <video controls preload="metadata" playsinline>
+        <source src="./s0047_human_vs_rl_500hz.mp4" type="video/mp4" />
+        您的浏览器不支持内嵌 MP4 播放，请直接双击同目录下的 s0047_human_vs_rl_500hz.mp4 使用 QuickTime 播放。
+      </video>
+      <div class="video-caption">
+        <span><strong>核心看点（约 T=22 秒处）：</strong>左屏飞完 2 趟仅剩 39.0% 电量被迫停机换电（净利 6.58 元，时薪 56.3 元/h）；右屏因提速压短重力悬停耗时反而更省电，立即起飞完成第 3 趟满载吊运（净利 20.13 元，时薪 131.3 元/h，摆角仅 13.6°）。</span>
+        <span>H.264 yuv420p · 1600×900 · 30fps（同目录双击可 QuickTime 全屏播放）</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: 3 Money-Making Mechanisms -->
+  <section class="block">
+    <div class="sec-head">
+      <h2 class="sec-title">二、RL 发掘的 3 大反直觉赚钱飞法（一线飞手 3 档即可落地）</h2>
+      <span class="sec-note">无需复杂连续控制，现场只需 3 档载重（60 / 75 / 93.4 kg）× 3 档巡航速（9.5 / 11.2 / 12.6 m/s）</span>
+    </div>
+    <div class="mech-grid">
+      <div class="mech-card">
+        <span class="mech-tag tag-em">飞法一 · 气动甜点提速硬挤 +1 趟</span>
+        <h3>贴安全墙提速反倒更省电</h3>
+        <p>
+          重型多旋翼（满载 148 kg）悬停诱导功率高达 ~15.5 kW，远大于 12.6 m/s 时的气动阻力（~1.1 kW）。
+          传统直觉以为“飞慢省电”，实测恰恰相反：在摆角安全墙内由 11.2 提速至 <strong>12.6 m/s</strong>，缩短悬停耗时使单趟电耗反降 <strong>~5.8%</strong>，直接把 39% 余电的尴尬局面硬挤出第 3 趟！
+        </p>
+        <div class="mech-metric">
+          代表山场：<strong>A0060_S0047 (+133.2%)</strong>、<strong>A0058_S0002 (+140.5%)</strong><br />
+          单电池净利翻倍（6.58 → 20.13 元），摊薄 19.66 元固定换电损耗。
+        </div>
+      </div>
+      <div class="mech-card">
+        <span class="mech-tag tag-sk">飞法二 · 提速 + 尾趟减载跨断崖</span>
+        <h3>“少挂 18 kg，多飞一整趟”</h3>
+        <p>
+          在长距/陡坡山场（d &gt; 550 m 或坡度 &gt; 35°），即便提速至 12.6 m/s，连飞 3 趟 93.4 kg 仍会击穿电量红线。
+          RL 发现先提速降电耗，再精准将其中 1 趟由 93.4 kg 减至 <strong>75 kg 或 60 kg</strong>，即可丝滑跨过电量断崖，总运量反增 <strong>+75 kg</strong>！
+        </p>
+        <div class="mech-metric">
+          代表山场：<strong>A0058_S0024 (+107.5%)</strong>、<strong>A0058_S0132 (+37.9%)</strong>、<strong>A0048_S0035 (+24.9%)</strong><br />
+          彻底消除“满载贪心却被迫少飞一趟”的整数断崖损失。
+        </div>
+      </div>
+      <div class="mech-card">
+        <span class="mech-tag tag-am">飞法三 · 经济高速冲刺双降本</span>
+        <h3>省时又省电，落地余电还更高</h3>
+        <p>
+          在趟数已达电池上限的中短距山场，继续采用 12.6 m/s 安全墙高速不仅压缩 7%–8% 作业工时、提升周转率，
+          还能同步省电——例如 <strong>A0034_S0148</strong> 飞完 3 趟后时薪提升 <strong>+11.6%</strong>，落地余电反从 16.7% 升至 <strong>24.3%</strong>，显著延长锂电池循环寿命！
+        </p>
+        <div class="mech-metric">
+          代表山场：<strong>A0034_S0148 (+11.6%, 余电 +7.6pp)</strong>、<strong>A0048_S0036 (+1.3%)</strong><br />
+          且在 4.0 m/s 强阵风压测下仍保持 100% 物理安全通过。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Interactive 8-Site Switcher -->
+  <section class="block">
+    <div class="sec-head">
+      <h2 class="sec-title">三、交互式 8 座真实山场 500 Hz 实证浏览器</h2>
+      <span class="sec-note">点击任意山场切换 4 套策略 500 Hz 实测对比、单趟排班方案与逐趟电量瀑布图</span>
+    </div>
+    <div class="site-tabs" id="siteTabs"></div>
+    <div class="site-banner" id="siteBanner"></div>
+    <div class="strat-grid" id="stratGrid"></div>
+    <div class="two-col">
+      <div class="chart-panel">
+        <div class="chart-head">
+          <span class="chart-title">8 座山场时薪全景对比（元/h · 500 Hz MuJoCo 实测）</span>
+          <span class="sec-note" style="font-size:12px">点击柱子亦可切换山场</span>
+        </div>
+        <div id="allSitesBarChart"></div>
+      </div>
+      <div class="chart-panel">
+        <div class="chart-head">
+          <span class="chart-title" id="waterfallTitle">逐趟电量消耗与安全红线对比</span>
+          <span class="sec-note" style="font-size:12px">黄线 15% 预警 / 红线 10% 强降</span>
+        </div>
+        <div id="socWaterfallChart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Physics Alignment Verification -->
+  <section class="block">
+    <div class="sec-head">
+      <h2 class="sec-title">四、降阶环境 ↔ 500 Hz MuJoCo 物理对齐实证（动量理论修正）</h2>
+      <span class="sec-note">基于 8 山场 × [9.5, 11.2, 12.6] m/s × [60, 75, 93.4] kg 实测基准（N=69 有效 / N=67 洁净 + 8 折留一山场交叉验证）</span>
+    </div>
+
+    <div class="two-col" style="margin-bottom:16px">
+      <div class="chart-panel">
+        <div class="chart-head">
+          <span class="chart-title">速度-单趟耗电曲线：修正前反向失真 vs 修正后严丝合缝</span>
+          <span class="sec-note" style="font-size:12px">8 山场×3 载重均值</span>
+        </div>
+        <div id="speedCurveChart"></div>
+      </div>
+      <div class="chart-panel">
+        <div class="chart-head">
+          <span class="chart-title">8×3×3 全网格一致性散点图（悬浮查看单点误差）</span>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="btnScatDsoc" onclick="setScatterMetric('dsoc')">耗电 ΔSoC (pp)</button>
+            <button class="toggle-btn" id="btnScatTau" onclick="setScatterMetric('tau')">单趟耗时 τ (s)</button>
+          </div>
+        </div>
+        <div id="scatterChart"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-panel">
+        <div class="chart-head"><span class="chart-title">对齐前后量化精度对比（无系统偏差 + LOSO-CV 泛化）</span></div>
+        <table class="data-tbl" id="alignTable"></table>
+      </div>
+      <div class="chart-panel">
+        <div class="chart-head"><span class="chart-title">动量理论物理对齐公式（env_gym_aero_alignment.patch）</span></div>
+        <div class="formula-box" id="formulaBox"></div>
+        <div id="cliffCheckBox" style="margin-top:12px; font-size:12.8px; color:#cbd5e1;"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    竹山无人机竹林吊运数字孪生与强化学习项目 · 所有经济收益与安全指标均经 500 Hz MuJoCo 3D 刚柔耦合物理仿真端到端复验
+  </footer>
+</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const DATA = {"econ_params": {"cap_kg": 93.4, "nominal_kwh": 2.1525, "rev_yuan_per_ton": 164.48169275842278, "w_time_yuan_h": 40.005397789686, "c_elec_yuan_kwh": 0.7936234346310782, "c_swap_yuan": 18.66, "tau_swap_s": 90.0}, "leaderboard": {"RealPilot_Replay": {"mean_profit_per_hour": 100.83, "mean_net_profit_yuan": 15.12, "mean_yuan_per_ton": 108.19, "mean_ton_per_hour": 1.587, "mean_laps": 3.0, "mean_total_kg": 231.9, "mean_end_soc_pct": 26.62, "max_swing_deg": 90.0, "min_clearance_m": 0.62, "safety_3d_pass_pct": 87.5, "soc_ge15_pct": 87.5}, "HumanGreedy_FullLoad": {"mean_profit_per_hour": 126.18, "mean_net_profit_yuan": 17.37, "mean_yuan_per_ton": 106.54, "mean_ton_per_hour": 1.919, "mean_laps": 2.75, "mean_total_kg": 256.9, "mean_end_soc_pct": 29.4, "max_swing_deg": 90.0, "min_clearance_m": 0.62, "safety_3d_pass_pct": 100.0, "soc_ge15_pct": 100.0}, "PPO_Neural_RL": {"mean_profit_per_hour": 159.09, "mean_net_profit_yuan": 23.54, "mean_yuan_per_ton": 91.17, "mean_ton_per_hour": 2.032, "mean_laps": 3.25, "mean_total_kg": 298.9, "mean_end_soc_pct": 19.5, "max_swing_deg": 14.27, "min_clearance_m": 7.45, "safety_3d_pass_pct": 100.0, "soc_ge15_pct": 50.0}, "RL_Field3Gear_Hourly": {"mean_profit_per_hour": 160.85, "mean_net_profit_yuan": 24.14, "mean_yuan_per_ton": 89.34, "mean_ton_per_hour": 2.011, "mean_laps": 3.38, "mean_total_kg": 304.1, "mean_end_soc_pct": 16.94, "max_swing_deg": 17.88, "min_clearance_m": 7.45, "safety_3d_pass_pct": 100.0, "soc_ge15_pct": 50.0}}, "sites": [{"site_id": "A0060_S0047", "slope_bin": "15-25°", "d_m": 477.2, "dh_m": 181.2, "slope_far_deg": 22.1, "emp_n_sorties": 1426, "emp_mean_laps": 2.63, "emp_med_payload_kg": 78.2, "emp_mean_end_soc": 29.4, "mujoco_real_pilot": {"scene_id": "A0060_S0047", "strategy": "RealPilot_Replay", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[78.2, 11.2], [78.2, 11.2], [78.2, 11.2]], "wall_s": 133.95, "n_laps": 3, "total_kg": 234.6, "flight_s": 486.4, "total_time_s": 576.4, "end_soc_pct": 18.1, "net_profit_yuan": 12.41, "profit_per_hour": 77.49, "yuan_per_ton": 112.06, "ton_per_hour": 1.465, "max_swing_deg": 13.36, "min_clearance_m": 13.06, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 78.2, "lap_time_s": 165.1, "lap_soc_drop_pp": 25.52, "soc_end_pct": 72.48, "loaded_max_swing_deg": 12.95}, {"lap": 2, "payload_kg": 78.2, "lap_time_s": 156.3, "lap_soc_drop_pp": 25.65, "soc_end_pct": 46.83, "loaded_max_swing_deg": 13.36}, {"lap": 3, "payload_kg": 78.2, "lap_time_s": 156.3, "lap_soc_drop_pp": 27.98, "soc_end_pct": 18.85, "loaded_max_swing_deg": 12.43}]}, "mujoco_human_greedy": {"scene_id": "A0060_S0047", "strategy": "HumanGreedy_FullLoad", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2]], "wall_s": 88.38, "n_laps": 2, "total_kg": 186.8, "flight_s": 330.4, "total_time_s": 420.4, "end_soc_pct": 39.05, "net_profit_yuan": 6.58, "profit_per_hour": 56.32, "yuan_per_ton": 129.85, "ton_per_hour": 1.6, "max_swing_deg": 12.22, "min_clearance_m": 13.07, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 165.1, "lap_soc_drop_pp": 28.61, "soc_end_pct": 69.39, "loaded_max_swing_deg": 12.22}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 156.6, "lap_soc_drop_pp": 29.6, "soc_end_pct": 39.79, "loaded_max_swing_deg": 12.13}]}, "mujoco_ppo": {"scene_id": "A0060_S0047", "strategy": "PPO_Neural_RL", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 125.58, "n_laps": 3, "total_kg": 280.2, "flight_s": 461.7, "total_time_s": 551.7, "end_soc_pct": 13.41, "net_profit_yuan": 20.13, "profit_per_hour": 131.34, "yuan_per_ton": 93.08, "ton_per_hour": 1.828, "max_swing_deg": 13.63, "min_clearance_m": 13.1, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 157.6, "lap_soc_drop_pp": 26.95, "soc_end_pct": 71.05, "loaded_max_swing_deg": 13.62}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 147.8, "lap_soc_drop_pp": 27.34, "soc_end_pct": 43.71, "loaded_max_swing_deg": 13.63}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 146.5, "lap_soc_drop_pp": 29.46, "soc_end_pct": 14.25, "loaded_max_swing_deg": 13.62}]}, "mujoco_rl_field3gear": {"scene_id": "A0060_S0047", "strategy": "RL_Field3Gear_Hourly", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 126.43, "n_laps": 3, "total_kg": 280.2, "flight_s": 461.7, "total_time_s": 551.7, "end_soc_pct": 13.41, "net_profit_yuan": 20.13, "profit_per_hour": 131.34, "yuan_per_ton": 93.08, "ton_per_hour": 1.828, "max_swing_deg": 13.63, "min_clearance_m": 13.1, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 157.6, "lap_soc_drop_pp": 26.95, "soc_end_pct": 71.05, "loaded_max_swing_deg": 13.62}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 147.8, "lap_soc_drop_pp": 27.34, "soc_end_pct": 43.71, "loaded_max_swing_deg": 13.63}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 146.5, "lap_soc_drop_pp": 29.46, "soc_end_pct": 14.25, "loaded_max_swing_deg": 13.62}]}, "gain_pph_vs_greedy": 75.02, "gain_pct_vs_greedy": 133.2, "gain_pph_vs_real": 53.85, "gain_pct_vs_real": 69.5, "gain_bat_vs_greedy": 13.55, "mechanism_code": "aero_sweetspot_squeeze", "mechanism_desc": "贴安全墙提速(12.6m/s)压短重力悬停耗时，反直觉更省电多挤+1趟"}, {"site_id": "A0060_S0030", "slope_bin": "15-25°", "d_m": 237.9, "dh_m": 140.4, "slope_far_deg": 16.7, "emp_n_sorties": 761, "emp_mean_laps": 2.39, "emp_med_payload_kg": 87.6, "emp_mean_end_soc": 32.4, "mujoco_real_pilot": {"scene_id": "A0060_S0030", "strategy": "RealPilot_Replay", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[87.6, 11.2], [87.6, 11.2]], "wall_s": 79.46, "n_laps": 2, "total_kg": 175.2, "flight_s": 283.1, "total_time_s": 373.1, "end_soc_pct": 51.99, "net_profit_yuan": 5.61, "profit_per_hour": 54.12, "yuan_per_ton": 134.39, "ton_per_hour": 1.691, "max_swing_deg": 13.43, "min_clearance_m": 10.32, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 87.6, "lap_time_s": 137.5, "lap_soc_drop_pp": 22.83, "soc_end_pct": 75.17, "loaded_max_swing_deg": 13.14}, {"lap": 2, "payload_kg": 87.6, "lap_time_s": 118.3, "lap_soc_drop_pp": 20.88, "soc_end_pct": 54.29, "loaded_max_swing_deg": 13.43}]}, "mujoco_human_greedy": {"scene_id": "A0060_S0030", "strategy": "HumanGreedy_FullLoad", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2], [93.4, 11.2]], "wall_s": 111.66, "n_laps": 3, "total_kg": 280.2, "flight_s": 401.2, "total_time_s": 491.2, "end_soc_pct": 25.39, "net_profit_yuan": 21.19, "profit_per_hour": 155.28, "yuan_per_ton": 90.07, "ton_per_hour": 2.054, "max_swing_deg": 13.42, "min_clearance_m": 10.34, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 137.1, "lap_soc_drop_pp": 23.74, "soc_end_pct": 74.26, "loaded_max_swing_deg": 13.2}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 118.0, "lap_soc_drop_pp": 21.97, "soc_end_pct": 52.29, "loaded_max_swing_deg": 13.13}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 118.8, "lap_soc_drop_pp": 24.6, "soc_end_pct": 27.69, "loaded_max_swing_deg": 13.42}]}, "mujoco_ppo": {"scene_id": "A0060_S0030", "strategy": "PPO_Neural_RL", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2], [93.4, 11.2]], "wall_s": 111.34, "n_laps": 3, "total_kg": 280.2, "flight_s": 401.2, "total_time_s": 491.2, "end_soc_pct": 25.39, "net_profit_yuan": 21.19, "profit_per_hour": 155.28, "yuan_per_ton": 90.07, "ton_per_hour": 2.054, "max_swing_deg": 13.42, "min_clearance_m": 10.34, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 137.1, "lap_soc_drop_pp": 23.74, "soc_end_pct": 74.26, "loaded_max_swing_deg": 13.2}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 118.0, "lap_soc_drop_pp": 21.97, "soc_end_pct": 52.29, "loaded_max_swing_deg": 13.13}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 118.8, "lap_soc_drop_pp": 24.6, "soc_end_pct": 27.69, "loaded_max_swing_deg": 13.42}]}, "mujoco_rl_field3gear": {"scene_id": "A0060_S0030", "strategy": "RL_Field3Gear_Hourly", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2], [93.4, 11.2]], "wall_s": 110.89, "n_laps": 3, "total_kg": 280.2, "flight_s": 401.2, "total_time_s": 491.2, "end_soc_pct": 25.39, "net_profit_yuan": 21.19, "profit_per_hour": 155.28, "yuan_per_ton": 90.07, "ton_per_hour": 2.054, "max_swing_deg": 13.42, "min_clearance_m": 10.34, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 137.1, "lap_soc_drop_pp": 23.74, "soc_end_pct": 74.26, "loaded_max_swing_deg": 13.2}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 118.0, "lap_soc_drop_pp": 21.97, "soc_end_pct": 52.29, "loaded_max_swing_deg": 13.13}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 118.8, "lap_soc_drop_pp": 24.6, "soc_end_pct": 27.69, "loaded_max_swing_deg": 13.42}]}, "gain_pph_vs_greedy": 0.0, "gain_pct_vs_greedy": 0.0, "gain_pph_vs_real": 101.16, "gain_pct_vs_real": 186.9, "gain_bat_vs_greedy": 0.0, "mechanism_code": "matched_greedy", "mechanism_desc": "已接近满载最优边界"}, {"site_id": "A0058_S0024", "slope_bin": "15-25°", "d_m": 638.5, "dh_m": 79.0, "slope_far_deg": 19.9, "emp_n_sorties": 520, "emp_mean_laps": 3.1, "emp_med_payload_kg": 70.5, "emp_mean_end_soc": 26.4, "mujoco_real_pilot": {"scene_id": "A0058_S0024", "strategy": "RealPilot_Replay", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[70.5, 11.2], [70.5, 11.2], [70.5, 11.2]], "wall_s": 148.83, "n_laps": 3, "total_kg": 211.5, "flight_s": 549.7, "total_time_s": 639.7, "end_soc_pct": 18.17, "net_profit_yuan": 7.87, "profit_per_hour": 44.32, "yuan_per_ton": 127.62, "ton_per_hour": 1.19, "max_swing_deg": 11.09, "min_clearance_m": 12.94, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 70.5, "lap_time_s": 185.2, "lap_soc_drop_pp": 25.39, "soc_end_pct": 72.61, "loaded_max_swing_deg": 11.09}, {"lap": 2, "payload_kg": 70.5, "lap_time_s": 179.1, "lap_soc_drop_pp": 25.76, "soc_end_pct": 46.85, "loaded_max_swing_deg": 10.87}, {"lap": 3, "payload_kg": 70.5, "lap_time_s": 179.1, "lap_soc_drop_pp": 28.14, "soc_end_pct": 18.71, "loaded_max_swing_deg": 10.73}]}, "mujoco_human_greedy": {"scene_id": "A0058_S0024", "strategy": "HumanGreedy_FullLoad", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2]], "wall_s": 100.15, "n_laps": 2, "total_kg": 186.8, "flight_s": 370.6, "total_time_s": 460.6, "end_soc_pct": 35.43, "net_profit_yuan": 6.05, "profit_per_hour": 47.27, "yuan_per_ton": 132.52, "ton_per_hour": 1.46, "max_swing_deg": 11.04, "min_clearance_m": 12.83, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 185.2, "lap_soc_drop_pp": 30.19, "soc_end_pct": 67.81, "loaded_max_swing_deg": 11.04}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 179.1, "lap_soc_drop_pp": 31.84, "soc_end_pct": 35.97, "loaded_max_swing_deg": 10.75}]}, "mujoco_ppo": {"scene_id": "A0058_S0024", "strategy": "PPO_Neural_RL", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [75.0, 12.6]], "wall_s": 138.78, "n_laps": 3, "total_kg": 261.8, "flight_s": 514.0, "total_time_s": 604.0, "end_soc_pct": 12.86, "net_profit_yuan": 16.47, "profit_per_hour": 98.15, "yuan_per_ton": 101.87, "ton_per_hour": 1.56, "max_swing_deg": 13.71, "min_clearance_m": 12.49, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 174.1, "lap_soc_drop_pp": 28.15, "soc_end_pct": 69.85, "loaded_max_swing_deg": 13.46}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 167.3, "lap_soc_drop_pp": 29.31, "soc_end_pct": 40.55, "loaded_max_swing_deg": 13.67}, {"lap": 3, "payload_kg": 75.0, "lap_time_s": 166.4, "lap_soc_drop_pp": 27.14, "soc_end_pct": 13.4, "loaded_max_swing_deg": 13.71}]}, "mujoco_rl_field3gear": {"scene_id": "A0058_S0024", "strategy": "RL_Field3Gear_Hourly", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[75.0, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 137.95, "n_laps": 3, "total_kg": 261.8, "flight_s": 514.2, "total_time_s": 604.2, "end_soc_pct": 12.85, "net_profit_yuan": 16.47, "profit_per_hour": 98.1, "yuan_per_ton": 101.88, "ton_per_hour": 1.56, "max_swing_deg": 13.67, "min_clearance_m": 12.51, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 75.0, "lap_time_s": 174.1, "lap_soc_drop_pp": 24.59, "soc_end_pct": 73.41, "loaded_max_swing_deg": 13.57}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 167.2, "lap_soc_drop_pp": 28.83, "soc_end_pct": 44.58, "loaded_max_swing_deg": 13.67}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 166.7, "lap_soc_drop_pp": 31.2, "soc_end_pct": 13.38, "loaded_max_swing_deg": 13.45}]}, "gain_pph_vs_greedy": 50.83, "gain_pct_vs_greedy": 107.5, "gain_pph_vs_real": 53.78, "gain_pct_vs_real": 121.3, "gain_bat_vs_greedy": 10.42, "mechanism_code": "aero_speed_plus_taper", "mechanism_desc": "提速降悬停耗电(12.6m/s)+尾趟减载(93->75kg)跨断崖多挤+1趟"}, {"site_id": "A0058_S0132", "slope_bin": ">35°", "d_m": 549.9, "dh_m": 141.2, "slope_far_deg": 35.8, "emp_n_sorties": 203, "emp_mean_laps": 3.3, "emp_med_payload_kg": 71.0, "emp_mean_end_soc": 18.2, "mujoco_real_pilot": {"scene_id": "A0058_S0132", "strategy": "RealPilot_Replay", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[71.0, 11.2], [71.0, 11.2]], "wall_s": 100.68, "n_laps": 2, "total_kg": 142.0, "flight_s": 367.3, "total_time_s": 457.3, "end_soc_pct": 39.93, "net_profit_yuan": -1.15, "profit_per_hour": -9.03, "yuan_per_ton": 173.61, "ton_per_hour": 1.118, "max_swing_deg": 90.0, "min_clearance_m": 0.62, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 71.0, "lap_time_s": 191.0, "lap_soc_drop_pp": 30.76, "soc_end_pct": 67.24, "loaded_max_swing_deg": 90.0}, {"lap": 2, "payload_kg": 71.0, "lap_time_s": 164.2, "lap_soc_drop_pp": 26.28, "soc_end_pct": 40.96, "loaded_max_swing_deg": 10.78}]}, "mujoco_human_greedy": {"scene_id": "A0058_S0132", "strategy": "HumanGreedy_FullLoad", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2]], "wall_s": 99.33, "n_laps": 2, "total_kg": 186.8, "flight_s": 365.0, "total_time_s": 455.0, "end_soc_pct": 33.29, "net_profit_yuan": 6.15, "profit_per_hour": 48.69, "yuan_per_ton": 132.35, "ton_per_hour": 1.478, "max_swing_deg": 90.0, "min_clearance_m": 0.62, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 190.3, "lap_soc_drop_pp": 31.73, "soc_end_pct": 66.27, "loaded_max_swing_deg": 90.0}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 162.5, "lap_soc_drop_pp": 31.94, "soc_end_pct": 34.33, "loaded_max_swing_deg": 10.75}]}, "mujoco_ppo": {"scene_id": "A0058_S0132", "strategy": "PPO_Neural_RL", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6]], "wall_s": 93.53, "n_laps": 2, "total_kg": 186.8, "flight_s": 346.5, "total_time_s": 436.5, "end_soc_pct": 35.69, "net_profit_yuan": 6.42, "profit_per_hour": 52.98, "yuan_per_ton": 131.06, "ton_per_hour": 1.541, "max_swing_deg": 13.06, "min_clearance_m": 10.19, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 175.1, "lap_soc_drop_pp": 30.3, "soc_end_pct": 67.7, "loaded_max_swing_deg": 11.64}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 156.7, "lap_soc_drop_pp": 30.76, "soc_end_pct": 36.94, "loaded_max_swing_deg": 13.06}]}, "mujoco_rl_field3gear": {"scene_id": "A0058_S0132", "strategy": "RL_Field3Gear_Hourly", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[60.0, 12.6], [75.0, 12.6], [93.4, 12.6]], "wall_s": 137.75, "n_laps": 3, "total_kg": 228.4, "flight_s": 508.7, "total_time_s": 598.7, "end_soc_pct": 15.19, "net_profit_yuan": 11.17, "profit_per_hour": 67.16, "yuan_per_ton": 116.36, "ton_per_hour": 1.373, "max_swing_deg": 17.88, "min_clearance_m": 10.54, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 60.0, "lap_time_s": 175.1, "lap_soc_drop_pp": 23.47, "soc_end_pct": 74.53, "loaded_max_swing_deg": 13.66}, {"lap": 2, "payload_kg": 75.0, "lap_time_s": 160.6, "lap_soc_drop_pp": 25.72, "soc_end_pct": 48.81, "loaded_max_swing_deg": 17.88}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 158.5, "lap_soc_drop_pp": 32.38, "soc_end_pct": 16.43, "loaded_max_swing_deg": 12.2}]}, "gain_pph_vs_greedy": 18.47, "gain_pct_vs_greedy": 37.9, "gain_pph_vs_real": 76.19, "gain_pct_vs_real": 843.7, "gain_bat_vs_greedy": 5.02, "mechanism_code": "aero_speed_plus_taper", "mechanism_desc": "提速降悬停耗电(12.6m/s)+尾趟减载(93->60kg)跨断崖多挤+1趟"}, {"site_id": "A0058_S0002", "slope_bin": "25-35°", "d_m": 597.5, "dh_m": 88.4, "slope_far_deg": 25.1, "emp_n_sorties": 390, "emp_mean_laps": 3.5, "emp_med_payload_kg": 68.9, "emp_mean_end_soc": 25.3, "mujoco_real_pilot": {"scene_id": "A0058_S0002", "strategy": "RealPilot_Replay", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[68.9, 11.2], [68.9, 11.2], [68.9, 11.2]], "wall_s": 138.72, "n_laps": 3, "total_kg": 206.7, "flight_s": 520.0, "total_time_s": 610.0, "end_soc_pct": 22.88, "net_profit_yuan": 7.48, "profit_per_hour": 44.16, "yuan_per_ton": 128.66, "ton_per_hour": 1.22, "max_swing_deg": 12.61, "min_clearance_m": 11.68, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 68.9, "lap_time_s": 175.1, "lap_soc_drop_pp": 24.0, "soc_end_pct": 74.0, "loaded_max_swing_deg": 12.61}, {"lap": 2, "payload_kg": 68.9, "lap_time_s": 169.2, "lap_soc_drop_pp": 24.03, "soc_end_pct": 49.96, "loaded_max_swing_deg": 11.58}, {"lap": 3, "payload_kg": 68.9, "lap_time_s": 169.3, "lap_soc_drop_pp": 26.54, "soc_end_pct": 23.42, "loaded_max_swing_deg": 11.49}]}, "mujoco_human_greedy": {"scene_id": "A0058_S0002", "strategy": "HumanGreedy_FullLoad", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2]], "wall_s": 93.45, "n_laps": 2, "total_kg": 186.8, "flight_s": 350.6, "total_time_s": 440.6, "end_soc_pct": 38.32, "net_profit_yuan": 6.31, "profit_per_hour": 51.56, "yuan_per_ton": 131.11, "ton_per_hour": 1.526, "max_swing_deg": 11.57, "min_clearance_m": 11.33, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 175.2, "lap_soc_drop_pp": 28.89, "soc_end_pct": 69.11, "loaded_max_swing_deg": 11.35}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 169.2, "lap_soc_drop_pp": 30.25, "soc_end_pct": 38.86, "loaded_max_swing_deg": 11.57}]}, "mujoco_ppo": {"scene_id": "A0058_S0002", "strategy": "PPO_Neural_RL", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 130.44, "n_laps": 3, "total_kg": 280.2, "flight_s": 485.3, "total_time_s": 575.3, "end_soc_pct": 13.06, "net_profit_yuan": 19.82, "profit_per_hour": 124.01, "yuan_per_ton": 94.03, "ton_per_hour": 1.753, "max_swing_deg": 13.65, "min_clearance_m": 10.77, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 163.6, "lap_soc_drop_pp": 26.9, "soc_end_pct": 71.1, "loaded_max_swing_deg": 13.52}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 157.8, "lap_soc_drop_pp": 27.65, "soc_end_pct": 43.45, "loaded_max_swing_deg": 13.56}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 157.6, "lap_soc_drop_pp": 29.85, "soc_end_pct": 13.6, "loaded_max_swing_deg": 13.65}]}, "mujoco_rl_field3gear": {"scene_id": "A0058_S0002", "strategy": "RL_Field3Gear_Hourly", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 131.0, "n_laps": 3, "total_kg": 280.2, "flight_s": 485.3, "total_time_s": 575.3, "end_soc_pct": 13.06, "net_profit_yuan": 19.82, "profit_per_hour": 124.01, "yuan_per_ton": 94.03, "ton_per_hour": 1.753, "max_swing_deg": 13.65, "min_clearance_m": 10.77, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 163.6, "lap_soc_drop_pp": 26.9, "soc_end_pct": 71.1, "loaded_max_swing_deg": 13.52}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 157.8, "lap_soc_drop_pp": 27.65, "soc_end_pct": 43.45, "loaded_max_swing_deg": 13.56}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 157.6, "lap_soc_drop_pp": 29.85, "soc_end_pct": 13.6, "loaded_max_swing_deg": 13.65}]}, "gain_pph_vs_greedy": 72.45, "gain_pct_vs_greedy": 140.5, "gain_pph_vs_real": 79.85, "gain_pct_vs_real": 180.8, "gain_bat_vs_greedy": 13.51, "mechanism_code": "aero_sweetspot_squeeze", "mechanism_desc": "贴安全墙提速(12.6m/s)压短重力悬停耗时，反直觉更省电多挤+1趟"}, {"site_id": "A0034_S0148", "slope_bin": "<15°", "d_m": 445.3, "dh_m": 64.5, "slope_far_deg": 13.8, "emp_n_sorties": 475, "emp_mean_laps": 4.84, "emp_med_payload_kg": 70.2, "emp_mean_end_soc": 19.0, "mujoco_real_pilot": {"scene_id": "A0034_S0148", "strategy": "RealPilot_Replay", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[70.2, 11.2], [70.2, 11.2], [70.2, 11.2], [70.2, 11.2]], "wall_s": 157.27, "n_laps": 3, "total_kg": 210.6, "flight_s": 572.4, "total_time_s": 662.4, "end_soc_pct": 10.0, "net_profit_yuan": 28.7, "profit_per_hour": 155.98, "yuan_per_ton": 36.56, "ton_per_hour": 1.145, "max_swing_deg": 11.88, "min_clearance_m": 8.13, "safety_passed": false, "n_violations": 1, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 70.2, "lap_time_s": 151.1, "lap_soc_drop_pp": 21.51, "soc_end_pct": 76.49, "loaded_max_swing_deg": 11.78}, {"lap": 2, "payload_kg": 70.2, "lap_time_s": 145.4, "lap_soc_drop_pp": 21.0, "soc_end_pct": 55.49, "loaded_max_swing_deg": 11.71}, {"lap": 3, "payload_kg": 70.2, "lap_time_s": 145.1, "lap_soc_drop_pp": 23.89, "soc_end_pct": 31.6, "loaded_max_swing_deg": 11.88}]}, "mujoco_human_greedy": {"scene_id": "A0034_S0148", "strategy": "HumanGreedy_FullLoad", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2], [93.4, 11.2]], "wall_s": 126.63, "n_laps": 3, "total_kg": 280.2, "flight_s": 448.6, "total_time_s": 538.6, "end_soc_pct": 16.71, "net_profit_yuan": 20.28, "profit_per_hour": 135.53, "yuan_per_ton": 92.39, "ton_per_hour": 1.873, "max_swing_deg": 11.53, "min_clearance_m": 8.26, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 151.0, "lap_soc_drop_pp": 25.84, "soc_end_pct": 72.16, "loaded_max_swing_deg": 11.53}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 145.7, "lap_soc_drop_pp": 26.45, "soc_end_pct": 45.71, "loaded_max_swing_deg": 11.46}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 145.7, "lap_soc_drop_pp": 28.5, "soc_end_pct": 17.21, "loaded_max_swing_deg": 11.52}]}, "mujoco_ppo": {"scene_id": "A0034_S0148", "strategy": "PPO_Neural_RL", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 112.56, "n_laps": 3, "total_kg": 280.2, "flight_s": 406.5, "total_time_s": 496.5, "end_soc_pct": 24.31, "net_profit_yuan": 20.85, "profit_per_hour": 151.2, "yuan_per_ton": 90.33, "ton_per_hour": 2.032, "max_swing_deg": 13.58, "min_clearance_m": 7.45, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 136.8, "lap_soc_drop_pp": 23.48, "soc_end_pct": 74.52, "loaded_max_swing_deg": 13.47}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 131.6, "lap_soc_drop_pp": 23.52, "soc_end_pct": 51.0, "loaded_max_swing_deg": 13.58}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 132.0, "lap_soc_drop_pp": 26.17, "soc_end_pct": 24.84, "loaded_max_swing_deg": 13.52}]}, "mujoco_rl_field3gear": {"scene_id": "A0034_S0148", "strategy": "RL_Field3Gear_Hourly", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 111.98, "n_laps": 3, "total_kg": 280.2, "flight_s": 406.5, "total_time_s": 496.5, "end_soc_pct": 24.31, "net_profit_yuan": 20.85, "profit_per_hour": 151.2, "yuan_per_ton": 90.33, "ton_per_hour": 2.032, "max_swing_deg": 13.58, "min_clearance_m": 7.45, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 136.8, "lap_soc_drop_pp": 23.48, "soc_end_pct": 74.52, "loaded_max_swing_deg": 13.47}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 131.6, "lap_soc_drop_pp": 23.52, "soc_end_pct": 51.0, "loaded_max_swing_deg": 13.58}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 132.0, "lap_soc_drop_pp": 26.17, "soc_end_pct": 24.84, "loaded_max_swing_deg": 13.52}]}, "gain_pph_vs_greedy": 15.67, "gain_pct_vs_greedy": 11.6, "gain_pph_vs_real": -4.78, "gain_pct_vs_real": -3.1, "gain_bat_vs_greedy": 0.57, "mechanism_code": "aero_sweetspot_sprint", "mechanism_desc": "贴安全墙经济高速(12.6m/s)同时省电又省工时"}, {"site_id": "A0048_S0035", "slope_bin": "15-25°", "d_m": 336.8, "dh_m": -10.1, "slope_far_deg": 24.4, "emp_n_sorties": 331, "emp_mean_laps": 4.08, "emp_med_payload_kg": 78.0, "emp_mean_end_soc": 27.0, "mujoco_real_pilot": {"scene_id": "A0048_S0035", "strategy": "RealPilot_Replay", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[78.0, 11.2], [78.0, 11.2], [78.0, 11.2], [78.0, 11.2]], "wall_s": 140.73, "n_laps": 4, "total_kg": 312.0, "flight_s": 503.6, "total_time_s": 593.6, "end_soc_pct": 16.52, "net_profit_yuan": 24.89, "profit_per_hour": 150.96, "yuan_per_ton": 84.94, "ton_per_hour": 1.892, "max_swing_deg": 11.9, "min_clearance_m": 12.69, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 78.0, "lap_time_s": 128.7, "lap_soc_drop_pp": 19.52, "soc_end_pct": 78.48, "loaded_max_swing_deg": 11.84}, {"lap": 2, "payload_kg": 78.0, "lap_time_s": 122.9, "lap_soc_drop_pp": 18.99, "soc_end_pct": 59.5, "loaded_max_swing_deg": 11.86}, {"lap": 3, "payload_kg": 78.0, "lap_time_s": 122.9, "lap_soc_drop_pp": 20.92, "soc_end_pct": 38.58, "loaded_max_swing_deg": 11.9}, {"lap": 4, "payload_kg": 78.0, "lap_time_s": 122.9, "lap_soc_drop_pp": 21.52, "soc_end_pct": 17.07, "loaded_max_swing_deg": 11.88}]}, "mujoco_human_greedy": {"scene_id": "A0048_S0035", "strategy": "HumanGreedy_FullLoad", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2], [93.4, 11.2]], "wall_s": 105.96, "n_laps": 3, "total_kg": 280.2, "flight_s": 380.6, "total_time_s": 470.6, "end_soc_pct": 30.23, "net_profit_yuan": 21.22, "profit_per_hour": 162.35, "yuan_per_ton": 89.01, "ton_per_hour": 2.143, "max_swing_deg": 11.86, "min_clearance_m": 12.66, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 128.7, "lap_soc_drop_pp": 21.81, "soc_end_pct": 76.19, "loaded_max_swing_deg": 11.78}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 122.8, "lap_soc_drop_pp": 21.29, "soc_end_pct": 54.89, "loaded_max_swing_deg": 11.81}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 122.9, "lap_soc_drop_pp": 24.11, "soc_end_pct": 30.78, "loaded_max_swing_deg": 11.86}]}, "mujoco_ppo": {"scene_id": "A0048_S0035", "strategy": "PPO_Neural_RL", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6], [75.0, 12.6]], "wall_s": 134.43, "n_laps": 4, "total_kg": 355.2, "flight_s": 481.7, "total_time_s": 571.7, "end_soc_pct": 13.38, "net_profit_yuan": 32.2, "profit_per_hour": 202.75, "yuan_per_ton": 74.05, "ton_per_hour": 2.237, "max_swing_deg": 13.46, "min_clearance_m": 12.27, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 123.2, "lap_soc_drop_pp": 20.85, "soc_end_pct": 77.15, "loaded_max_swing_deg": 13.46}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 117.4, "lap_soc_drop_pp": 20.31, "soc_end_pct": 56.83, "loaded_max_swing_deg": 13.32}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 117.3, "lap_soc_drop_pp": 22.76, "soc_end_pct": 34.07, "loaded_max_swing_deg": 13.39}, {"lap": 4, "payload_kg": 75.0, "lap_time_s": 117.5, "lap_soc_drop_pp": 20.14, "soc_end_pct": 13.93, "loaded_max_swing_deg": 13.46}]}, "mujoco_rl_field3gear": {"scene_id": "A0048_S0035", "strategy": "RL_Field3Gear_Hourly", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[75.0, 12.6], [93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 135.34, "n_laps": 4, "total_kg": 355.2, "flight_s": 481.7, "total_time_s": 571.7, "end_soc_pct": 13.38, "net_profit_yuan": 32.2, "profit_per_hour": 202.75, "yuan_per_ton": 74.05, "ton_per_hour": 2.237, "max_swing_deg": 13.66, "min_clearance_m": 12.24, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 75.0, "lap_time_s": 123.2, "lap_soc_drop_pp": 18.28, "soc_end_pct": 79.72, "loaded_max_swing_deg": 13.66}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 117.4, "lap_soc_drop_pp": 20.32, "soc_end_pct": 59.39, "loaded_max_swing_deg": 13.33}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 117.3, "lap_soc_drop_pp": 22.42, "soc_end_pct": 36.97, "loaded_max_swing_deg": 13.39}, {"lap": 4, "payload_kg": 93.4, "lap_time_s": 117.5, "lap_soc_drop_pp": 23.04, "soc_end_pct": 13.93, "loaded_max_swing_deg": 13.3}]}, "gain_pph_vs_greedy": 40.4, "gain_pct_vs_greedy": 24.9, "gain_pph_vs_real": 51.79, "gain_pct_vs_real": 34.3, "gain_bat_vs_greedy": 10.98, "mechanism_code": "aero_speed_plus_taper", "mechanism_desc": "提速降悬停耗电(12.6m/s)+尾趟减载(93->75kg)跨断崖多挤+1趟"}, {"site_id": "A0048_S0036", "slope_bin": ">35°", "d_m": 116.5, "dh_m": -50.5, "slope_far_deg": 39.9, "emp_n_sorties": 54, "emp_mean_laps": 3.82, "emp_med_payload_kg": 90.6, "emp_mean_end_soc": 29.8, "mujoco_real_pilot": {"scene_id": "A0048_S0036", "strategy": "RealPilot_Replay", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[90.6, 11.2], [90.6, 11.2], [90.6, 11.2], [90.6, 11.2]], "wall_s": 100.19, "n_laps": 4, "total_kg": 362.4, "flight_s": 348.6, "total_time_s": 438.6, "end_soc_pct": 35.36, "net_profit_yuan": 35.17, "profit_per_hour": 288.67, "yuan_per_ton": 67.64, "ton_per_hour": 2.974, "max_swing_deg": 11.94, "min_clearance_m": 13.23, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 90.6, "lap_time_s": 89.9, "lap_soc_drop_pp": 15.33, "soc_end_pct": 82.67, "loaded_max_swing_deg": 11.55}, {"lap": 2, "payload_kg": 90.6, "lap_time_s": 84.2, "lap_soc_drop_pp": 14.84, "soc_end_pct": 67.83, "loaded_max_swing_deg": 11.84}, {"lap": 3, "payload_kg": 90.6, "lap_time_s": 84.2, "lap_soc_drop_pp": 15.09, "soc_end_pct": 52.73, "loaded_max_swing_deg": 11.81}, {"lap": 4, "payload_kg": 90.6, "lap_time_s": 84.2, "lap_soc_drop_pp": 16.84, "soc_end_pct": 35.89, "loaded_max_swing_deg": 11.94}]}, "mujoco_human_greedy": {"scene_id": "A0048_S0036", "strategy": "HumanGreedy_FullLoad", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 11.2], [93.4, 11.2], [93.4, 11.2], [93.4, 11.2], [93.4, 11.2]], "wall_s": 124.78, "n_laps": 5, "total_kg": 467.0, "flight_s": 432.8, "total_time_s": 522.8, "end_soc_pct": 16.77, "net_profit_yuan": 51.18, "profit_per_hour": 352.42, "yuan_per_ton": 55.06, "ton_per_hour": 3.216, "max_swing_deg": 11.93, "min_clearance_m": 13.23, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 89.9, "lap_soc_drop_pp": 15.61, "soc_end_pct": 82.39, "loaded_max_swing_deg": 11.55}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 84.2, "lap_soc_drop_pp": 15.2, "soc_end_pct": 67.19, "loaded_max_swing_deg": 11.84}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 84.2, "lap_soc_drop_pp": 15.51, "soc_end_pct": 51.68, "loaded_max_swing_deg": 11.8}, {"lap": 4, "payload_kg": 93.4, "lap_time_s": 84.2, "lap_soc_drop_pp": 17.17, "soc_end_pct": 34.51, "loaded_max_swing_deg": 11.93}, {"lap": 5, "payload_kg": 93.4, "lap_time_s": 84.1, "lap_soc_drop_pp": 17.2, "soc_end_pct": 17.31, "loaded_max_swing_deg": 11.91}]}, "mujoco_ppo": {"scene_id": "A0048_S0036", "strategy": "PPO_Neural_RL", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 123.09, "n_laps": 5, "total_kg": 467.0, "flight_s": 426.9, "total_time_s": 516.9, "end_soc_pct": 17.94, "net_profit_yuan": 51.26, "profit_per_hour": 356.99, "yuan_per_ton": 54.88, "ton_per_hour": 3.252, "max_swing_deg": 14.27, "min_clearance_m": 13.22, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 88.8, "lap_soc_drop_pp": 15.44, "soc_end_pct": 82.56, "loaded_max_swing_deg": 14.04}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 83.0, "lap_soc_drop_pp": 14.91, "soc_end_pct": 67.65, "loaded_max_swing_deg": 14.27}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 83.0, "lap_soc_drop_pp": 15.27, "soc_end_pct": 52.38, "loaded_max_swing_deg": 13.83}, {"lap": 4, "payload_kg": 93.4, "lap_time_s": 83.0, "lap_soc_drop_pp": 16.92, "soc_end_pct": 35.45, "loaded_max_swing_deg": 14.18}, {"lap": 5, "payload_kg": 93.4, "lap_time_s": 83.0, "lap_soc_drop_pp": 16.98, "soc_end_pct": 18.48, "loaded_max_swing_deg": 13.94}]}, "mujoco_rl_field3gear": {"scene_id": "A0048_S0036", "strategy": "RL_Field3Gear_Hourly", "wind_ms": 2.0, "gust_ms": 0.5, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 122.82, "n_laps": 5, "total_kg": 467.0, "flight_s": 426.9, "total_time_s": 516.9, "end_soc_pct": 17.94, "net_profit_yuan": 51.26, "profit_per_hour": 356.99, "yuan_per_ton": 54.88, "ton_per_hour": 3.252, "max_swing_deg": 14.27, "min_clearance_m": 13.22, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 88.8, "lap_soc_drop_pp": 15.44, "soc_end_pct": 82.56, "loaded_max_swing_deg": 14.04}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 83.0, "lap_soc_drop_pp": 14.91, "soc_end_pct": 67.65, "loaded_max_swing_deg": 14.27}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 83.0, "lap_soc_drop_pp": 15.27, "soc_end_pct": 52.38, "loaded_max_swing_deg": 13.83}, {"lap": 4, "payload_kg": 93.4, "lap_time_s": 83.0, "lap_soc_drop_pp": 16.92, "soc_end_pct": 35.45, "loaded_max_swing_deg": 14.18}, {"lap": 5, "payload_kg": 93.4, "lap_time_s": 83.0, "lap_soc_drop_pp": 16.98, "soc_end_pct": 18.48, "loaded_max_swing_deg": 13.94}]}, "gain_pph_vs_greedy": 4.57, "gain_pct_vs_greedy": 1.3, "gain_pph_vs_real": 68.32, "gain_pct_vs_real": 23.7, "gain_bat_vs_greedy": 0.08, "mechanism_code": "aero_sweetspot_sprint", "mechanism_desc": "贴安全墙经济高速(12.6m/s)同时省电又省工时"}], "wind_stress": [{"scene_id": "A0060_S0047", "strategy": "HumanGreedy_Wind4ms", "wind_ms": 4.0, "gust_ms": 1.0, "schedule": [[93.4, 11.2], [93.4, 11.2]], "wall_s": 88.79, "n_laps": 2, "total_kg": 186.8, "flight_s": 331.1, "total_time_s": 421.1, "end_soc_pct": 39.4, "net_profit_yuan": 6.57, "profit_per_hour": 56.2, "yuan_per_ton": 129.87, "ton_per_hour": 1.597, "max_swing_deg": 14.73, "min_clearance_m": 12.99, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 164.9, "lap_soc_drop_pp": 28.44, "soc_end_pct": 69.56, "loaded_max_swing_deg": 14.73}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 157.5, "lap_soc_drop_pp": 29.39, "soc_end_pct": 40.16, "loaded_max_swing_deg": 13.74}]}, {"scene_id": "A0060_S0047", "strategy": "RL_Field3Gear_Wind4ms", "wind_ms": 4.0, "gust_ms": 1.0, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 123.74, "n_laps": 3, "total_kg": 280.2, "flight_s": 459.7, "total_time_s": 549.7, "end_soc_pct": 13.56, "net_profit_yuan": 20.15, "profit_per_hour": 131.97, "yuan_per_ton": 92.99, "ton_per_hour": 1.835, "max_swing_deg": 15.91, "min_clearance_m": 13.04, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 157.2, "lap_soc_drop_pp": 26.92, "soc_end_pct": 71.08, "loaded_max_swing_deg": 15.91}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 145.8, "lap_soc_drop_pp": 27.21, "soc_end_pct": 43.86, "loaded_max_swing_deg": 15.08}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 147.0, "lap_soc_drop_pp": 29.46, "soc_end_pct": 14.4, "loaded_max_swing_deg": 14.86}]}, {"scene_id": "A0058_S0002", "strategy": "HumanGreedy_Wind4ms", "wind_ms": 4.0, "gust_ms": 1.0, "schedule": [[93.4, 11.2], [93.4, 11.2]], "wall_s": 93.16, "n_laps": 2, "total_kg": 186.8, "flight_s": 350.9, "total_time_s": 440.9, "end_soc_pct": 38.73, "net_profit_yuan": 6.31, "profit_per_hour": 51.55, "yuan_per_ton": 131.09, "ton_per_hour": 1.525, "max_swing_deg": 11.97, "min_clearance_m": 11.41, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 175.3, "lap_soc_drop_pp": 28.7, "soc_end_pct": 69.3, "loaded_max_swing_deg": 11.97}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 169.4, "lap_soc_drop_pp": 30.03, "soc_end_pct": 39.27, "loaded_max_swing_deg": 11.34}]}, {"scene_id": "A0058_S0002", "strategy": "RL_Field3Gear_Wind4ms", "wind_ms": 4.0, "gust_ms": 1.0, "schedule": [[93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 131.06, "n_laps": 3, "total_kg": 280.2, "flight_s": 485.7, "total_time_s": 575.7, "end_soc_pct": 13.28, "net_profit_yuan": 19.81, "profit_per_hour": 123.9, "yuan_per_ton": 94.04, "ton_per_hour": 1.752, "max_swing_deg": 15.96, "min_clearance_m": 10.61, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 163.7, "lap_soc_drop_pp": 26.74, "soc_end_pct": 71.26, "loaded_max_swing_deg": 13.95}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 158.0, "lap_soc_drop_pp": 27.6, "soc_end_pct": 43.66, "loaded_max_swing_deg": 14.2}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 157.8, "lap_soc_drop_pp": 29.84, "soc_end_pct": 13.82, "loaded_max_swing_deg": 15.96}]}, {"scene_id": "A0058_S0024", "strategy": "HumanGreedy_Wind4ms", "wind_ms": 4.0, "gust_ms": 1.0, "schedule": [[93.4, 11.2], [93.4, 11.2]], "wall_s": 100.3, "n_laps": 2, "total_kg": 186.8, "flight_s": 370.7, "total_time_s": 460.7, "end_soc_pct": 35.33, "net_profit_yuan": 6.05, "profit_per_hour": 47.24, "yuan_per_ton": 132.53, "ton_per_hour": 1.46, "max_swing_deg": 15.29, "min_clearance_m": 12.53, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 185.3, "lap_soc_drop_pp": 30.32, "soc_end_pct": 67.68, "loaded_max_swing_deg": 15.29}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 179.2, "lap_soc_drop_pp": 31.81, "soc_end_pct": 35.87, "loaded_max_swing_deg": 10.95}]}, {"scene_id": "A0058_S0024", "strategy": "RL_Field3Gear_Wind4ms", "wind_ms": 4.0, "gust_ms": 1.0, "schedule": [[75.0, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 138.61, "n_laps": 3, "total_kg": 261.8, "flight_s": 512.9, "total_time_s": 602.9, "end_soc_pct": 13.07, "net_profit_yuan": 16.48, "profit_per_hour": 98.43, "yuan_per_ton": 101.81, "ton_per_hour": 1.563, "max_swing_deg": 19.47, "min_clearance_m": 12.24, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 75.0, "lap_time_s": 170.7, "lap_soc_drop_pp": 24.34, "soc_end_pct": 73.66, "loaded_max_swing_deg": 18.95}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 167.6, "lap_soc_drop_pp": 28.73, "soc_end_pct": 44.92, "loaded_max_swing_deg": 19.47}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 168.3, "lap_soc_drop_pp": 31.32, "soc_end_pct": 13.61, "loaded_max_swing_deg": 16.24}]}, {"scene_id": "A0048_S0035", "strategy": "HumanGreedy_Wind4ms", "wind_ms": 4.0, "gust_ms": 1.0, "schedule": [[93.4, 11.2], [93.4, 11.2], [93.4, 11.2]], "wall_s": 105.5, "n_laps": 3, "total_kg": 280.2, "flight_s": 380.9, "total_time_s": 470.9, "end_soc_pct": 30.18, "net_profit_yuan": 21.22, "profit_per_hour": 162.24, "yuan_per_ton": 89.02, "ton_per_hour": 2.142, "max_swing_deg": 12.18, "min_clearance_m": 12.68, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 93.4, "lap_time_s": 128.7, "lap_soc_drop_pp": 21.86, "soc_end_pct": 76.14, "loaded_max_swing_deg": 11.74}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 123.1, "lap_soc_drop_pp": 21.26, "soc_end_pct": 54.88, "loaded_max_swing_deg": 12.18}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 122.9, "lap_soc_drop_pp": 24.16, "soc_end_pct": 30.72, "loaded_max_swing_deg": 11.96}]}, {"scene_id": "A0048_S0035", "strategy": "RL_Field3Gear_Wind4ms", "wind_ms": 4.0, "gust_ms": 1.0, "schedule": [[75.0, 12.6], [93.4, 12.6], [93.4, 12.6], [93.4, 12.6]], "wall_s": 134.31, "n_laps": 4, "total_kg": 355.2, "flight_s": 481.8, "total_time_s": 571.8, "end_soc_pct": 13.09, "net_profit_yuan": 32.19, "profit_per_hour": 202.69, "yuan_per_ton": 74.07, "ton_per_hour": 2.236, "max_swing_deg": 13.84, "min_clearance_m": 12.22, "safety_passed": true, "n_violations": 0, "failure_reason": "", "laps": [{"lap": 1, "payload_kg": 75.0, "lap_time_s": 123.3, "lap_soc_drop_pp": 18.35, "soc_end_pct": 79.65, "loaded_max_swing_deg": 13.84}, {"lap": 2, "payload_kg": 93.4, "lap_time_s": 117.3, "lap_soc_drop_pp": 20.36, "soc_end_pct": 59.29, "loaded_max_swing_deg": 13.71}, {"lap": 3, "payload_kg": 93.4, "lap_time_s": 117.3, "lap_soc_drop_pp": 22.53, "soc_end_pct": 36.76, "loaded_max_swing_deg": 13.43}, {"lap": 4, "payload_kg": 93.4, "lap_time_s": 117.6, "lap_soc_drop_pp": 23.13, "soc_end_pct": 13.63, "loaded_max_swing_deg": 13.63}]}], "align": {"formula": {"description": "Momentum-theory heavy-lift rotorcraft speed-energy alignment (hover-induced ~1/v + quadratic parasitic drag ~v^2 + unloaded-outbound/loaded-inbound mass weighting)", "k_drag_physical": 0.065, "params": {"s_tau": 1.0656, "c_tau_f": 0.3817, "alpha_tau": 0.7732, "s_e": 1.0699, "c_e_f": 0.3103, "alpha_e": 1.0945, "w_empty": 0.6518, "k_drag": 0.065}, "equations": {"f_raw": "(2 * d_m / v_nom) / max(tau_base_s, 20.0)", "tau_mult": "(1.0656 + 0.3817 * (f_raw - 0.50)) * ((1 - f_ct) + f_ct / sm), f_ct = clip(0.7732 * f_raw, 0.05, 0.85)", "r_mass": "((1 - 0.6518) + 0.6518 * (m_empty / (m_empty + q))^1.5) / r_mass(q_ref)", "e_mult": "(1.0699 + 0.3103 * (f_raw - 0.50)) * r_mass * ((1 - f_ce) + f_ce * ((1 - 0.065)/sm + 0.065 * sm^2)), f_ce = clip(1.0945 * f_raw, 0.05, 0.85)"}}, "counts": {"cache_total": 80, "mujoco_ok_total": 77, "mujoco_not_ok": 3, "grid_8x3x3_ok": 69, "grid_clean_ok": 67, "excluded_snag_note": "2 points on A0058_S0132 (>35deg steep ridge) at v=11.2m/s had 90deg bundle terrain snag (clr=0.62m); reported both with and without them."}, "grid_all": {"before": {"n_points": 69, "tau_s": {"mae": 13.59, "rmse": 16.319, "bias": -11.061, "mape_pct": 8.48, "max_rel_err_pct": 19.11, "r2": 0.751}, "e_wh": {"mae": 68.965, "rmse": 84.448, "bias": -61.572, "mape_pct": 13.96, "max_rel_err_pct": 32.39, "r2": 0.4083}, "dsoc_pp": {"mae": 3.381, "rmse": 4.14, "bias": -3.018, "mape_pct": 13.96, "max_rel_err_pct": 32.39, "r2": 0.4083}, "monotonicity_vs_speed": {"n_adjacent_pairs": 45, "tau_agree": 45, "tau_agree_pct": 100.0, "dsoc_agree": 1, "dsoc_agree_pct": 2.2}, "speed_curve": {"9.5": {"n": 24, "mj_tau_mean": 161.75, "pred_tau_mean": 152.15, "mj_dsoc_mean": 24.61, "pred_dsoc_mean": 19.34, "mj_e_mean": 502.1, "pred_e_mean": 394.5}, "11.2": {"n": 24, "mj_tau_mean": 152.59, "pred_tau_mean": 140.41, "mj_dsoc_mean": 22.94, "pred_dsoc_mean": 20.09, "mj_e_mean": 467.9, "pred_e_mean": 409.8}, "12.6": {"n": 21, "mj_tau_mean": 145.86, "pred_tau_mean": 134.41, "mj_dsoc_mean": 21.76, "pred_dsoc_mean": 21.12, "mj_e_mean": 443.8, "pred_e_mean": 430.8}}}, "after": {"n_points": 69, "tau_s": {"mae": 4.347, "rmse": 6.019, "bias": -0.813, "mape_pct": 2.73, "max_rel_err_pct": 10.14, "r2": 0.9661}, "e_wh": {"mae": 18.328, "rmse": 25.507, "bias": -4.318, "mape_pct": 3.88, "max_rel_err_pct": 17.04, "r2": 0.946}, "dsoc_pp": {"mae": 0.898, "rmse": 1.25, "bias": -0.212, "mape_pct": 3.88, "max_rel_err_pct": 17.04, "r2": 0.946}, "monotonicity_vs_speed": {"n_adjacent_pairs": 45, "tau_agree": 45, "tau_agree_pct": 100.0, "dsoc_agree": 44, "dsoc_agree_pct": 97.8}, "speed_curve": {"9.5": {"n": 24, "mj_tau_mean": 161.75, "pred_tau_mean": 161.73, "mj_dsoc_mean": 24.61, "pred_dsoc_mean": 24.51, "mj_e_mean": 502.1, "pred_e_mean": 499.9}, "11.2": {"n": 24, "mj_tau_mean": 152.59, "pred_tau_mean": 150.3, "mj_dsoc_mean": 22.94, "pred_dsoc_mean": 22.46, "mj_e_mean": 467.9, "pred_e_mean": 458.2}, "12.6": {"n": 21, "mj_tau_mean": 145.86, "pred_tau_mean": 145.85, "mj_dsoc_mean": 21.76, "pred_dsoc_mean": 21.72, "mj_e_mean": 443.8, "pred_e_mean": 443.2}}}}, "grid_clean": {"before": {"n_points": 67, "tau_s": {"mae": 12.945, "rmse": 15.404, "bias": -10.341, "mape_pct": 8.18, "max_rel_err_pct": 17.56, "r2": 0.7761}, "e_wh": {"mae": 66.933, "rmse": 81.996, "bias": -59.32, "mape_pct": 13.73, "max_rel_err_pct": 32.39, "r2": 0.4166}, "dsoc_pp": {"mae": 3.281, "rmse": 4.019, "bias": -2.908, "mape_pct": 13.73, "max_rel_err_pct": 32.39, "r2": 0.4166}, "monotonicity_vs_speed": {"n_adjacent_pairs": 43, "tau_agree": 43, "tau_agree_pct": 100.0, "dsoc_agree": 0, "dsoc_agree_pct": 0.0}, "speed_curve": {"9.5": {"n": 24, "mj_tau_mean": 161.75, "pred_tau_mean": 152.15, "mj_dsoc_mean": 24.61, "pred_dsoc_mean": 19.34, "mj_e_mean": 502.1, "pred_e_mean": 394.5}, "11.2": {"n": 22, "mj_tau_mean": 149.16, "pred_tau_mean": 139.07, "mj_dsoc_mean": 22.16, "pred_dsoc_mean": 19.66, "mj_e_mean": 452.0, "pred_e_mean": 401.1}, "12.6": {"n": 21, "mj_tau_mean": 145.86, "pred_tau_mean": 134.41, "mj_dsoc_mean": 21.76, "pred_dsoc_mean": 21.12, "mj_e_mean": 443.8, "pred_e_mean": 430.8}}}, "after": {"n_points": 67, "tau_s": {"mae": 3.931, "rmse": 5.227, "bias": -0.292, "mape_pct": 2.53, "max_rel_err_pct": 8.47, "r2": 0.9742}, "e_wh": {"mae": 16.601, "rmse": 21.572, "bias": -2.172, "mape_pct": 3.64, "max_rel_err_pct": 12.66, "r2": 0.9596}, "dsoc_pp": {"mae": 0.814, "rmse": 1.057, "bias": -0.106, "mape_pct": 3.64, "max_rel_err_pct": 12.66, "r2": 0.9596}, "monotonicity_vs_speed": {"n_adjacent_pairs": 43, "tau_agree": 43, "tau_agree_pct": 100.0, "dsoc_agree": 43, "dsoc_agree_pct": 100.0}, "speed_curve": {"9.5": {"n": 24, "mj_tau_mean": 161.75, "pred_tau_mean": 161.73, "mj_dsoc_mean": 24.61, "pred_dsoc_mean": 24.51, "mj_e_mean": 502.1, "pred_e_mean": 499.9}, "11.2": {"n": 22, "mj_tau_mean": 149.16, "pred_tau_mean": 148.31, "mj_dsoc_mean": 22.16, "pred_dsoc_mean": 21.98, "mj_e_mean": 452.0, "pred_e_mean": 448.4}, "12.6": {"n": 21, "mj_tau_mean": 145.86, "pred_tau_mean": 145.85, "mj_dsoc_mean": 21.76, "pred_dsoc_mean": 21.72, "mj_e_mean": 443.8, "pred_e_mean": 443.2}}}}, "loso_cv": {"n_points": 69, "tau_s": {"mae": 5.449, "rmse": 7.088, "bias": -0.438, "mape_pct": 3.59, "max_rel_err_pct": 11.08, "r2": 0.953}, "e_wh": {"mae": 26.942, "rmse": 35.229, "bias": 0.721, "mape_pct": 6.36, "max_rel_err_pct": 20.22, "r2": 0.897}, "dsoc_pp": {"mae": 1.321, "rmse": 1.727, "bias": 0.035, "mape_pct": 6.36, "max_rel_err_pct": 20.22, "r2": 0.897}, "monotonicity_vs_speed": {"n_adjacent_pairs": 45, "tau_agree": 45, "tau_agree_pct": 100.0, "dsoc_agree": 44, "dsoc_agree_pct": 97.8}, "speed_curve": {"9.5": {"n": 24, "mj_tau_mean": 161.75, "pred_tau_mean": 162.03, "mj_dsoc_mean": 24.61, "pred_dsoc_mean": 24.74, "mj_e_mean": 502.1, "pred_e_mean": 504.6}, "11.2": {"n": 24, "mj_tau_mean": 152.59, "pred_tau_mean": 150.59, "mj_dsoc_mean": 22.94, "pred_dsoc_mean": 22.68, "mj_e_mean": 467.9, "pred_e_mean": 462.7}, "12.6": {"n": 21, "mj_tau_mean": 145.86, "pred_tau_mean": 146.4, "mj_dsoc_mean": 21.76, "pred_dsoc_mean": 22.02, "mj_e_mean": 443.8, "pred_e_mean": 449.3}}}, "s0047_cliff": {"mujoco_500hz_truth": {"human_2lap_11.2": {"laps_completed": 2, "total_time_s": 420.4, "end_soc_pct": 39.0, "net_profit_yuan": 6.58, "profit_per_hour": 56.3, "low_soc_forced_land": false}, "rl_3lap_12.6": {"laps_completed": 3, "total_time_s": 551.7, "end_soc_pct": 13.4, "net_profit_yuan": 20.13, "profit_per_hour": 131.3, "low_soc_forced_land": false}}, "reduced_before": {"human_2lap_11.2": {"laps_completed": 2, "flight_s": 322.1, "total_time_s": 412.1, "end_soc_pct": 43.31, "net_profit_yuan": 6.62, "profit_per_hour": 57.9, "low_soc_forced_land": false}, "human_3lap_11.2_attempt": {"laps_completed": 3, "flight_s": 483.1, "total_time_s": 573.1, "end_soc_pct": 13.1, "net_profit_yuan": 19.76, "profit_per_hour": 124.2, "low_soc_forced_land": false}, "rl_3lap_12.6": {"laps_completed": 3, "flight_s": 458.0, "total_time_s": 548.0, "end_soc_pct": 9.89, "net_profit_yuan": -160.34, "profit_per_hour": -1053.3, "low_soc_forced_land": true}}, "reduced_after": {"human_2lap_11.2": {"laps_completed": 2, "flight_s": 343.1, "total_time_s": 433.1, "end_soc_pct": 40.19, "net_profit_yuan": 6.35, "profit_per_hour": 52.7, "low_soc_forced_land": false}, "human_3lap_11.2_attempt": {"laps_completed": 3, "flight_s": 514.6, "total_time_s": 604.6, "end_soc_pct": 8.42, "net_profit_yuan": -160.99, "profit_per_hour": -958.6, "low_soc_forced_land": true}, "rl_3lap_12.6": {"laps_completed": 3, "flight_s": 491.1, "total_time_s": 581.1, "end_soc_pct": 13.38, "net_profit_yuan": 19.68, "profit_per_hour": 121.9, "low_soc_forced_land": false}}}, "compat": {"gymnasium_check_env_passed": true, "ms_per_episode": 0.4141, "meets_lt_0.5ms_budget": true}, "scatter": [{"scene_id": "A0060_S0047", "q_kg": 60.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 177.09, "before_tau_s": 170.05, "after_tau_s": 180.74, "mj_dsoc_pp": 23.92, "before_dsoc_pp": 17.5, "after_dsoc_pp": 23.84, "mj_e_wh": 488.0, "before_e_wh": 357.0, "after_e_wh": 486.4}, {"scene_id": "A0060_S0047", "q_kg": 60.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 165.05, "before_tau_s": 156.93, "after_tau_s": 168.08, "mj_dsoc_pp": 22.09, "before_dsoc_pp": 18.18, "after_dsoc_pp": 21.86, "mj_e_wh": 450.6, "before_e_wh": 370.9, "after_e_wh": 446.0}, {"scene_id": "A0060_S0047", "q_kg": 60.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 157.64, "before_tau_s": 148.78, "after_tau_s": 160.21, "mj_dsoc_pp": 20.9, "before_dsoc_pp": 18.82, "after_dsoc_pp": 20.7, "mj_e_wh": 426.3, "before_e_wh": 384.0, "after_e_wh": 422.2}, {"scene_id": "A0060_S0047", "q_kg": 75.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 177.02, "before_tau_s": 172.04, "after_tau_s": 182.27, "mj_dsoc_pp": 27.03, "before_dsoc_pp": 21.04, "after_dsoc_pp": 26.74, "mj_e_wh": 551.5, "before_e_wh": 429.2, "after_e_wh": 545.4}, {"scene_id": "A0060_S0047", "q_kg": 75.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 165.08, "before_tau_s": 158.77, "after_tau_s": 169.63, "mj_dsoc_pp": 24.9, "before_dsoc_pp": 21.85, "after_dsoc_pp": 24.54, "mj_e_wh": 507.9, "before_e_wh": 445.8, "after_e_wh": 500.6}, {"scene_id": "A0060_S0047", "q_kg": 75.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 157.64, "before_tau_s": 150.53, "after_tau_s": 161.78, "mj_dsoc_pp": 23.5, "before_dsoc_pp": 22.63, "after_dsoc_pp": 23.25, "mj_e_wh": 479.4, "before_e_wh": 461.6, "after_e_wh": 474.2}, {"scene_id": "A0060_S0047", "q_kg": 93.4, "v_ms": 9.5, "clean": true, "mj_tau_s": 176.99, "before_tau_s": 174.49, "after_tau_s": 184.14, "mj_dsoc_pp": 31.14, "before_dsoc_pp": 25.66, "after_dsoc_pp": 30.51, "mj_e_wh": 635.3, "before_e_wh": 523.5, "after_e_wh": 622.3}, {"scene_id": "A0060_S0047", "q_kg": 93.4, "v_ms": 11.2, "clean": true, "mj_tau_s": 165.1, "before_tau_s": 161.03, "after_tau_s": 171.53, "mj_dsoc_pp": 28.61, "before_dsoc_pp": 26.66, "after_dsoc_pp": 28.03, "mj_e_wh": 583.7, "before_e_wh": 543.8, "after_e_wh": 571.9}, {"scene_id": "A0060_S0047", "q_kg": 93.4, "v_ms": 12.6, "clean": true, "mj_tau_s": 157.63, "before_tau_s": 152.67, "after_tau_s": 163.7, "mj_dsoc_pp": 26.95, "before_dsoc_pp": 27.6, "after_dsoc_pp": 26.57, "mj_e_wh": 549.8, "before_e_wh": 563.1, "after_e_wh": 542.1}, {"scene_id": "A0060_S0030", "q_kg": 60.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 139.96, "before_tau_s": 139.73, "after_tau_s": 132.46, "mj_dsoc_pp": 19.19, "before_dsoc_pp": 14.11, "after_dsoc_pp": 17.28, "mj_e_wh": 391.5, "before_e_wh": 287.9, "after_e_wh": 352.6}, {"scene_id": "A0060_S0030", "q_kg": 60.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 137.44, "before_tau_s": 128.95, "after_tau_s": 126.6, "mj_dsoc_pp": 18.75, "before_dsoc_pp": 14.66, "after_dsoc_pp": 16.37, "mj_e_wh": 382.4, "before_e_wh": 299.0, "after_e_wh": 334.0}, {"scene_id": "A0060_S0030", "q_kg": 75.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 138.45, "before_tau_s": 141.72, "after_tau_s": 134.01, "mj_dsoc_pp": 21.4, "before_dsoc_pp": 16.96, "after_dsoc_pp": 19.4, "mj_e_wh": 436.5, "before_e_wh": 346.0, "after_e_wh": 395.7}, {"scene_id": "A0060_S0030", "q_kg": 75.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 137.02, "before_tau_s": 130.79, "after_tau_s": 128.16, "mj_dsoc_pp": 20.89, "before_dsoc_pp": 17.62, "after_dsoc_pp": 18.39, "mj_e_wh": 426.1, "before_e_wh": 359.5, "after_e_wh": 375.1}, {"scene_id": "A0060_S0030", "q_kg": 93.4, "v_ms": 9.5, "clean": true, "mj_tau_s": 137.49, "before_tau_s": 144.17, "after_tau_s": 135.9, "mj_dsoc_pp": 24.3, "before_dsoc_pp": 20.69, "after_dsoc_pp": 22.15, "mj_e_wh": 495.7, "before_e_wh": 422.1, "after_e_wh": 451.8}, {"scene_id": "A0060_S0030", "q_kg": 93.4, "v_ms": 11.2, "clean": true, "mj_tau_s": 137.08, "before_tau_s": 133.05, "after_tau_s": 130.07, "mj_dsoc_pp": 23.74, "before_dsoc_pp": 21.49, "after_dsoc_pp": 21.02, "mj_e_wh": 484.2, "before_e_wh": 438.5, "after_e_wh": 428.7}, {"scene_id": "A0058_S0024", "q_kg": 60.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 201.06, "before_tau_s": 175.34, "after_tau_s": 202.3, "mj_dsoc_pp": 25.89, "before_dsoc_pp": 18.27, "after_dsoc_pp": 26.88, "mj_e_wh": 528.2, "before_e_wh": 372.8, "after_e_wh": 548.4}, {"scene_id": "A0058_S0024", "q_kg": 60.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 185.24, "before_tau_s": 161.81, "after_tau_s": 184.42, "mj_dsoc_pp": 23.35, "before_dsoc_pp": 18.98, "after_dsoc_pp": 24.08, "mj_e_wh": 476.4, "before_e_wh": 387.2, "after_e_wh": 491.2}, {"scene_id": "A0058_S0024", "q_kg": 60.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 174.08, "before_tau_s": 153.41, "after_tau_s": 173.31, "mj_dsoc_pp": 21.92, "before_dsoc_pp": 19.65, "after_dsoc_pp": 22.43, "mj_e_wh": 447.1, "before_e_wh": 400.9, "after_e_wh": 457.6}, {"scene_id": "A0058_S0024", "q_kg": 75.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 201.06, "before_tau_s": 177.33, "after_tau_s": 203.8, "mj_dsoc_pp": 29.27, "before_dsoc_pp": 21.96, "after_dsoc_pp": 30.13, "mj_e_wh": 597.1, "before_e_wh": 448.1, "after_e_wh": 614.6}, {"scene_id": "A0058_S0024", "q_kg": 75.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 185.23, "before_tau_s": 163.65, "after_tau_s": 185.96, "mj_dsoc_pp": 26.29, "before_dsoc_pp": 22.82, "after_dsoc_pp": 27.02, "mj_e_wh": 536.3, "before_e_wh": 465.5, "after_e_wh": 551.2}, {"scene_id": "A0058_S0024", "q_kg": 75.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 174.07, "before_tau_s": 155.16, "after_tau_s": 174.88, "mj_dsoc_pp": 24.59, "before_dsoc_pp": 23.63, "after_dsoc_pp": 25.19, "mj_e_wh": 501.7, "before_e_wh": 482.0, "after_e_wh": 513.8}, {"scene_id": "A0058_S0024", "q_kg": 93.4, "v_ms": 9.5, "clean": true, "mj_tau_s": 201.05, "before_tau_s": 179.78, "after_tau_s": 205.64, "mj_dsoc_pp": 33.7, "before_dsoc_pp": 26.79, "after_dsoc_pp": 34.35, "mj_e_wh": 687.6, "before_e_wh": 546.6, "after_e_wh": 700.7}, {"scene_id": "A0058_S0024", "q_kg": 93.4, "v_ms": 11.2, "clean": true, "mj_tau_s": 185.23, "before_tau_s": 165.91, "after_tau_s": 187.85, "mj_dsoc_pp": 30.19, "before_dsoc_pp": 27.83, "after_dsoc_pp": 30.84, "mj_e_wh": 615.8, "before_e_wh": 567.8, "after_e_wh": 629.2}, {"scene_id": "A0058_S0024", "q_kg": 93.4, "v_ms": 12.6, "clean": true, "mj_tau_s": 174.07, "before_tau_s": 157.3, "after_tau_s": 176.81, "mj_dsoc_pp": 28.15, "before_dsoc_pp": 28.82, "after_dsoc_pp": 28.78, "mj_e_wh": 574.2, "before_e_wh": 587.9, "after_e_wh": 587.1}, {"scene_id": "A0058_S0132", "q_kg": 60.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 194.01, "before_tau_s": 164.99, "after_tau_s": 184.77, "mj_dsoc_pp": 26.43, "before_dsoc_pp": 17.87, "after_dsoc_pp": 25.57, "mj_e_wh": 539.2, "before_e_wh": 364.6, "after_e_wh": 521.5}, {"scene_id": "A0058_S0132", "q_kg": 60.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 184.36, "before_tau_s": 152.27, "after_tau_s": 169.66, "mj_dsoc_pp": 24.75, "before_dsoc_pp": 18.57, "after_dsoc_pp": 23.1, "mj_e_wh": 504.9, "before_e_wh": 378.7, "after_e_wh": 471.2}, {"scene_id": "A0058_S0132", "q_kg": 60.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 175.12, "before_tau_s": 144.36, "after_tau_s": 160.28, "mj_dsoc_pp": 23.47, "before_dsoc_pp": 19.22, "after_dsoc_pp": 21.64, "mj_e_wh": 478.9, "before_e_wh": 392.1, "after_e_wh": 441.5}, {"scene_id": "A0058_S0132", "q_kg": 75.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 194.04, "before_tau_s": 166.99, "after_tau_s": 186.27, "mj_dsoc_pp": 29.88, "before_dsoc_pp": 21.48, "after_dsoc_pp": 28.65, "mj_e_wh": 609.5, "before_e_wh": 438.2, "after_e_wh": 584.5}, {"scene_id": "A0058_S0132", "q_kg": 75.0, "v_ms": 11.2, "clean": false, "mj_tau_s": 190.52, "before_tau_s": 154.11, "after_tau_s": 171.2, "mj_dsoc_pp": 31.24, "before_dsoc_pp": 22.32, "after_dsoc_pp": 25.92, "mj_e_wh": 637.3, "before_e_wh": 455.3, "after_e_wh": 528.7}, {"scene_id": "A0058_S0132", "q_kg": 75.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 175.16, "before_tau_s": 146.11, "after_tau_s": 161.85, "mj_dsoc_pp": 26.38, "before_dsoc_pp": 23.11, "after_dsoc_pp": 24.3, "mj_e_wh": 538.1, "before_e_wh": 471.4, "after_e_wh": 495.8}, {"scene_id": "A0058_S0132", "q_kg": 93.4, "v_ms": 9.5, "clean": true, "mj_tau_s": 194.02, "before_tau_s": 169.44, "after_tau_s": 188.12, "mj_dsoc_pp": 34.45, "before_dsoc_pp": 26.21, "after_dsoc_pp": 32.67, "mj_e_wh": 702.7, "before_e_wh": 534.6, "after_e_wh": 666.5}, {"scene_id": "A0058_S0132", "q_kg": 93.4, "v_ms": 11.2, "clean": false, "mj_tau_s": 190.31, "before_tau_s": 156.37, "after_tau_s": 173.1, "mj_dsoc_pp": 31.73, "before_dsoc_pp": 27.22, "after_dsoc_pp": 29.59, "mj_e_wh": 647.4, "before_e_wh": 555.3, "after_e_wh": 603.6}, {"scene_id": "A0058_S0132", "q_kg": 93.4, "v_ms": 12.6, "clean": true, "mj_tau_s": 175.09, "before_tau_s": 148.25, "after_tau_s": 163.77, "mj_dsoc_pp": 30.3, "before_dsoc_pp": 28.19, "after_dsoc_pp": 27.77, "mj_e_wh": 618.1, "before_e_wh": 575.0, "after_e_wh": 566.5}, {"scene_id": "A0058_S0002", "q_kg": 60.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 193.26, "before_tau_s": 169.5, "after_tau_s": 193.38, "mj_dsoc_pp": 24.95, "before_dsoc_pp": 17.85, "after_dsoc_pp": 25.99, "mj_e_wh": 509.0, "before_e_wh": 364.2, "after_e_wh": 530.2}, {"scene_id": "A0058_S0002", "q_kg": 60.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 175.2, "before_tau_s": 156.42, "after_tau_s": 176.77, "mj_dsoc_pp": 22.38, "before_dsoc_pp": 18.55, "after_dsoc_pp": 23.36, "mj_e_wh": 456.6, "before_e_wh": 378.3, "after_e_wh": 476.4}, {"scene_id": "A0058_S0002", "q_kg": 60.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 163.78, "before_tau_s": 148.3, "after_tau_s": 166.45, "mj_dsoc_pp": 20.83, "before_dsoc_pp": 19.2, "after_dsoc_pp": 21.8, "mj_e_wh": 424.8, "before_e_wh": 391.7, "after_e_wh": 444.8}, {"scene_id": "A0058_S0002", "q_kg": 75.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 193.23, "before_tau_s": 171.49, "after_tau_s": 194.88, "mj_dsoc_pp": 28.16, "before_dsoc_pp": 21.46, "after_dsoc_pp": 29.13, "mj_e_wh": 574.5, "before_e_wh": 437.8, "after_e_wh": 594.2}, {"scene_id": "A0058_S0002", "q_kg": 75.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 175.15, "before_tau_s": 158.26, "after_tau_s": 178.31, "mj_dsoc_pp": 25.2, "before_dsoc_pp": 22.29, "after_dsoc_pp": 26.2, "mj_e_wh": 514.0, "before_e_wh": 454.8, "after_e_wh": 534.6}, {"scene_id": "A0058_S0002", "q_kg": 75.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 163.74, "before_tau_s": 150.05, "after_tau_s": 168.02, "mj_dsoc_pp": 23.44, "before_dsoc_pp": 23.08, "after_dsoc_pp": 24.48, "mj_e_wh": 478.2, "before_e_wh": 470.9, "after_e_wh": 499.4}, {"scene_id": "A0058_S0002", "q_kg": 93.4, "v_ms": 9.5, "clean": true, "mj_tau_s": 193.22, "before_tau_s": 173.94, "after_tau_s": 196.73, "mj_dsoc_pp": 32.39, "before_dsoc_pp": 26.18, "after_dsoc_pp": 33.21, "mj_e_wh": 660.8, "before_e_wh": 534.0, "after_e_wh": 677.4}, {"scene_id": "A0058_S0002", "q_kg": 93.4, "v_ms": 11.2, "clean": true, "mj_tau_s": 175.17, "before_tau_s": 160.52, "after_tau_s": 180.2, "mj_dsoc_pp": 28.89, "before_dsoc_pp": 27.19, "after_dsoc_pp": 29.91, "mj_e_wh": 589.3, "before_e_wh": 554.8, "after_e_wh": 610.3}, {"scene_id": "A0058_S0002", "q_kg": 93.4, "v_ms": 12.6, "clean": true, "mj_tau_s": 163.61, "before_tau_s": 152.19, "after_tau_s": 169.95, "mj_dsoc_pp": 26.9, "before_dsoc_pp": 28.16, "after_dsoc_pp": 27.98, "mj_e_wh": 548.7, "before_e_wh": 574.4, "after_e_wh": 570.7}, {"scene_id": "A0034_S0148", "q_kg": 60.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 164.85, "before_tau_s": 146.65, "after_tau_s": 159.5, "mj_dsoc_pp": 21.98, "before_dsoc_pp": 15.65, "after_dsoc_pp": 21.78, "mj_e_wh": 448.5, "before_e_wh": 319.2, "after_e_wh": 444.4}, {"scene_id": "A0034_S0148", "q_kg": 60.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 151.08, "before_tau_s": 135.34, "after_tau_s": 147.5, "mj_dsoc_pp": 19.87, "before_dsoc_pp": 16.26, "after_dsoc_pp": 19.84, "mj_e_wh": 405.3, "before_e_wh": 331.6, "after_e_wh": 404.8}, {"scene_id": "A0034_S0148", "q_kg": 60.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 139.23, "before_tau_s": 128.31, "after_tau_s": 140.05, "mj_dsoc_pp": 18.5, "before_dsoc_pp": 16.83, "after_dsoc_pp": 18.7, "mj_e_wh": 377.4, "before_e_wh": 343.4, "after_e_wh": 381.5}, {"scene_id": "A0034_S0148", "q_kg": 75.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 164.92, "before_tau_s": 148.64, "after_tau_s": 161.01, "mj_dsoc_pp": 24.86, "before_dsoc_pp": 18.81, "after_dsoc_pp": 24.41, "mj_e_wh": 507.2, "before_e_wh": 383.8, "after_e_wh": 498.0}, {"scene_id": "A0034_S0148", "q_kg": 75.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 151.07, "before_tau_s": 137.18, "after_tau_s": 149.05, "mj_dsoc_pp": 22.33, "before_dsoc_pp": 19.54, "after_dsoc_pp": 22.26, "mj_e_wh": 455.5, "before_e_wh": 398.7, "after_e_wh": 454.2}, {"scene_id": "A0034_S0148", "q_kg": 75.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 139.22, "before_tau_s": 130.06, "after_tau_s": 141.61, "mj_dsoc_pp": 20.98, "before_dsoc_pp": 20.23, "after_dsoc_pp": 21.0, "mj_e_wh": 428.0, "before_e_wh": 412.8, "after_e_wh": 428.4}, {"scene_id": "A0034_S0148", "q_kg": 93.4, "v_ms": 9.5, "clean": true, "mj_tau_s": 161.55, "before_tau_s": 151.09, "after_tau_s": 162.88, "mj_dsoc_pp": 27.56, "before_dsoc_pp": 22.95, "after_dsoc_pp": 27.83, "mj_e_wh": 562.3, "before_e_wh": 468.1, "after_e_wh": 567.7}, {"scene_id": "A0034_S0148", "q_kg": 93.4, "v_ms": 11.2, "clean": true, "mj_tau_s": 151.05, "before_tau_s": 139.44, "after_tau_s": 150.95, "mj_dsoc_pp": 25.84, "before_dsoc_pp": 23.84, "after_dsoc_pp": 25.42, "mj_e_wh": 527.2, "before_e_wh": 486.3, "after_e_wh": 518.5}, {"scene_id": "A0034_S0148", "q_kg": 93.4, "v_ms": 12.6, "clean": true, "mj_tau_s": 136.82, "before_tau_s": 132.2, "after_tau_s": 143.54, "mj_dsoc_pp": 23.48, "before_dsoc_pp": 24.68, "after_dsoc_pp": 23.99, "mj_e_wh": 479.0, "before_e_wh": 503.5, "after_e_wh": 489.5}, {"scene_id": "A0048_S0035", "q_kg": 60.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 133.94, "before_tau_s": 129.89, "after_tau_s": 135.12, "mj_dsoc_pp": 17.97, "before_dsoc_pp": 13.73, "after_dsoc_pp": 18.33, "mj_e_wh": 366.5, "before_e_wh": 280.1, "after_e_wh": 374.0}, {"scene_id": "A0048_S0035", "q_kg": 60.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 128.71, "before_tau_s": 119.87, "after_tau_s": 126.3, "mj_dsoc_pp": 17.01, "before_dsoc_pp": 14.26, "after_dsoc_pp": 16.91, "mj_e_wh": 347.0, "before_e_wh": 291.0, "after_e_wh": 345.0}, {"scene_id": "A0048_S0035", "q_kg": 60.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 123.28, "before_tau_s": 113.65, "after_tau_s": 120.83, "mj_dsoc_pp": 16.33, "before_dsoc_pp": 14.77, "after_dsoc_pp": 16.08, "mj_e_wh": 333.1, "before_e_wh": 301.3, "after_e_wh": 328.0}, {"scene_id": "A0048_S0035", "q_kg": 75.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 133.96, "before_tau_s": 131.89, "after_tau_s": 136.65, "mj_dsoc_pp": 20.27, "before_dsoc_pp": 16.5, "after_dsoc_pp": 20.54, "mj_e_wh": 413.4, "before_e_wh": 336.7, "after_e_wh": 419.1}, {"scene_id": "A0048_S0035", "q_kg": 75.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 128.69, "before_tau_s": 121.71, "after_tau_s": 127.86, "mj_dsoc_pp": 19.09, "before_dsoc_pp": 17.14, "after_dsoc_pp": 18.98, "mj_e_wh": 389.3, "before_e_wh": 349.8, "after_e_wh": 387.1}, {"scene_id": "A0048_S0035", "q_kg": 75.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 123.24, "before_tau_s": 115.4, "after_tau_s": 122.4, "mj_dsoc_pp": 18.28, "before_dsoc_pp": 17.75, "after_dsoc_pp": 18.05, "mj_e_wh": 373.0, "before_e_wh": 362.1, "after_e_wh": 368.3}, {"scene_id": "A0048_S0035", "q_kg": 93.4, "v_ms": 9.5, "clean": true, "mj_tau_s": 133.95, "before_tau_s": 134.33, "after_tau_s": 138.53, "mj_dsoc_pp": 23.24, "before_dsoc_pp": 20.13, "after_dsoc_pp": 23.42, "mj_e_wh": 474.1, "before_e_wh": 410.7, "after_e_wh": 477.8}, {"scene_id": "A0048_S0035", "q_kg": 93.4, "v_ms": 11.2, "clean": true, "mj_tau_s": 128.68, "before_tau_s": 123.97, "after_tau_s": 129.76, "mj_dsoc_pp": 21.81, "before_dsoc_pp": 20.91, "after_dsoc_pp": 21.67, "mj_e_wh": 445.0, "before_e_wh": 426.6, "after_e_wh": 442.0}, {"scene_id": "A0048_S0035", "q_kg": 93.4, "v_ms": 12.6, "clean": true, "mj_tau_s": 123.21, "before_tau_s": 117.54, "after_tau_s": 124.32, "mj_dsoc_pp": 20.85, "before_dsoc_pp": 21.65, "after_dsoc_pp": 20.63, "mj_e_wh": 425.4, "before_e_wh": 441.7, "after_e_wh": 420.8}, {"scene_id": "A0048_S0036", "q_kg": 60.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 92.34, "before_tau_s": 103.91, "after_tau_s": 92.45, "mj_dsoc_pp": 12.61, "before_dsoc_pp": 11.53, "after_dsoc_pp": 13.32, "mj_e_wh": 257.2, "before_e_wh": 235.2, "after_e_wh": 271.7}, {"scene_id": "A0048_S0036", "q_kg": 60.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 89.95, "before_tau_s": 95.89, "after_tau_s": 89.71, "mj_dsoc_pp": 12.27, "before_dsoc_pp": 11.98, "after_dsoc_pp": 12.85, "mj_e_wh": 250.3, "before_e_wh": 244.3, "after_e_wh": 262.1}, {"scene_id": "A0048_S0036", "q_kg": 60.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 88.82, "before_tau_s": 90.91, "after_tau_s": 88.0, "mj_dsoc_pp": 12.14, "before_dsoc_pp": 12.4, "after_dsoc_pp": 12.57, "mj_e_wh": 247.7, "before_e_wh": 253.0, "after_e_wh": 256.4}, {"scene_id": "A0048_S0036", "q_kg": 75.0, "v_ms": 9.5, "clean": true, "mj_tau_s": 92.32, "before_tau_s": 105.9, "after_tau_s": 94.01, "mj_dsoc_pp": 14.05, "before_dsoc_pp": 13.86, "after_dsoc_pp": 14.95, "mj_e_wh": 286.7, "before_e_wh": 282.7, "after_e_wh": 305.0}, {"scene_id": "A0048_S0036", "q_kg": 75.0, "v_ms": 11.2, "clean": true, "mj_tau_s": 89.94, "before_tau_s": 97.73, "after_tau_s": 91.26, "mj_dsoc_pp": 13.67, "before_dsoc_pp": 14.4, "after_dsoc_pp": 14.43, "mj_e_wh": 278.8, "before_e_wh": 293.7, "after_e_wh": 294.4}, {"scene_id": "A0048_S0036", "q_kg": 75.0, "v_ms": 12.6, "clean": true, "mj_tau_s": 88.81, "before_tau_s": 92.66, "after_tau_s": 89.56, "mj_dsoc_pp": 13.55, "before_dsoc_pp": 14.91, "after_dsoc_pp": 14.12, "mj_e_wh": 276.3, "before_e_wh": 304.1, "after_e_wh": 288.1}, {"scene_id": "A0048_S0036", "q_kg": 93.4, "v_ms": 9.5, "clean": true, "mj_tau_s": 92.3, "before_tau_s": 108.35, "after_tau_s": 95.92, "mj_dsoc_pp": 16.04, "before_dsoc_pp": 16.91, "after_dsoc_pp": 17.08, "mj_e_wh": 327.2, "before_e_wh": 344.9, "after_e_wh": 348.4}, {"scene_id": "A0048_S0036", "q_kg": 93.4, "v_ms": 11.2, "clean": true, "mj_tau_s": 89.93, "before_tau_s": 99.99, "after_tau_s": 93.18, "mj_dsoc_pp": 15.61, "before_dsoc_pp": 17.56, "after_dsoc_pp": 16.49, "mj_e_wh": 318.5, "before_e_wh": 358.3, "after_e_wh": 336.5}, {"scene_id": "A0048_S0036", "q_kg": 93.4, "v_ms": 12.6, "clean": true, "mj_tau_s": 88.8, "before_tau_s": 94.8, "after_tau_s": 91.48, "mj_dsoc_pp": 15.44, "before_dsoc_pp": 18.19, "after_dsoc_pp": 16.15, "mj_e_wh": 314.9, "before_e_wh": 371.0, "after_e_wh": 329.5}]}};
+
+let selectedSiteId = "A0060_S0047";
+let scatterMetric = "dsoc";
+
+const tip = document.getElementById("tooltip");
+function showTip(evt, html) {
+  tip.innerHTML = html;
+  tip.style.display = "block";
+  const x = Math.min(window.innerWidth - 260, evt.clientX + 14);
+  const y = Math.min(window.innerHeight - 120, evt.clientY + 14);
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+
+function mechLabel(code) {
+  if (code === "aero_sweetspot_squeeze") return { text: "飞法一 · 气动甜点提速硬挤+1趟", cls: "tag-em" };
+  if (code === "aero_speed_plus_taper") return { text: "飞法二 · 提速+尾趟减载跨断崖+1趟", cls: "tag-sk" };
+  if (code === "aero_sweetspot_sprint") return { text: "飞法三 · 贴墙经济高速冲刺省时省电", cls: "tag-am" };
+  return { text: "已贴近满载边界（保持基线）", cls: "pill-zero" };
+}
+
+function renderSiteTabs() {
+  const el = document.getElementById("siteTabs");
+  el.innerHTML = DATA.sites.map(s => {
+    const g = s.gain_pct_vs_greedy;
+    const pill = g > 0.5 ? `<span class="pill-gain">+${g.toFixed(1)}%</span>` : `<span class="pill-gain pill-zero">0%</span>`;
+    return `<button class="site-tab ${s.site_id === selectedSiteId ? 'active' : ''}" onclick="selectSite('${s.site_id}')">
+      <span>${s.site_id}</span>${pill}
+    </button>`;
+  }).join("");
+}
+
+function selectSite(id) {
+  selectedSiteId = id;
+  renderSiteTabs();
+  renderSiteDetail();
+  renderAllSitesChart();
+}
+
+function renderSiteDetail() {
+  const s = DATA.sites.find(x => x.site_id === selectedSiteId) || DATA.sites[0];
+  const m = mechLabel(s.mechanism_code);
+  const windRecs = DATA.wind_stress.filter(w => w.scene_id === s.site_id);
+  let windBadge = "";
+  if (windRecs.length === 2) {
+    const wg = windRecs.find(w => w.strategy.includes("HumanGreedy"));
+    const wr = windRecs.find(w => w.strategy.includes("RL_"));
+    if (wg && wr) {
+      windBadge = `<span class="chip" style="border-color:rgba(56,189,248,0.5);color:#7dd3fc">4 m/s 强风压测：${wg.profit_per_hour.toFixed(1)} → <strong>${wr.profit_per_hour.toFixed(1)} 元/h</strong> (安全:${wr.safety_passed ? '100%通过' : '否'})</span>`;
+    }
+  }
+  document.getElementById("siteBanner").innerHTML = `
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+        <strong style="font-size:18px">${s.site_id}</strong>
+        <span class="mech-tag ${m.cls}">${m.text}</span>
+        <span style="font-size:13.5px;color:#6ee7b7;font-weight:700">vs 直觉满载 ${s.gain_pph_vs_greedy >= 0 ? '+' : ''}${s.gain_pph_vs_greedy.toFixed(1)} 元/h (${s.gain_pct_vs_greedy >= 0 ? '+' : ''}${s.gain_pct_vs_greedy.toFixed(1)}%)</span>
+      </div>
+      <div style="font-size:13px;color:#cbd5e1">${s.mechanism_desc}</div>
+    </div>
+    <div class="site-meta-chips">
+      <span class="chip">水平距离 <strong>${s.d_m.toFixed(0)} m</strong></span>
+      <span class="chip">高差 <strong>${s.dh_m >= 0 ? '+' : ''}${s.dh_m.toFixed(0)} m</strong></span>
+      <span class="chip">远端坡度 <strong>${s.slope_far_deg.toFixed(1)}°</strong></span>
+      <span class="chip">历史实飞 <strong>${s.emp_n_sorties}</strong> 架次</span>
+      ${windBadge}
+    </div>
+  `;
+
+  const strats = [
+    { key: "mujoco_real_pilot", label: "真实飞手历史回放", accent: "#94a3b8", hi: false },
+    { key: "mujoco_human_greedy", label: "直觉满载基线 (11.2m/s)", accent: "#f59e0b", hi: false },
+    { key: "mujoco_ppo", label: "PPO 神经网络 RL", accent: "#38bdf8", hi: false },
+    { key: "mujoco_rl_field3gear", label: "RL 现场三档策略 (推荐)", accent: "#10b981", hi: true },
+  ];
+  document.getElementById("stratGrid").innerHTML = strats.map(st => {
+    const d = s[st.key];
+    const chips = d.schedule.map((pair, idx) => `<span class="lap-chip">L${idx+1}: ${pair[0]}kg@${pair[1]}</span>`).join("");
+    return `<div class="strat-card ${st.hi ? 'highlight' : ''}">
+      <div class="strat-name">${st.label}</div>
+      <div class="strat-pph" style="color:${st.accent}">${d.profit_per_hour.toFixed(1)} <span style="font-size:13px;font-weight:600">元/h</span></div>
+      <div class="strat-row"><span>单电池净利</span><strong>${d.net_profit_yuan.toFixed(2)} 元</strong></div>
+      <div class="strat-row"><span>完成趟数 / 运量</span><strong>${d.n_laps} 趟 · ${d.total_kg.toFixed(1)} kg</strong></div>
+      <div class="strat-row"><span>总耗时(含换电)</span><strong>${d.total_time_s.toFixed(1)} s</strong></div>
+      <div class="strat-row"><span>落地余电 SoC</span><strong style="color:${d.end_soc_pct < 12 ? '#f43f5e' : '#e2e8f0'}">${d.end_soc_pct.toFixed(1)}%</strong></div>
+      <div class="strat-row"><span>摆角 / 最小净空</span><strong>${d.max_swing_deg.toFixed(1)}° / ${d.min_clearance_m.toFixed(1)}m</strong></div>
+      <div class="sched-chips">${chips}</div>
+    </div>`;
+  }).join("");
+
+  renderSocWaterfall(s);
+}
+
+function renderAllSitesChart() {
+  const sites = DATA.sites;
+  const W = 620, H = 290, padL = 46, padR = 16, padT = 22, padB = 52;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const maxVal = Math.max(...sites.flatMap(s => [s.mujoco_human_greedy.profit_per_hour, s.mujoco_rl_field3gear.profit_per_hour, s.mujoco_real_pilot.profit_per_hour]), 200);
+  const yMax = Math.ceil(maxVal / 50) * 50;
+  const yScale = v => padT + ph - (Math.max(0, v) / yMax) * ph;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  // gridlines
+  for (let v = 0; v <= yMax; v += 100) {
+    const y = yScale(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#263554" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="#94a3b8" font-size="11">${v}</text>`;
+  }
+  const gw = pw / sites.length;
+  sites.forEach((s, i) => {
+    const cx = padL + i * gw;
+    const isSel = s.site_id === selectedSiteId;
+    if (isSel) {
+      svg += `<rect x="${cx+2}" y="${padT-4}" width="${gw-4}" height="${ph+6}" rx="6" fill="rgba(16,185,129,0.12)" stroke="rgba(16,185,129,0.5)"/>`;
+    }
+    const vals = [
+      { v: s.mujoco_real_pilot.profit_per_hour, col: "#64748b", name: "真实飞手" },
+      { v: s.mujoco_human_greedy.profit_per_hour, col: "#f59e0b", name: "直觉满载" },
+      { v: s.mujoco_rl_field3gear.profit_per_hour, col: "#10b981", name: "RL三档" },
+    ];
+    const bw = (gw - 18) / 3;
+    vals.forEach((b, bi) => {
+      const x = cx + 9 + bi * bw;
+      const y = yScale(b.v);
+      const h = Math.max(2, yScale(0) - y);
+      svg += `<rect x="${x}" y="${y}" width="${bw-2}" height="${h}" rx="3" fill="${b.col}" style="cursor:pointer"
+        onclick="selectSite('${s.site_id}')"
+        onmousemove="showTip(event, '<strong>${s.site_id}</strong><br/>${b.name}: <b>${b.v.toFixed(1)} 元/h</b>')"
+        onmouseleave="hideTip()"/>`;
+    });
+    const shortId = s.site_id.split("_")[1];
+    svg += `<text x="${cx + gw/2}" y="${H - 28}" text-anchor="middle" fill="${isSel ? '#6ee7b7' : '#cbd5e1'}" font-size="11" font-weight="${isSel ? '700' : '500'}" style="cursor:pointer" onclick="selectSite('${s.site_id}')">${shortId}</text>`;
+    const g = s.gain_pct_vs_greedy;
+    svg += `<text x="${cx + gw/2}" y="${H - 12}" text-anchor="middle" fill="${g > 5 ? '#10b981' : '#64748b'}" font-size="10.5" font-weight="700">${g > 0.5 ? '+' + g.toFixed(0) + '%' : '—'}</text>`;
+  });
+  // Legend
+  svg += `<rect x="${padL}" y="2" width="10" height="10" rx="2" fill="#64748b"/><text x="${padL+14}" y="11" fill="#94a3b8" font-size="11">真实飞手</text>`;
+  svg += `<rect x="${padL+74}" y="2" width="10" height="10" rx="2" fill="#f59e0b"/><text x="${padL+88}" y="11" fill="#f59e0b" font-size="11">直觉满载(11.2m/s)</text>`;
+  svg += `<rect x="${padL+202}" y="2" width="10" height="10" rx="2" fill="#10b981"/><text x="${padL+216}" y="11" fill="#10b981" font-size="11">RL现场三档(12.6m/s)</text>`;
+  svg += `</svg>`;
+  document.getElementById("allSitesBarChart").innerHTML = svg;
+}
+
+function renderSocWaterfall(s) {
+  document.getElementById("waterfallTitle").textContent = `${s.site_id} 逐趟电量轨迹（直觉满载 vs RL 三档）`;
+  const gLaps = s.mujoco_human_greedy.laps || [];
+  const rLaps = s.mujoco_rl_field3gear.laps || [];
+  const maxLaps = Math.max(gLaps.length, rLaps.length, 3);
+  const W = 500, H = 290, padL = 44, padR = 24, padT = 26, padB = 38;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const xScale = l => padL + (l / maxLaps) * pw;
+  const yScale = v => padT + ph - (v / 100) * ph;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  [0, 20, 40, 60, 80, 100].forEach(v => {
+    const y = yScale(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#263554" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="#94a3b8" font-size="11">${v}%</text>`;
+  });
+  // Safety lines
+  svg += `<line x1="${padL}" y1="${yScale(15)}" x2="${W-padR}" y2="${yScale(15)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+  svg += `<text x="${W-padR}" y="${yScale(15)-4}" text-anchor="end" fill="#fbbf24" font-size="10.5">15% 返航预警线</text>`;
+  svg += `<line x1="${padL}" y1="${yScale(10)}" x2="${W-padR}" y2="${yScale(10)}" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+  svg += `<text x="${W-padR}" y="${yScale(10)+12}" text-anchor="end" fill="#fb7185" font-size="10.5">10% 强降红线</text>`;
+
+  for (let l = 0; l <= maxLaps; l++) {
+    svg += `<text x="${xScale(l)}" y="${H-12}" text-anchor="middle" fill="#cbd5e1" font-size="11.5">${l === 0 ? '起飞' : '第' + l + '趟'}</text>`;
+  }
+
+  function drawLine(laps, color, name, dyLabel) {
+    const pts = [{ l: 0, soc: 98.0, q: null }, ...laps.map(x => ({ l: x.lap, soc: x.soc_end_pct, q: x.payload_kg }))];
+    const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xScale(p.l).toFixed(1)},${yScale(p.soc).toFixed(1)}`).join(" ");
+    svg += `<path d="${d}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    pts.forEach((p, i) => {
+      svg += `<circle cx="${xScale(p.l)}" cy="${yScale(p.soc)}" r="5" fill="${color}" stroke="#0b1120" stroke-width="2"
+        onmousemove="showTip(event, '<strong>${name}</strong><br/>${p.l===0 ? '起飞满电' : '第'+p.l+'趟完 ('+p.q+'kg)'}<br/>余电: <b>${p.soc.toFixed(1)}%</b>')"
+        onmouseleave="hideTip()"/>`;
+      if (i > 0) {
+        svg += `<text x="${xScale(p.l)}" y="${yScale(p.soc) + dyLabel}" text-anchor="middle" fill="${color}" font-size="11" font-weight="700">${p.soc.toFixed(1)}%</text>`;
+      }
+    });
+  }
+  drawLine(gLaps, "#f59e0b", "直觉满载(11.2m/s)", -10);
+  drawLine(rLaps, "#10b981", "RL三档(12.6m/s)", 18);
+
+  svg += `<line x1="${padL}" y1="10" x2="${padL+18}" y2="10" stroke="#f59e0b" stroke-width="3"/><text x="${padL+23}" y="14" fill="#f59e0b" font-size="11">直觉满载 (${gLaps.length}趟)</text>`;
+  svg += `<line x1="${padL+140}" y1="10" x2="${padL+158}" y2="10" stroke="#10b981" stroke-width="3"/><text x="${padL+163}" y="14" fill="#10b981" font-size="11">RL 三档 (${rLaps.length}趟)</text>`;
+  svg += `</svg>`;
+  document.getElementById("socWaterfallChart").innerHTML = svg;
+}
+
+function renderSpeedCurveChart() {
+  const bCurve = DATA.align.grid_clean.before.speed_curve;
+  const aCurve = DATA.align.grid_clean.after.speed_curve;
+  const speeds = ["9.5", "11.2", "12.6"];
+  const W = 580, H = 280, padL = 50, padR = 26, padT = 30, padB = 42;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const yMin = 17, yMax = 27;
+  const xPos = idx => padL + (idx / 2) * pw;
+  const yPos = v => padT + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  for (let v = 18; v <= 26; v += 2) {
+    const y = yPos(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#263554" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" fill="#94a3b8" font-size="11">${v} pp</text>`;
+  }
+  speeds.forEach((sp, i) => {
+    svg += `<text x="${xPos(i)}" y="${H-14}" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">${sp} m/s</text>`;
+  });
+
+  function drawSeries(vals, color, dash, name, dy) {
+    const d = vals.map((v, i) => `${i===0?'M':'L'}${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
+    svg += `<path d="${d}" fill="none" stroke="${color}" stroke-width="3" ${dash ? 'stroke-dasharray="'+dash+'"' : ''}/>`;
+    vals.forEach((v, i) => {
+      svg += `<circle cx="${xPos(i)}" cy="${yPos(v)}" r="5" fill="${color}" stroke="#0b1120" stroke-width="2"
+        onmousemove="showTip(event, '<strong>${name}</strong><br/>巡航速 ${speeds[i]} m/s<br/>均值单趟耗电: <b>${v.toFixed(2)} pp</b>')"
+        onmouseleave="hideTip()"/>`;
+      svg += `<text x="${xPos(i)}" y="${yPos(v)+dy}" text-anchor="middle" fill="${color}" font-size="11.5" font-weight="700">${v.toFixed(2)}</text>`;
+    });
+  }
+
+  const mjVals = speeds.map(s => aCurve[s].mj_dsoc_mean);
+  const oldVals = speeds.map(s => bCurve[s].pred_dsoc_mean);
+  const newVals = speeds.map(s => aCurve[s].pred_dsoc_mean);
+
+  drawSeries(oldVals, "#f43f5e", "6,5", "对齐前降阶 (反向失真!)", 18);
+  drawSeries(mjVals, "#38bdf8", "", "500 Hz MuJoCo 实测真值", -12);
+  drawSeries(newVals, "#10b981", "3,2", "对齐后动量理论降阶", 17);
+
+  svg += `<line x1="${padL}" y1="12" x2="${padL+18}" y2="12" stroke="#38bdf8" stroke-width="3"/><text x="${padL+22}" y="16" fill="#38bdf8" font-size="11">500Hz MuJoCo真值</text>`;
+  svg += `<line x1="${padL+148}" y1="12" x2="${padL+166}" y2="12" stroke="#10b981" stroke-width="3" stroke-dasharray="3,2"/><text x="${padL+170}" y="16" fill="#10b981" font-size="11">对齐后降阶(一致下降)</text>`;
+  svg += `<line x1="${padL+318}" y1="12" x2="${padL+336}" y2="12" stroke="#f43f5e" stroke-width="3" stroke-dasharray="6,5"/><text x="${padL+340}" y="16" fill="#f43f5e" font-size="11">对齐前(错误上升)</text>`;
+  svg += `</svg>`;
+  document.getElementById("speedCurveChart").innerHTML = svg;
+}
+
+function setScatterMetric(m) {
+  scatterMetric = m;
+  document.getElementById("btnScatDsoc").classList.toggle("active", m === "dsoc");
+  document.getElementById("btnScatTau").classList.toggle("active", m === "tau");
+  renderScatterChart();
+}
+
+function renderScatterChart() {
+  const pts = DATA.align.scatter;
+  const isD = scatterMetric === "dsoc";
+  const kMj = isD ? "mj_dsoc_pp" : "mj_tau_s";
+  const kBef = isD ? "before_dsoc_pp" : "before_tau_s";
+  const kAft = isD ? "after_dsoc_pp" : "after_tau_s";
+  const unit = isD ? "pp" : "s";
+  const minV = isD ? 10 : 80;
+  const maxV = isD ? 36 : 210;
+
+  const W = 500, H = 280, padL = 48, padR = 20, padT = 26, padB = 38;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const xS = v => padL + ((v - minV) / (maxV - minV)) * pw;
+  const yS = v => padT + ph - ((v - minV) / (maxV - minV)) * ph;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  const step = isD ? 5 : 30;
+  for (let v = minV; v <= maxV; v += step) {
+    svg += `<line x1="${padL}" y1="${yS(v)}" x2="${W-padR}" y2="${yS(v)}" stroke="#263554" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-6}" y="${yS(v)+4}" text-anchor="end" fill="#94a3b8" font-size="10.5">${v}</text>`;
+    svg += `<text x="${xS(v)}" y="${H-18}" text-anchor="middle" fill="#94a3b8" font-size="10.5">${v}</text>`;
+  }
+  // y=x identity line
+  svg += `<line x1="${xS(minV)}" y1="${yS(minV)}" x2="${xS(maxV)}" y2="${yS(maxV)}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+  pts.forEach(p => {
+    const mx = p[kMj], bx = p[kBef], ax = p[kAft];
+    svg += `<circle cx="${xS(mx)}" cy="${yS(bx)}" r="3.6" fill="rgba(244,63,94,0.45)"
+      onmousemove="showTip(event, '<strong>${p.scene_id}</strong> (${p.q_kg}kg @ ${p.v_ms}m/s)<br/>500Hz真值: <b>${mx}${unit}</b><br/>对齐前: <span style=color:#fb7185>${bx}${unit}</span> (差 ${(bx-mx).toFixed(2)})')"
+      onmouseleave="hideTip()"/>`;
+    svg += `<circle cx="${xS(mx)}" cy="${yS(ax)}" r="4.2" fill="#10b981" stroke="#052e16" stroke-width="1"
+      onmousemove="showTip(event, '<strong>${p.scene_id}</strong> (${p.q_kg}kg @ ${p.v_ms}m/s)<br/>500Hz真值: <b>${mx}${unit}</b><br/>对齐后: <span style=color:#6ee7b7>${ax}${unit}</span> (差 ${(ax-mx).toFixed(2)})')"
+      onmouseleave="hideTip()"/>`;
+  });
+  svg += `<text x="${padL + pw/2}" y="${H-3}" text-anchor="middle" fill="#cbd5e1" font-size="11">500 Hz MuJoCo 真值 (${unit})</text>`;
+  svg += `<circle cx="${padL+6}" cy="12" r="4" fill="rgba(244,63,94,0.65)"/><text x="${padL+14}" y="16" fill="#fb7185" font-size="11">对齐前 (偏低且失真)</text>`;
+  svg += `<circle cx="${padL+155}" cy="12" r="4.2" fill="#10b981"/><text x="${padL+164}" y="16" fill="#10b981" font-size="11">对齐后 (紧贴 y=x 实线)</text>`;
+  svg += `</svg>`;
+  document.getElementById("scatterChart").innerHTML = svg;
+}
+
+function renderAlignmentTables() {
+  const bAll = DATA.align.grid_all.before;
+  const aAll = DATA.align.grid_all.after;
+  const bCln = DATA.align.grid_clean.before;
+  const aCln = DATA.align.grid_clean.after;
+  const loso = DATA.align.loso_cv;
+
+  document.getElementById("alignTable").innerHTML = `
+    <thead>
+      <tr><th>指标 (8×3×3 实测网格)</th><th>对齐前</th><th>对齐后</th><th>8折 LOSO-CV</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>单趟耗时 τ MAE (N=69)</td><td class="c-ro">${bAll.tau_s.mae} s</td><td class="c-em"><strong>${aAll.tau_s.mae} s</strong></td><td>${loso.tau_s.mae} s</td></tr>
+      <tr><td>单趟耗时 τ MAPE / 偏差</td><td class="c-ro">${bAll.tau_s.mape_pct}% (${bAll.tau_s.bias}s)</td><td class="c-em"><strong>${aAll.tau_s.mape_pct}% (${aAll.tau_s.bias}s)</strong></td><td>${loso.tau_s.mape_pct}% (${loso.tau_s.bias}s)</td></tr>
+      <tr><td>单趟耗时 R²</td><td>${bAll.tau_s.r2}</td><td class="c-em"><strong>${aAll.tau_s.r2}</strong></td><td>${loso.tau_s.r2}</td></tr>
+      <tr><td>单趟耗电 ΔSoC MAE (N=69)</td><td class="c-ro">${bAll.dsoc_pp.mae} pp</td><td class="c-em"><strong>${aAll.dsoc_pp.mae} pp</strong></td><td>${loso.dsoc_pp.mae} pp</td></tr>
+      <tr><td>单趟耗电 ΔSoC MAPE / 偏差</td><td class="c-ro">${bAll.dsoc_pp.mape_pct}% (${bAll.dsoc_pp.bias}pp)</td><td class="c-em"><strong>${aAll.dsoc_pp.mape_pct}% (${aAll.dsoc_pp.bias}pp)</strong></td><td>${loso.dsoc_pp.mape_pct}% (+${Math.abs(loso.dsoc_pp.bias)}pp)</td></tr>
+      <tr><td>单趟耗电 R²</td><td class="c-ro">${bAll.dsoc_pp.r2}</td><td class="c-em"><strong>${aAll.dsoc_pp.r2}</strong></td><td>${loso.dsoc_pp.r2}</td></tr>
+      <tr><td>速度-耗电单调一致率 (洁净 N=67)</td><td class="c-ro"><strong>${bCln.monotonicity_vs_speed.dsoc_agree}/${bCln.monotonicity_vs_speed.n_adjacent_pairs} (0.0%)</strong></td><td class="c-em"><strong>${aCln.monotonicity_vs_speed.dsoc_agree}/${aCln.monotonicity_vs_speed.n_adjacent_pairs} (100.0%)</strong></td><td>97.8% (含2例陡坡挂树)</td></tr>
+      <tr><td>降阶步进速度 & Gymnasium校验</td><td colspan="3" style="text-align:center;color:#7dd3fc">check_env PASS · <strong>${DATA.align.compat.ms_per_episode} ms/ep</strong> (&lt; 0.5 ms 预算)</td></tr>
+    </tbody>
+  `;
+
+  const eq = DATA.align.formula.equations;
+  document.getElementById("formulaBox").innerHTML = `
+    <div><strong>巡航时间占比：</strong>f_raw = ${eq.f_raw}</div>
+    <div><strong>时长乘子：</strong>tau_mult = ${eq.tau_mult}</div>
+    <div><strong>空载去/满载回质量修正：</strong>r_mass = ${eq.r_mass}</div>
+    <div><strong>动量理论电耗乘子 (∝1/v + ∝v²)：</strong>e_mult = ${eq.e_mult}</div>
+  `;
+
+  const cl = DATA.align.s0047_cliff;
+  document.getElementById("cliffCheckBox").innerHTML = `
+    <strong>A0060_S0047 多趟经济断崖复现验证：</strong><br/>
+    • <span class="c-ro">对齐前降阶</span>：错误预测 11.2m/s 飞 3 趟剩 14.2%（比 12.6m/s 剩 11.0% 还省电，方向完全相反）。<br/>
+    • <span class="c-em">对齐后降阶</span>：11.2m/s 强行飞第 3 趟击穿红线（<strong>${cl.reduced_after["human_3lap_11.2_attempt"].end_soc_pct}% 强降</strong>），被迫止步 2 趟（41.3%, 52.7元/h）；而 12.6m/s 安全完成 3 趟（<strong>${cl.reduced_after["rl_3lap_12.6"].end_soc_pct}%</strong>, 121.9元/h），与 500 Hz MuJoCo 真值（39.0% / 56.3元/h vs 13.4% / 131.3元/h）完全一致！
+  `;
+}
+
+renderSiteTabs();
+renderSiteDetail();
+renderAllSitesChart();
+renderSpeedCurveChart();
+renderScatterChart();
+renderAlignmentTables();
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1
+python3 -u irl.py >irl.log 2>&1; tail -18 irl.log

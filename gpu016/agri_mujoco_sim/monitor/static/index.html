@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>Agri-MuJoCo 农业航空实时仿真驾驶舱（撒肥 + 植保）</title>
+<style>
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#0f172a; color:#e2e8f0; }
+  .bar { display:flex; gap:10px; align-items:center; padding:10px 16px; background:#1e293b; border-bottom:1px solid #334155; flex-wrap:wrap; }
+  select, button, input { background:#0f172a; color:#e2e8f0; border:1px solid #475569; border-radius:6px; padding:5px 9px; font-size:13px; }
+  button.primary { background:#2563eb; border-color:#3b82f6; cursor:pointer; font-weight:600; }
+  button.stop { background:#dc2626; border-color:#ef4444; cursor:pointer; }
+  .grid { display:grid; grid-template-columns: 1.5fr 1fr; gap:14px; padding:14px; }
+  .card { background:#1e293b; border:1px solid #334155; border-radius:10px; padding:12px; }
+  canvas { width:100%; height:560px; background:#0b1220; border-radius:8px; display:block; }
+  .kpis { display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; margin-bottom:12px; }
+  .kpi { background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px; }
+  .kpi .lbl { font-size:11px; color:#94a3b8; }
+  .kpi .val { font-size:20px; font-weight:700; color:#38bdf8; margin-top:2px; }
+  .sliders label { display:flex; justify-content:space-between; font-size:12px; margin-top:8px; }
+  .sliders input[type=range] { width:100%; }
+  pre { background:#0b1220; padding:8px; border-radius:6px; font-size:11px; max-height:190px; overflow:auto; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>Agri-MuJoCo 500Hz 实时驾驶舱</strong>
+  <select id="mode"><option value="spread">化肥离心撒肥 (Fertilizer)</option><option value="spray">植保雾滴喷洒 (Spraying)</option></select>
+  <select id="airframe"><option>T100S</option><option>T100</option><option>T60</option><option>T50</option></select>
+  <select id="backend"><option value="mujoco">MuJoCo 500Hz 6-DoF</option><option value="reduced">降阶极速</option></select>
+  <select id="policy"><option value="adaptive">智能避埂/抗飘移策略</option><option value="uniform">大疆常规匀速策略</option></select>
+  <select id="scene"><option value="regular_5strip_bund2m">5条块2m田埂水稻田</option><option value="pucheng_P08882283">浦城仙阳真实地块 P08882283</option></select>
+  <button class="primary" onclick="startSim()">▶ 启动仿真</button>
+  <button class="stop" onclick="stopSim()">■ 停止</button>
+</div>
+<div class="grid">
+  <div class="card"><canvas id="cv" width="760" height="560"></canvas></div>
+  <div class="card">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">时间 / 速度 / 倾角</div><div class="val" id="k_kin">--</div></div>
+      <div class="kpi"><div class="lbl">剩余载荷 / SOC / 功率</div><div class="val" id="k_bat">--</div></div>
+      <div class="kpi"><div class="lbl">作业有效率 / 落埂或飘失</div><div class="val" id="k_eff">--</div></div>
+      <div class="kpi"><div class="lbl">覆盖均匀性 CV / 粒径或转速</div><div class="val" id="k_cv">--</div></div>
+    </div>
+    <div class="sliders">
+      <label>侧风风速 (m/s) <span id="v_wind">2.0</span></label>
+      <input type="range" id="wind" min="0" max="8" step="0.5" value="2.0" oninput="updParams()"/>
+      <label>风向角 (deg) <span id="v_wdir">0</span></label>
+      <input type="range" id="wdir" min="0" max="360" step="15" value="0" oninput="updParams()"/>
+      <label>空气湿度 RH (%) [植保蒸发] <span id="v_rh">60</span></label>
+      <input type="range" id="rh" min="20" max="95" step="5" value="60" oninput="updParams()"/>
+    </div>
+    <h4 style="margin:12px 0 6px;font-size:13px;">汇总日志</h4>
+    <pre id="log">点击“启动仿真”开始实时 MuJoCo 500 Hz 耦合仿真...</pre>
+  </div>
+</div>
+<script>
+let ws = null, meta = null, trail = [];
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/sim');
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.type === 'init') { meta = m; trail = []; document.getElementById('log').textContent = '已初始化场景...'; }
+    else if (m.type === 'frame') { drawFrame(m); }
+    else if (m.type === 'summary') { document.getElementById('log').textContent = JSON.stringify(m.summary, null, 2); }
+  };
+}
+connect();
+function startSim() {
+  if (!ws || ws.readyState !== 1) connect();
+  ws.send(JSON.stringify({
+    cmd: 'start', mode: document.getElementById('mode').value,
+    airframe: document.getElementById('airframe').value, backend: document.getElementById('backend').value,
+    policy: document.getElementById('policy').value, scene_id: document.getElementById('scene').value,
+    wind_speed_ms: parseFloat(document.getElementById('wind').value),
+    wind_dir_deg: parseFloat(document.getElementById('wdir').value),
+    rh_pct: parseFloat(document.getElementById('rh').value), speed_mult: 6.0
+  }));
+}
+function stopSim() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({cmd:'stop'})); }
+function updParams() {
+  document.getElementById('v_wind').textContent = document.getElementById('wind').value;
+  document.getElementById('v_wdir').textContent = document.getElementById('wdir').value;
+  document.getElementById('v_rh').textContent = document.getElementById('rh').value;
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({
+    cmd: 'update_params',
+    wind_speed_ms: parseFloat(document.getElementById('wind').value),
+    wind_dir_deg: parseFloat(document.getElementById('wdir').value),
+    rh_pct: parseFloat(document.getElementById('rh').value)
+  }));
+}
+function drawFrame(m) {
+  if (!meta) return;
+  const [x0, x1, y0, y1] = meta.bounds;
+  const sx = (x) => ((x - x0) / (x1 - x0)) * cv.width;
+  const sy = (y) => cv.height - ((y - y0) / (y1 - y0)) * cv.height;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  // Draw heatmap
+  const hm = m.heatmap, ny = hm.length, nx = hm[0].length;
+  const cw = cv.width / nx, ch = cv.height / ny;
+  const vmax = m.mode === 'spread' ? 35.0 : 4.5;
+  for (let iy = 0; iy < ny; iy++) {
+    for (let ix = 0; ix < nx; ix++) {
+      const v = hm[iy][ix];
+      if (v > 0.05) {
+        const a = Math.min(0.92, v / vmax);
+        ctx.fillStyle = m.mode === 'spread' ? `rgba(250,204,21,${a})` : `rgba(56,189,248,${a})`;
+        ctx.fillRect(ix * cw, cv.height - (iy + 1) * ch, cw + 0.6, ch + 0.6);
+      }
+    }
+  }
+  // Draw bunds
+  ctx.strokeStyle = 'rgba(217,119,6,0.75)'; ctx.lineWidth = 1.5;
+  for (const b of (meta.bund_boxes || [])) {
+    const [bx, by, hx, hy] = b;
+    ctx.strokeRect(sx(bx - hx), sy(by + hy), sx(bx + hx) - sx(bx - hx), sy(by - hy) - sy(by + hy));
+  }
+  // Airborne cloud
+  ctx.fillStyle = m.mode === 'spread' ? '#fef08a' : '#7dd3fc';
+  for (const p of m.airborne_xy) ctx.fillRect(sx(p[0]) - 1, sy(p[1]) - 1, 2.5, 2.5);
+  // Trail & UAV
+  trail.push(m.pos);
+  ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5; ctx.beginPath();
+  trail.forEach((p, i) => i ? ctx.lineTo(sx(p[0]), sy(p[1])) : ctx.moveTo(sx(p[0]), sy(p[1])));
+  ctx.stroke();
+  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(sx(m.pos[0]), sy(m.pos[1]), 6, 0, Math.PI * 2); ctx.fill();
+
+  document.getElementById('k_kin').textContent = `${m.t_s}s / ${m.vxy}m/s / ${m.tilt_deg}°`;
+  document.getElementById('k_bat').textContent = `${m.remain_kg}kg / ${m.soc_pct}% / ${m.power_kw}kW`;
+  document.getElementById('k_eff').textContent = `${m.crop_eff_pct}% / 失${m.off_target_pct}%`;
+  document.getElementById('k_cv').textContent = m.mode === 'spread'
+    ? `CV ${m.cv_pct}% / ${m.rpm}rpm`
+    : `CV ${m.cv_pct}% / Dv50 ${m.dv50_um}µm / 蒸${m.evap_pct}%`;
+}
+</script>
+</body>
+</html>

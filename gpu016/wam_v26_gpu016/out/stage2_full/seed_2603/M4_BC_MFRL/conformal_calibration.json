@@ -1,0 +1,11 @@
+{
+  "source": "Stage 2 held-out validation set (3 future dates, n=1553, 0 closed-loop overlap)",
+  "n_val": 1553,
+  "mae_m": 2.623,
+  "bias_mean_m": 1.114,
+  "std_m": 3.481,
+  "q80_under_m": 3.513,
+  "q85_under_m": 4.471,
+  "q90_under_m": 5.504,
+  "q95_under_m": 7.693
+}

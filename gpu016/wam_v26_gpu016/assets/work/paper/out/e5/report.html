@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>省电判断与选路表现 · 竹山调运 E5</title>
+<style>
+:root{color-scheme:light;--ink:#183531;--sub:#526963;--muted:#69807a;--teal:#056c60;--soft:#d7ede6;--rust:#ac451c;--line:#dce5e1}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f4f7f5;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:35px 32px}
+header,.row,.tabs,.legend,.controls,.legend span,.badge{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:16px}
+header{font-weight:650;letter-spacing:.05em;font-size:13px;color:var(--teal)}
+.badge{gap:9px}.badge:before{content:"";height:12px;width:12px;background:var(--teal);border-radius:50% 0 50% 50%}
+header small{color:var(--sub);font-size:12px;font-weight:500;letter-spacing:.03em}
+h1{font-size:clamp(24px,3vw,34px);margin:17px 0 5px;line-height:1.4;letter-spacing:-.03em}
+p{margin:0;color:var(--sub)}section{margin-top:24px;padding:22px 27px 20px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #1a3c2f05}
+h2{font-size:17px;margin:0}.tabs{padding:3px;background:#edf2ef;border-radius:9px;gap:3px}
+button{border:0;color:var(--sub);background:transparent;padding:7px 14px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer;border-radius:7px}
+button[aria-pressed=true]{background:#fff;color:var(--teal);font-weight:650;box-shadow:0 1px 4px #1a3c2f1a}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.legend{margin:16px 0 9px;gap:10px 24px;flex-wrap:wrap;color:var(--sub);font-size:13px}
+.legend span{gap:7px}.legend i{display:block;width:19px}.band{height:11px;background:var(--soft);border:1px solid #b6dad0;border-radius:2px}
+.mean{border-top:3px solid var(--teal)}.baseline{border-top:2px dashed #687478}.legend .dot{height:10px;width:10px;background:var(--rust);border-radius:50%}
+.plot{width:100%;position:relative}svg{display:block;width:100%;height:clamp(260px,34vw,336px);touch-action:pan-y;cursor:crosshair;overflow:visible}
+svg text{font-size:12px;fill:#5a716b}svg .marktext{fill:var(--rust);font-weight:650}
+.axis{text-align:center;font-size:13px;color:var(--sub)}
+.controls{margin:15px 0 17px;gap:18px}.controls label{min-width:70px;font-size:15px;font-weight:650}.controls button{color:var(--rust);background:#fbf1ec;padding:7px 11px;font-weight:600}
+input{flex:1;min-width:0;accent-color:var(--teal);height:20px;cursor:ew-resize}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-top:18px;gap:12px}
+.stats article{display:flex;flex-direction:column;row-gap:2px}.stats small,.stats span{font-size:13px;color:var(--sub)}
+.stats b{font-size:clamp(19px,2.2vw,26px);letter-spacing:-.025em;font-weight:620;line-height:1.4}
+#avg{color:var(--teal)}#actual{color:var(--rust)}#explain{font-size:14px;padding:12px 15px;background:#f5f8f7;border-radius:8px;margin-top:15px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin:18px 3px 0;font-size:13px;line-height:1.75}
+.notes strong{color:var(--ink);font-weight:600;display:block;margin-bottom:3px}
+@media(max-width:680px){main{padding:20px 12px}section{padding:16px 13px;border-radius:12px;margin-top:17px}.row{align-items:flex-start;flex-direction:column;gap:10px}.legend{gap:5px 14px;font-size:12px}header{flex-wrap:wrap;gap:5px}.stats{grid-template-columns:1fr 1fr}.controls{gap:9px}.controls button{font-size:12px}.notes{grid-template-columns:1fr;gap:12px}.stats b{font-size:22px}p{font-size:14px}}
+@media print{body{background:#fff}main{padding:0}section{break-inside:avoid}.controls input{display:none}.controls button{display:none}}
+
+    .detail h2{margin-bottom:7px}.tb{overflow:auto;margin:15px 0 12px}
+    .detail table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+    .detail th,.detail td{padding:10px 14px;text-align:right;border-bottom:1px solid #e3ece7}
+    .detail th{color:#195d50;background:#eff6f2;font-size:13px}
+    .detail th:first-child,.detail td:first-child{text-align:left}
+    .detail td:first-child{font-weight:550}.detail p.fine{font-size:13px}
+    .detail tbody tr:hover{background:#f7faf9}.detail b{color:var(--ink)}
+    .foot{font-size:12px;margin:20px 0}
+    @media print{.tb{overflow:visible}.detail td,.detail th{white-space:normal;padding:6px;font-size:11px}}
+    </style></head>
+<body><main>
+<header><div class="badge">竹山调运　/　E5 仿真诊断</div><small id="sample"></small></header>
+<h1>省电方向判断出错，选路会受多大影响？</h1>
+<p id="intro"></p>
+<section class="detail"><h2>这次实验告诉了我们什么</h2>
+    <p>19 个既有地点各跑 4 次新扰动，每次比较 3 条候选路线。76 个任务中，59 个至少有一条路线达标，17 个三条都失败。按同地点历史能耗的相对顺序选路可完成 58 个。这个结果依赖历史信息，不能直接代表新地点。</p>
+    <p style="margin-top:10px">在相同的 OpenVLA 特征下，直接预测达标概率可完成 53 个任务，加入终点五项预测后为 53 个，加入四个时刻共 20 项预测后为 48 个。相比直接预测，最后一种方案在 3 个地点改变了选路。这个小样本尚无法给出通用的最低预测维度。</p>
+    <p style="margin-top:10px">下图单独考察一个简单决策规则。即使有同样多的省电判断和历史不符，结果也取决于具体错在何处。各地点的预测信息来自两次旧飞行的早期记录，选路不读取新扰动的真实未来。</p></section><section aria-label="判断错误与任务通过率">
+<div class="row"><h2>任务通过率</h2>
+<div class="tabs" role="group" aria-label="两侧均判断更省电时的优先顺序">
+<button type="button" id="neg" aria-pressed="true">负侧优先</button>
+<button type="button" id="pos" aria-pressed="false">正侧优先</button></div></div>
+<div class="legend"><span><i class="mean"></i>均匀翻转平均值</span><span><i class="band"></i>最坏至最好</span>
+<span><i class="dot"></i>预测省电方向选路</span><span><i class="baseline"></i>始终走直线</span></div>
+<div class="plot"><svg id="chart" role="img" aria-label="判断不一致数量与仿真任务通过率"></svg></div>
+<div class="axis">与历史参照不一致的判断数 k</div>
+<div class="controls"><label for="slider" id="count"></label>
+<input type="range" min="0" step="1" id="slider" aria-label="选择不一致的判断数">
+<button id="reset" type="button">回到模型位置</button></div>
+<div class="stats" aria-live="polite">
+<article><small>所选 k · 平均通过率</small><b id="avg"></b><span id="avgN"></span></article>
+<article><small>所选 k · 极端范围</small><b id="range"></b><span id="rangeN"></span></article>
+<article><small id="modelLabel"></small><b id="actual"></b><span id="actualN"></span></article>
+<article><small>始终走直线</small><b id="base"></b><span id="baseN"></span></article></div>
+<p id="explain"></p>
+</section>
+<div class="notes">
+<p><strong>如何读取阴影</strong>每种翻转组合等权。阴影表示这些组合能达到的最低和最高通过率。它没有统计置信区间的含义。橙点只显示模型实际产生的那组判断。</p>
+<p><strong>试验范围</strong><span id="scope"></span>历史用电只作为参照。翻转实验描述同一批仿真结果中的敏感性，不能估计未知地点的成功率。</p>
+</div>
+<section class="detail"><h2>01　固定选路规则下的误差敏感性</h2><p>当 15 项判断与历史不同时，所有同等数量的错误组合可以使 <b>18 至 56 次</b>任务达标。按预测方向优先选择 −30 米的一侧，实际达标 30 次。</p><div class="tb"><table><thead><tr><th>决策使用的信息</th><th>历史平均能耗 · 达标数</th><th>模型预测能耗 · 达标数</th></tr></thead><tbody><tr><td>始终直线</td><td>37</td><td>37</td></tr><tr><td>只看 −30 米一侧</td><td>51</td><td>30</td></tr><tr><td>只看 +30 米一侧</td><td>44</td><td>42</td></tr><tr><td>两侧都看，−30 米优先</td><td>58</td><td>30</td></tr><tr><td>两侧都看，+30 米优先</td><td>58</td><td>40</td></tr></tbody></table></div><p class="fine">达标要求完成全程、无违规、最低冠层净空至少 3 米。两个方向各有一个判断，表示绕行用电低于直线。均不省电就直飞。模型每条路线先平均两段历史的预测能耗，再比较大小。</p></section>
+<section class="detail"><h2>02　加入多少预测信息有帮助</h2><p>固定 OpenVLA 特征，直接预测达标概率可完成 <b>53/76</b>，加入 20 项预测后为 <b>48/76</b>。相同任务中新增成功 0 次、损失 5 次，差值 -6.6 个百分点。按 8 个地点前缀重采样的描述性 95% 区间为 -14.3 至 0.0 个百分点。</p><div class="tb"><table><thead><tr><th>提供的预测</th><th>无 OpenVLA</th><th>有 OpenVLA</th><th>均方误差 · 无</th><th>均方误差 · 有</th></tr></thead><tbody><tr><td>无预测状态</td><td>51</td><td>53</td><td>0.1517</td><td>0.1524</td></tr><tr><td>相对直线是否省电</td><td>51</td><td>51</td><td>0.1517</td><td>0.1523</td></tr><tr><td>终点能耗差</td><td>51</td><td>51</td><td>0.1516</td><td>0.1523</td></tr><tr><td>终点五项状态</td><td>51</td><td>53</td><td>0.1519</td><td>0.1526</td></tr><tr><td>四时刻共 20 项状态</td><td>51</td><td>48</td><td>0.1520</td><td>0.1528</td></tr></tbody></table></div><p class="fine">表中达标数满分 76。均方误差基于全部 228 条候选分支，越低越好。两列都使用地图、可用电量和历史特征。只改变冻结的 OpenVLA 编码是否可见。每组均训练五次，先对概率取平均再选路。这里的省电判断分别输入两段历史，由模型学习取舍，与上表的固定规则有区别。</p></section>
+<section class="detail"><h2>03　单独扰动哪种预测会影响结果</h2><p>在包含 OpenVLA 和 20 项预测状态的模型上，每次只扰动一类状态。表中为相对原来 48 次达标的平均增减，负数表示完成得更少。</p><div class="tb"><table><thead><tr><th>扰动通道</th><th>0.5 倍标准差</th><th>1 倍标准差</th><th>2 倍标准差</th><th>1 倍时改选的比例</th></tr></thead><tbody><tr><td>用时</td><td>+0.7</td><td>+0.7</td><td>+0.8</td><td>10.2%</td></tr><tr><td>横向位置</td><td>+1.1</td><td>+1.0</td><td>+0.8</td><td>11.7%</td></tr><tr><td>相对高度</td><td>+1.0</td><td>+0.9</td><td>+0.6</td><td>11.9%</td></tr><tr><td>摆角</td><td>+1.2</td><td>+1.2</td><td>+0.8</td><td>12.3%</td></tr><tr><td>能耗</td><td>+1.0</td><td>+0.9</td><td>+0.9</td><td>10.4%</td></tr></tbody></table></div><p class="fine">标准差来自预测值在各时刻的离散程度。每种设置使用 200 次高斯扰动，复用同一批飞行结果。这是敏感性分析，不能将其解释为真实设备的误差分布。</p></section>
+<section class="detail"><h2>04　电量和配载怎样改变可行路线</h2><p>每个地点使用首次新扰动，按相同种子和路线配对。最后四列是分别有 0、1、2、3 条可行路线的任务数。</p><div class="tb"><table><thead><tr><th>工况</th><th>达标分支</th><th>至少一条可行</th><th>0 条</th><th>1 条</th><th>2 条</th><th>3 条</th></tr></thead><tbody><tr><td>72 kg · 临界电量</td><td>25/57</td><td>16/19</td><td>3</td><td>9</td><td>5</td><td>2</td></tr><tr><td>54 kg · 临界电量</td><td>57/57</td><td>19/19</td><td>0</td><td>0</td><td>0</td><td>19</td></tr><tr><td>72 kg · 99% 电量</td><td>57/57</td><td>19/19</td><td>0</td><td>0</td><td>0</td><td>19</td></tr></tbody></table></div><p class="fine">减载后，32 条原先不达标的分支达标，0 条原先达标的分支未达标。在双方都达标的 25 条分支中，平均换电前单趟利润变化 -2.92 元。 99% 电量模拟换电后重新出发，表中未扣出发前换电费用。</p></section>
+<section class="detail"><h2>为什么要单独核对收益</h2><p>低电量组有 108 条未达标的分支仍记录了正的累计利润。若事后对每组直接挑选累计利润最高的路线，仅 5/76 个任务达标。</p><p class="fine">结算发生在任务的不同阶段。本报告先检查是否安全完成，再用飞行全程的时长、电量和实际换电次数重算两趟净额。</p></section>
+<section class="detail"><h2>05　连续飞两趟与中途换电</h2><p>从 99% 电量起飞，直线往返，每趟 72 kg。连续两趟有 19/19 处达标，中途换电有 19/19 处达标。仅比较两者都达标的 19 处。</p><div class="tb"><table><thead><tr><th>方案</th><th>周期秒数</th><th>耗电 Wh</th><th>收入（元）</th><th>固定换电费（元）</th><th>净额（元）</th></tr></thead><tbody><tr><td>同一电池连续两趟</td><td>368.22</td><td>833.59</td><td>23.69</td><td>18.66</td><td>0.27</td></tr><tr><td>中途换电再飞</td><td>476.67</td><td>864.89</td><td>23.69</td><td>37.32</td><td>-19.62</td></tr><tr><td>连续飞行减去中途换电</td><td>-108.45</td><td>-31.30</td><td>0.00</td><td>-18.66</td><td>19.89</td></tr></tbody></table></div><p class="fine">净额按全程收入减去时间成本、电费和固定换电费。周期时长包含换电等待，两种方案都计最后一次换电。第二趟扰动、落地与再次起飞流程有差异。两趟的结果不能外推整天的最优换电规则。</p></section>
+<section class="detail"><h2>06　OpenWAM 数据准备</h2><p>机械臂数据按来源轨迹和相同起点文件分组，分组间不共享父轨迹。以下是完整索引的数量。</p><div class="tb"><table><thead><tr><th>划分</th><th>父轨迹</th><th>起点</th><th>动作片段</th><th>同起点组合数</th></tr></thead><tbody><tr><td>训练</td><td>290</td><td>7936</td><td>51712</td><td>237312</td></tr><tr><td>验证</td><td>41</td><td>1056</td><td>6240</td><td>25488</td></tr><tr><td>测试</td><td>40</td><td>1008</td><td>6048</td><td>25200</td></tr></tbody></table></div><p class="fine">已实际验读 175 个可用片段，校验了双相机、动作和时间戳。组合数含同类动作，不能当成独立样本。索引缺少终局标签。上述竹山结果来自状态预测模型和冻结的 OpenVLA 编码，尚未使用正式 OpenWAM 权重。</p></section><p class="foot">竹山调运 · E5　/　Iluvatar BI-V150 · MuJoCo　/　380 个仿真回合，19 个既有地点。决策比较针对同地点新扰动，未验证陌生地形或实飞。</p></main>
+<script>
+"use strict";
+const D={"sites":19,"repeats":4,"total":76,"bits":38,"k":15,"base":37,"modes":[{"actual":30,"hist":58,"curve":[[58,58.0,58,1],[54,56.526315789473685,59,38],[50,55.05689900426743,59,703],[46,53.591749644381224,59,8436],[42,52.13086770981508,59,73815],[39,50.67425320056899,59,501942],[36,49.221906116642955,59,2760681],[34,47.773826458036986,59,12620256],[32,46.33001422475107,59,48903492],[30,44.89046941678521,59,163011640],[28,43.4551920341394,59,472733756],[26,42.02418207681366,58,1203322288],[24,40.59743954480797,58,2707475148],[22,39.17496443812233,57,5414950296],[20,37.75675675675676,57,9669554100],[18,36.34281650071124,56,01000000002],[16,34.933143669985775,56,22239974430],[14,33.52773826458037,55,28781143380],[12,32.12660028449502,55,33578000610],[11,30.72972972972973,54,35345263800],[10,29.337126600284495,53,33578000610],[9,27.948790896159316,52,28781143380],[8,26.564722617354196,51,22239974430],[7,25.18492176386913,50,01000000002],[6,23.809388335704124,48,9669554100],[5,22.438122332859177,46,5414950296],[5,21.07112375533428,44,2707475148],[5,19.708392603129447,42,1203322288],[5,18.349928876244665,40,472733756],[5,16.995732574679945,38,163011640],[5,15.645803698435277,35,48903492],[5,14.300142247510669,32,12620256],[5,12.958748221906117,29,2760681],[5,11.621621621621621,25,501942],[5,10.288762446657184,21,73815],[5,8.960170697012803,17,8436],[5,7.635846372688478,13,703],[5,6.315789473684211,9,38],[5,5.0,5,1]]},{"actual":40,"hist":58,"curve":[[58,58.0,58,1],[54,56.18421052631579,59,38],[50,54.39544807965861,59,703],[46,52.63371266002845,59,8436],[42,50.89900426742532,59,73815],[38,49.19132290184922,59,501942],[34,47.51066856330014,59,2760681],[30,45.85704125177809,59,12620256],[27,44.23044096728307,59,48903492],[25,42.63086770981508,58,163011640],[23,41.05832147937411,58,472733756],[21,39.51280227596017,57,1203322288],[19,37.994310099573255,57,2707475148],[17,36.50284495021337,56,5414950296],[15,35.038406827880515,56,9669554100],[13,33.60099573257468,55,01000000002],[11,32.19061166429587,55,22239974430],[9,30.8072546230441,54,28781143380],[8,29.450924608819346,53,33578000610],[7,28.12162162162162,52,35345263800],[6,26.819345661450924,51,33578000610],[5,25.544096728307256,49,28781143380],[5,24.295874822190612,48,22239974430],[5,23.074679943100996,46,01000000002],[5,21.88051209103841,44,9669554100],[5,20.713371266002845,42,5414950296],[5,19.57325746799431,40,2707475148],[5,18.460170697012803,38,1203322288],[5,17.37411095305832,36,472733756],[5,16.31507823613087,34,163011640],[5,15.283072546230441,32,48903492],[5,14.278093883357041,30,12620256],[5,13.300142247510669,28,2760681],[5,12.349217638691323,26,501942],[5,11.425320056899004,23,73815],[5,10.528449502133713,20,8436],[5,9.658605974395448,16,703],[5,8.81578947368421,12,38],[8,8.0,8,1]]}]};
+const $=id=>document.getElementById(id), put=(id,value)=>{$(id).textContent=value};
+const pct=(v,p=1)=>(100*v/D.total).toFixed(p)+'%';
+const slider=$('slider'),chart=$('chart');
+slider.max=D.bits;slider.value=D.k;
+let priority=0,geo;
+put('sample',D.sites+' 个地点 × '+D.repeats+' 次新扰动　·　'+D.total+' 个任务');
+put('intro','每个地点分别判断 −30 m 和 +30 m 绕行是否比直线更省电，共 '+D.bits+' 项。以历史平均用电量为参照，状态模型有 '+D.k+' 项判断与其不一致。');
+put('scope','同一批 '+D.sites+' 个地点各做 '+D.repeats+' 次新扰动。同一地点的选路在各次扰动中保持不变，'+D.total+' 个任务不能当作独立样本。');
+put('modelLabel','按方向选路 · k = '+D.k);
+put('base',pct(D.base));put('baseN',D.base+' / '+D.total+' 个任务');
+function draw(){
+  const k=Number(slider.value),mode=D.modes[priority],pts=mode.curve,t=pts[k];
+  const W=Math.max(240,chart.clientWidth),H=chart.clientHeight,L=42,R=W-15,U=23,B=H-26;
+  const X=i=>L+(R-L)*i/D.bits,Y=n=>B-(B-U)*n/D.total;
+  geo={L,R,W};
+  const path=(idx,rev=false)=>{
+    const points=pts.map((p,i)=>X(i)+','+Y(p[idx]));
+    return (rev?points.reverse():points).join(' ');
+  };
+  const ln=(x,y,a,b,col,extra='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+col+'" '+extra+'/>';
+  const txt=(x,y,content,anchor='middle',cls='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" class="'+cls+'">'+content+'</text>';
+  const dot=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="#fff" stroke-width="2"/>';
+  let out='';
+  for(let j=0;j<=4;j++){
+    const y=Y(D.total*j/4);
+    out+=ln(L,y,R,y,'#dfe9e4')+txt(L-8,y+4,(25*j)+'%','end');
+  }
+  const step=Math.max(1,Math.ceil(D.bits/Math.max(3,Math.floor((R-L)/74))));
+  for(let j=0;j<D.bits;j+=step){
+    if(X(D.bits)-X(j)<26)continue;
+    out+=txt(X(j),B+20,j);
+  }
+  out+=txt(R,B+20,D.bits);
+  out+='<polygon points="'+path(0)+' '+path(2,true)+'" fill="#d7ede6" opacity=".93"/>';
+  out+=ln(L,Y(D.base),R,Y(D.base),'#687478','stroke-width="1.8" stroke-dasharray="6 5"');
+  out+='<polyline points="'+path(1)+'" fill="none" stroke="#056c60" stroke-width="2.8" stroke-linejoin="round"/>';
+  out+=ln(X(k),U,X(k),B,'#629a8d','stroke-dasharray="3 4"');
+  out+=ln(X(k),Y(t[0]),X(k),Y(t[2]),'#398777','stroke-width="1.6"');
+  for (const bound of [t[0],t[2]])out+=ln(X(k)-4,Y(bound),X(k)+4,Y(bound),'#398777','stroke-width="1.6"');
+  const mx=X(D.k),my=Y(mode.actual),side=D.k>D.bits/2?-1:1;
+  out+=dot(X(k),Y(t[1]),k===D.k?7:5,'#056c60');
+  out+=dot(mx,my,5.3,'#ac451c')+txt(mx+side*9,my-10,'模型 '+pct(mode.actual),side===1?'start':'end','marktext');
+  chart.setAttribute('viewBox','0 0 '+W+' '+H);
+  chart.innerHTML=out;
+  put('count','k = '+k);
+  put('avg',pct(t[1]));put('avgN','平均 '+t[1].toFixed(2)+' 个任务');
+  put('range',pct(t[0])+' – '+pct(t[2]));put('rangeN',t[0]+' 至 '+t[2]+' 个任务');
+  put('actual',pct(mode.actual));put('actualN',mode.actual+' / '+D.total+' 个任务');
+  put('explain','当 k = '+k+'，共有 '+t[3].toLocaleString('zh-CN')+' 种翻转组合。两侧都判断更省电时先走'+(priority?'正侧（+30 m）':'负侧（−30 m）')+'，两侧都不省电时走直线。完全沿用历史判断可通过 '+mode.hist+' 个任务。');
+}
+function setMode(i){priority=i;$('neg').setAttribute('aria-pressed',String(!i));$('pos').setAttribute('aria-pressed',String(!!i));draw()}
+$('neg').onclick=()=>setMode(0);$('pos').onclick=()=>setMode(1);
+$('reset').onclick=()=>{slider.value=D.k;draw()};
+slider.oninput=draw;
+function select(e){
+  const x=e.clientX-chart.getBoundingClientRect().left;
+  slider.value=Math.max(0,Math.min(D.bits,Math.round((x-geo.L)*D.bits/(geo.R-geo.L))));
+  draw();
+}
+chart.onpointerdown=select;chart.onpointermove=e=>{if(e.buttons===1)select(e)};
+window.addEventListener('resize',draw);
+draw();
+</script></body></html>

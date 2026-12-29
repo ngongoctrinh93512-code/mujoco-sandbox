@@ -1,0 +1,62 @@
+version: '1.0'
+project: bamboo_mujoco_sim
+root_dir: /data/bamboo_mujoco_sim
+
+coordinate_frame:
+  type: local_enu_metric
+  units: meters
+  up_axis: '+Z'
+  z_translation: 'z_mj = z_abs - z_origin'
+  case80505_convention:
+    pad_A_role: roadside_landing_unload
+    pad_B_role: bamboo_forest_pickup
+    A_xy: [0.0, 0.0]
+    B_xy: [255.08772, 0.0]
+
+mjcf_names:
+  terrain:
+    hfield: terrain_hfield
+    geom: terrain_geom
+    site_A: pad_A
+    site_B: pad_B
+  uav:
+    body: uav_t100
+    freejoint: uav_freejoint
+    site_center: uav_center
+    site_hook_top: hook_top
+  sling:
+    segment_prefix: sling_seg_
+    joint_prefix: sling_ball_
+    hook_body: sling_hook
+    hook_site: hook_tip
+  payload:
+    body: bamboo_bundle
+    freejoint: bundle_freejoint
+    attach_site: bundle_attach
+  equality:
+    hook_weld: hook_weld
+  actuators:
+    thrust: act_fz
+    torque_x: act_tx
+    torque_y: act_ty
+    torque_z: act_tz
+  cameras:
+    overview: cam_overview
+    chase: cam_chase
+    sling: cam_sling
+    topdown: cam_topdown
+
+physical_constants:
+  gravity_ms2: 9.81
+  air_density_kgm3: 1.15
+  uav_empty_mass_kg: 78.0
+  default_payload_mass_kg: 70.4
+  default_sling_length_m: 12.0
+  default_sling_segments: 8
+  battery_capacity_kwh: 2.132
+  battery_dod: 0.90
+  battery_usable_kwh: 1.9188
+  empirical_p_eff_kw_median: 11.0
+  empirical_hover_kw_148kg: 19.2
+  empirical_cruise_kw_148kg: 9.5
+  empirical_cycle_formula: '74.6 + 2.0 * d_m / 11.98'
