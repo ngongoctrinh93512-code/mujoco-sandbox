@@ -1,5 +1,13 @@
 # MuJoCo 隔离仿真
 
+## T100S 撒肥仿真 · A＋B 联合版
+
+[研究结论与复现步骤](lammps_lab/ab_results/) · [运行入口](lammps_lab/terrain_ab.py) · [13 个场景汇总](lammps_lab/ab_results/summary.csv) · [65 组逐次结果](lammps_lab/ab_results/by_seed.csv)
+
+用 B 阶段的航线观测约束合成田面高差，在同一条 MuJoCo 航迹和同一批 LAMMPS 出口颗粒上比较首次落点。假设高差 20 cm 时，低田向高田和高田向低田的平均落埂率为 11.73% 和 10.16%。结果仅适用于当前单埂试验，尚未验证整田收益。
+
+## 原始资料与其他实验
+
 - [B 阶段真实航线报告与 A 阶段强化学习参考数据](terrain_b/flight_reference/)
 - [16 号机仿真与强化学习代码、入口和缺口清单](gpu016/README.md)
 - [撒肥 PPO 和逆强化学习](gpu016/agri_mujoco_sim/rl)

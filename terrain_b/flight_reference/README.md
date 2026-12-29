@@ -1,5 +1,7 @@
 # 真实航线参考｜A 阶段参数化场景与强化学习
 
+后续研究已使用本目录的 JSON 和逐次穿越表完成 [A＋B 单埂撒肥对照](../../lammps_lab/ab_results/)。下文及 JSON 的未运行状态保留 B 阶段交付时的记录。
+
 [两页图文报告（PDF）](field_evidence.pdf) · [场景参考值（JSON）](reference.json) · [逐次跨埂记录（CSV）](crossings.csv) · [模型对照](heldout_models.csv) · [按窗口核对](heldout_windows.csv)
 
 **A 阶段自行生成田块和田埂，供强化学习训练。B 阶段提供真实航线里观察到的变化范围，帮助检查生成的场景是否合理。** 本次仅整理已有结果，未运行新的撒肥对照或策略训练。
