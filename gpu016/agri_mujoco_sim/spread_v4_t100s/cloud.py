@@ -7,7 +7,11 @@ from pathlib import Path
 from functools import lru_cache
 from concurrent.futures import ProcessPoolExecutor
 D=Path(__file__).parent
-lib=c.CDLL(str(D/'transport.so'));lib.transport.argtypes=[c.c_int,c.c_void_p,c.c_void_p,c.c_double];lib.transport.restype=None
+@lru_cache(None)
+def _transport():
+ # The 500 Hz MuJoCo path only calls prior(), not this optional Linux kernel.
+ lib=c.CDLL(str(D/'transport.so'));lib.transport.argtypes=[c.c_int,c.c_void_p,c.c_void_p,c.c_double];lib.transport.restype=None
+ return lib.transport
 @lru_cache(None)
 def draws(n,paired=False):
  u=qmc.Sobol(5 if paired else 4,scramble=True,seed=1230).random_base2(int(np.ceil(np.log2(n))))[:n]
@@ -26,7 +30,7 @@ def cloud(H,v,rpm,wx=0.,wy=0.,eta=None,mm=2.5,rho=1600.,dw=1.,n=4096,pitch=None,
  w=rot.apply(np.stack([co*np.cos(alpha),si*np.cos(alpha),np.sin(alpha)],1)*speed[:,None])
  upaxis=rot.apply([0.,0.,1.]);x,y,z=upaxis.T
  a=np.ascontiguousarray(np.column_stack(np.broadcast_arrays(H,v,wx,wy,mm*.001*(1+.1*d),rho,dw,*r.T,*w.T,x/z,y/z,stop,up,mass)),dtype='d')
- out=np.empty((n,6));lib.transport(n,a.ctypes.data,out.ctypes.data,dt)
+ out=np.empty((n,6));_transport()(n,a.ctypes.data,out.ctypes.data,dt)
  return out.T
 def cvwidth(y):
  hist=np.histogram(y,np.arange(-32.125,32.126,.25))[0];hist=gaussian_filter1d(hist.astype(float),.65)

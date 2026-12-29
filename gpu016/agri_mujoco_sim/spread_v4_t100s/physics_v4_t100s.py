@@ -236,6 +236,7 @@ class SpreadMuJoCoV4:
         k_auger_override: Optional[float] = None,
         seed: int = 42,
         terrain: Any = None,
+        rotor: str = "v4",
     ) -> None:
         self.terrain = terrain
         self.airframe = airframe
@@ -250,7 +251,12 @@ class SpreadMuJoCoV4:
         self.feed = ElectromechanicalSpreaderV4(self.feed_cfg, dt_s=self.control_dt)
         self.battery = ElectroThermal(load_v4_params()["battery"], init_soc_pct=init_soc_pct)
         self.granule_cfg = make_ballistic_cfg_v4(parcels_per_step=parcels_per_step, seed=seed)
-        self.cloud = GranuleCloud3D(self.granule_cfg)
+        self.rotor = rotor
+        if rotor == "v4":
+            self.cloud = GranuleCloud3D(self.granule_cfg)
+        else:
+            from coaxial_adapter import CoaxialCloud
+            self.cloud = CoaxialCloud(self.granule_cfg, self.control_dt, rotor)
         self.wind = CoupledWindDownwashField(
             wind_cfg=WindConfig(wind_speed_ms=wind_speed_ms, wind_dir_deg=wind_dir_deg, gust_amp_ms=gust_amp_ms),
             rotor_disk_area_m2=float(self.spec['rotor_disk_area_m2']),
@@ -410,9 +416,10 @@ class SpreadMuJoCoV4:
         landed_xy = np.zeros((0, 2), dtype=float)
         landed_m = np.zeros((0,), dtype=float)
         if emit_particles:
-            if f_out['discharged_kg'] > 1e-9:
-                from cloud import prior
-                self.cloud.eta_override=prior(pos[2]-(0. if self.terrain is None else float(self.terrain.height(pos[:2]))),f_out["disc_rpm"])
+            if f_out['discharged_kg'] > 1e-9 or getattr(self.cloud, "pending_kg", 0.) > 0:
+                if self.rotor == "v4":
+                    from cloud import prior
+                    self.cloud.eta_override=prior(pos[2]-(0. if self.terrain is None else float(self.terrain.height(pos[:2]))),f_out["disc_rpm"])
                 self.cloud.emit_from_uav(
                     f_out['discharged_kg'],
                     d.site_xpos[self._emitter_site_id],
@@ -426,6 +433,7 @@ class SpreadMuJoCoV4:
                 - self.cloud.airborne_mass_kg
                 - self.total_landed_kg
                 - self.cloud.total_expired_kg
+                - getattr(self.cloud, "unresolved_kg", 0.)
             )
             if cons_err >= 1e-6:
                 raise ArithmeticError(f'3D Ballistic mass conservation violated: {cons_err}')
