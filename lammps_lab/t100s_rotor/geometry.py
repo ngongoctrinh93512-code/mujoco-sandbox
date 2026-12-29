@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 
 BASE = Path(__file__).resolve().parent
 CFG = json.loads((BASE / "geometry.json").read_text(encoding="utf8"))
-MODEL_ID = "t100s-v3.2"
+MODEL_ID = "t100s-v3.3"
 DEFAULT_DIRECTION = CFG["default_direction"]
 SIGNS = {"ccw": 1, "cw": -1}  # viewed from +Z
 
@@ -52,7 +52,7 @@ class T100SRotor:
         """
         root = ET.fromstring(xml)
         if root.get("model") != "agri_spread_T100S":
-            raise ValueError("The V3.2 rotor is for T100S spread mode only")
+            raise ValueError("The T100S rotor requires T100S spread mode")
         chassis = root.find(".//body[@name='uav_chassis']")
         disc = chassis.find("body[@name='spreader_disc']")
         disc.remove(disc.find("geom[@name='disc_plate']"))

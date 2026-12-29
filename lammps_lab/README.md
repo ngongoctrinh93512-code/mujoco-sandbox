@@ -1,12 +1,12 @@
 # LAMMPS 肥料颗粒接触试验
 
-## T100S V3.2 · 实拍甩盘版
+## T100S V3.3 · LAMMPS 联合版
 
-[模型和旋向说明](t100s_rotor/) · [组装与慢放预览](t100s_rotor/viewer.html) · [新版入口](terrain_t100s.py)
+[模型和复现步骤](t100s_rotor/) · [组装与慢放预览](t100s_rotor/viewer.html) · [联合入口](run_v33.py) · [整田和单埂结果](v33_results/)
 
-V3.2 使用盘内软球离散元样本，保留下面的 LAMMPS 盘缘模型作独立对照。直接打开新版入口只显示帮助，显式指定 `--run` 才会启动飞行。
+在本目录运行 `python run_v33.py --run`，依次生成或复用盘内 LAMMPS 样本、执行 A＋B 单埂实验和 V3.1 / V3.3 同田对照。追加 `--archived` 可直接使用随仓库提供的 85 mm 样本。以下历史入口独立保留。
 
-## T100S 联合仿真
+## 历史实验 · 盘缘近场
 
 请从 [A＋B 模型与结果](ab_results/) 开始。[terrain_ab.py](terrain_ab.py) 读取 B 阶段航线参考数据，并调用 [MuJoCo 排料与 LAMMPS 耦合](coupled.py)、[盘缘颗粒碰撞](outlet.py) 和 [地形首次交点](terrain.py)。此入口独立运行，不启动训练或修改驾驶舱。
 

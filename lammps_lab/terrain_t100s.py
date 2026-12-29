@@ -1,12 +1,12 @@
-"""T100S V3.2 · 实拍甩盘版. An explicit --run starts the flight experiment."""
+"""T100S V3.3 · LAMMPS 联合版. An explicit --run starts the flight experiment."""
 import argparse
 
 import coupled as a
 from terrain_ab import FlightTrace, SEEDS, measure, profiles, save, summarize
 from t100s_rotor import DEFAULT_DIRECTION, MODEL_ID, T100SRotor
-from t100s_rotor.geometry import SIGNS
 
-OUTPUT = a.HERE / "local" / MODEL_ID
+
+OUTPUT = a.HERE / "local" / MODEL_ID / "85mm"
 
 
 def simulate(seed, surfaces, rotor):
@@ -23,8 +23,8 @@ def simulate(seed, surfaces, rotor):
     for name, surface in surfaces.items():
         metrics = measure(surface, *trace.land(surface), unresolved_kg=cloud.unresolved_kg)
         rows.append(dict(seed=seed, scenario=name,
-                         unresolved_kg=cloud.unresolved_kg,
-                         unresolved_pct=100 * cloud.unresolved_kg / a.PAYLOAD,
+                         top_removed_kg=cloud.top_removed_kg, retained_kg=cloud.retained_kg,
+                         nonexit_pct=100 * cloud.unresolved_kg / a.PAYLOAD,
                          **metrics))
     return rows, [dict(seed=seed, **record) for record in cloud.batches]
 
@@ -32,7 +32,7 @@ def simulate(seed, surfaces, rotor):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", action="store_true", help="Start MuJoCo with archived DEM exits")
-    parser.add_argument("--direction", choices=SIGNS, default=DEFAULT_DIRECTION,
+    parser.add_argument("--direction", choices=("ccw",), default=DEFAULT_DIRECTION,
                         help="Viewed from above (default: %(default)s)")
     parser.add_argument("--flat", action="store_true", help="Level ground only")
     parser.add_argument("--seed", type=int, choices=SEEDS, help="One seed instead of 42–46")

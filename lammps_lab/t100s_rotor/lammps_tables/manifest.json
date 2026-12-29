@@ -1,0 +1,171 @@
+{
+  "solver": "LAMMPS",
+  "pair": "hertz/material 2.6e8 0.5 0.3 tangential mindlin NULL 1.0 0.4 damping coeff_restitution",
+  "geometry_si": {
+    "radius": 0.11,
+    "blade_segments": [
+      [
+        [
+          0.33,
+          -0.32
+        ],
+        [
+          0.485,
+          -0.305
+        ],
+        [
+          0.993,
+          0.043
+        ]
+      ],
+      [
+        [
+          0.11,
+          0.2
+        ],
+        [
+          0.36,
+          0.28
+        ]
+      ],
+      [
+        [
+          0.54,
+          0.17
+        ],
+        [
+          0.968,
+          0.23
+        ]
+      ]
+    ],
+    "blades": 2,
+    "blade_height": 0.0176,
+    "blade_thickness": 0.00132,
+    "hub_radius": 0.0176,
+    "feed_radius": 0.0143,
+    "feed_x": 0.033,
+    "feed_z": 0.03003,
+    "diameter": 0.0025,
+    "density": 1600,
+    "restitution": 0.5,
+    "mu": 0.4,
+    "hood": [
+      0.0506,
+      0.0473,
+      0.025849999999999998
+    ]
+  },
+  "dt": 2e-06,
+  "source_sha256": "7defea0fdb8f682b701af31589a682b855c0283983f317f5dfaa73d7152a3b2c",
+  "duration": 0.32,
+  "phases": 6,
+  "n": 192,
+  "top_m": 0.085,
+  "files": {
+    "1000_0.55_on.npz": {
+      "sha256": "5b0c362699c9c7f6450925542618a08256f59b1b2cadd834cf6706c312c3906f",
+      "mean_m_s": 11.507437376778991,
+      "exited": 1151,
+      "top_removed": 1,
+      "retained": 0,
+      "pair_force_particle_steps": 1232135
+    },
+    "900_0.55_on.npz": {
+      "sha256": "54f5bae9ea6bd800b5a9d5c007afb93d7d93a36d361c7b82495dd94c70e57c7e",
+      "mean_m_s": 10.39593511872143,
+      "exited": 1152,
+      "top_removed": 0,
+      "retained": 0,
+      "pair_force_particle_steps": 1257960
+    },
+    "1000_1_on.npz": {
+      "sha256": "9d55d31e0115fd88ea77a87d4972e42bdf4d896e3ae3c5dd1be90ddbb062d4cc",
+      "mean_m_s": 11.377414210807045,
+      "exited": 1149,
+      "top_removed": 3,
+      "retained": 0,
+      "pair_force_particle_steps": 1095294
+    },
+    "1000_0.2_on.npz": {
+      "sha256": "0c3b8a9c957f1bc000de2d20252def8188f0bc4055c05eb34d1f393fdf4b4b67",
+      "mean_m_s": 11.48517046856212,
+      "exited": 1152,
+      "top_removed": 0,
+      "retained": 0,
+      "pair_force_particle_steps": 1169444
+    },
+    "900_0.2_on.npz": {
+      "sha256": "5184e1a34756544276d77192a7029ec4ba354bbc1a529d0221be880e5ea6143c",
+      "mean_m_s": 10.485522589218329,
+      "exited": 1151,
+      "top_removed": 1,
+      "retained": 0,
+      "pair_force_particle_steps": 1265340
+    },
+    "800_0.2_on.npz": {
+      "sha256": "ee329d4eb974670446ec2586c830712acd8a78c8f106dd90a549fb61f6b95f63",
+      "mean_m_s": 9.409976455116167,
+      "exited": 1152,
+      "top_removed": 0,
+      "retained": 0,
+      "pair_force_particle_steps": 1299997
+    },
+    "700_0.2_on.npz": {
+      "sha256": "1747c91af300479a1477faf7ebf19da8b229b5cb12f2ee3be2797c3527d5ee02",
+      "mean_m_s": 8.399749061098444,
+      "exited": 1152,
+      "top_removed": 0,
+      "retained": 0,
+      "pair_force_particle_steps": 1365137
+    },
+    "600_0.2_on.npz": {
+      "sha256": "c512dc955c987467e7a6121936cb40744c5da664ea5b824c348ce4263cf20489",
+      "mean_m_s": 7.247775034166564,
+      "exited": 1152,
+      "top_removed": 0,
+      "retained": 0,
+      "pair_force_particle_steps": 1530644
+    },
+    "500_0.2_on.npz": {
+      "sha256": "4884e1a074989c476bd6774da32a6729a46c431334dd64ea722ffeea4e4921c3",
+      "mean_m_s": 6.159067597412664,
+      "exited": 1150,
+      "top_removed": 0,
+      "retained": 2,
+      "pair_force_particle_steps": 1639537
+    },
+    "400_0.2_on.npz": {
+      "sha256": "96cd6f167ebe6601d70214037c1ebaf5e80cc7225a5f058356feefd74e0b7688",
+      "mean_m_s": 5.0365555835787195,
+      "exited": 1147,
+      "top_removed": 0,
+      "retained": 5,
+      "pair_force_particle_steps": 1813804
+    },
+    "1000_1.15_on.npz": {
+      "sha256": "a4d423cbbe275a3e44448eec3cd8403695b4f0576494ea2a9d137527cefd059d",
+      "mean_m_s": 11.028220008056298,
+      "exited": 1146,
+      "top_removed": 6,
+      "retained": 0,
+      "pair_force_particle_steps": 975379
+    },
+    "1000_0.55_off.npz": {
+      "sha256": "889fc4fc93ac43beb2ada7dd5cd6cd08eb68e3054526e2241b314fd9e9b3b9cd",
+      "mean_m_s": 7.816265440739654,
+      "exited": 1152,
+      "top_removed": 0,
+      "retained": 0,
+      "pair_force_particle_steps": 0
+    },
+    "1000_0.55_half.npz": {
+      "sha256": "84171957a9eeed5d613bcd524a9fe08b034f8a58ef231fb27df8a011a8fdb69e",
+      "mean_m_s": 11.375951416497452,
+      "exited": 1151,
+      "top_removed": 1,
+      "retained": 0,
+      "pair_force_particle_steps": 2427485
+    }
+  }
+}

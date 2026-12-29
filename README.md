@@ -1,12 +1,14 @@
 # MuJoCo 隔离仿真
 
-## T100S V3.2 · 实拍甩盘版
+## T100S V3.3 · LAMMPS 联合版
 
-[模型说明与参数依据](lammps_lab/t100s_rotor/) · [三维装配](lammps_lab/t100s_rotor/T100S_DS125L.glb) · [离线预览](lammps_lab/t100s_rotor/viewer.html) · [新版入口](lammps_lab/terrain_t100s.py)
+[同田对照及结论](lammps_lab/v33_results/) · [模型与复现步骤](lammps_lab/t100s_rotor/) · [三维装配](lammps_lab/t100s_rotor/T100S_DS125L.glb) · [离线预览](lammps_lab/t100s_rotor/viewer.html) · [联合入口](lammps_lab/run_v33.py)
 
-版本标识 `t100s-v3.2`。根据照片和视频重建两组对置导片、轮毂、固定罩和绞龙外形。默认俯视逆时针，盘径暂按 220 mm。新版把已有的盘内离散元出射样本接入 MuJoCo 和 A＋B 首次落点计算。下载仓库后可直接打开离线预览。下方 65 组数据属于原 A＋B 方案，V3.2 联合实验待开展。
+当前研究版本为 `t100s-v3.3`。LAMMPS 求解盘内颗粒互撞，按实拍重建的导片、盘面、轮毂与固定罩同步施力。盘面上方 85 mm 处模拟绞龙阻挡，向上越界颗粒单列剔除。按转速、流量回放盘缘样本，接入 MuJoCo 飞行和 A＋B 首次落点。V3.2 已停用，V3.1 仅作配对基线。
 
-## T100S 撒肥仿真 · A＋B 联合版
+同一块平田飞行五组，新版预测的横向 90% 落点宽度为 15.06 m，原版为 8.39 m。新版田外量同时上升，实测校准前不能据此加宽航线间距。
+
+## 历史实验 · A＋B 盘缘模型
 
 [研究结论与复现步骤](lammps_lab/ab_results/) · [运行入口](lammps_lab/terrain_ab.py) · [13 个场景汇总](lammps_lab/ab_results/summary.csv) · [65 组逐次结果](lammps_lab/ab_results/by_seed.csv)
 

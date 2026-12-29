@@ -1,4 +1,4 @@
-"""Static V3.2 checks only. No flights, integration steps or DEM generation."""
+"""Static V3.3 checks only. No flights, integration steps or DEM generation."""
 import csv
 import json
 import unittest
@@ -52,7 +52,9 @@ class AssetTests(unittest.TestCase):
         assembly = json.loads((BASE / "assembly.json").read_text(encoding="utf8"))
         viewer = (BASE / "viewer_data.js").read_text(encoding="utf8").splitlines()
         self.assertEqual(json.loads(viewer[0].removeprefix("const parts=").rstrip(";")), assembly)
-        self.assertEqual(len(json.loads(viewer[1].removeprefix("const data=").rstrip(";"))), 2)
+        frames, = json.loads(viewer[1].removeprefix("const data=").rstrip(";"))
+        self.assertGreater(len(frames), 90)
+        self.assertLessEqual(max(len(xyz) for ms,xyz in frames),192*3)
         plate = next(np.reshape(p[5], (-1, 3)) for p in assembly if p[1] == "disc")
         radius = np.linalg.norm(plate[:, :2], axis=1).max() / 1000
         self.assertAlmostEqual(radius, CFG["reference_radius_m"], places=6)
@@ -60,14 +62,36 @@ class AssetTests(unittest.TestCase):
         self.assertEqual((BASE / "T100S_DS125L.glb").read_bytes()[:4], b"glTF")
 
     def test_archive(self):
-        keys = [(sign * rpm, flow) for sign in (-1, 1) for rpm, flow in GRID]
-        self.assertEqual(len(keys), 52)
-        self.assertEqual(set(MANIFEST["sha256"]), {filename(*k) for k in keys})
-        self.assertEqual(sum(len(load(*k)[0]) for k in keys), 59590)
+        keys = [(rpm, flow) for rpm, flow in GRID if filename(rpm,flow) in MANIFEST["files"]]
+        self.assertEqual(MANIFEST["solver"], "LAMMPS")
+        self.assertEqual(MANIFEST["top_m"], .085)
+        self.assertEqual(len(keys), 11)
+        self.assertEqual(sum(len(load(*k)[0]) for k in keys), 12654)
+        self.assertEqual(sum(load(*k)[1]*1152 for k in keys),7)
+        self.assertEqual(sum(load(*k)[2]*1152 for k in keys),11)
+        self.assertEqual(nearest(998,1.13), ((1000,1.15),False))
+        with self.assertRaisesRegex(ValueError, "No LAMMPS data"):
+            load(-1000,.55)
+        with self.assertRaisesRegex(ValueError, "No LAMMPS data"):
+            load(700,1.)
         self.assertEqual(nearest(1100, .2), ((1000, .2), True))
         self.assertEqual(nearest(999, .56), ((1000, .55), False))
         with self.assertRaises(ValueError):
             nearest(0, 1.)
+
+    def test_top_exclusion(self):
+        cloud = T100SRotor().make_cloud(make_ballistic_cfg_v3(),.1)
+        cloud.emit_from_uav(.055,np.zeros(3),np.zeros(3),np.eye(3),1000.)
+        self.assertAlmostEqual(cloud.top_removed_kg,.055/1152)
+        self.assertEqual(cloud.retained_kg,0.)
+        self.assertAlmostEqual(cloud.airborne_mass_kg+cloud.top_removed_kg,.055)
+        self.assertEqual(cloud.batches[0]["engine"],"LAMMPS")
+        cloud.reset()
+        self.assertEqual(cloud.top_removed_kg,0.)
+        cloud.emit_from_uav(.02,np.zeros(3),np.zeros(3),np.eye(3),400.)
+        self.assertEqual(cloud.top_removed_kg,0.)
+        self.assertAlmostEqual(cloud.retained_kg,.02*5/1152)
+        self.assertAlmostEqual(cloud.airborne_mass_kg+cloud.retained_kg,.02)
 
     def test_vector_convention(self):
         # Two signed tangents at +X, then a 90 degree body yaw.

@@ -28,6 +28,8 @@ class RotorCloud(GranuleCloud3D):
     def reset(self, seed=None):
         super().reset(seed)
         self.batches = []
+        self.top_removed_kg = 0.
+        self.retained_kg = 0.
         # Separate stream preserves the A+B azimuth sequence for paired flights.
         self._sample_rng = np.random.default_rng([self.cfg.seed, 32])
 
@@ -38,19 +40,22 @@ class RotorCloud(GranuleCloud3D):
         flow = discharged_kg / self.control_dt
         if disc_rpm == 0:
             # The library contains no release model for a stationary plate.
-            rpm, rate, clipped, missing = 0, 0., True, 1.
+            rpm, rate, clipped, missing, removed = 0, 0., True, 1., 0.
         else:
             (rpm, rate), clipped = nearest(disc_rpm, flow)
-            values, missing = load(self.sign * rpm, rate)
-        pending = discharged_kg * missing
+            values, missing, removed = load(self.sign * rpm, rate)
+        top = discharged_kg * removed
+        pending = discharged_kg * missing + top
         emitted = discharged_kg - pending
         if emitted <= 1e-9:
             pending, emitted = discharged_kg, 0.
         self.unresolved_kg += pending
-        self.batches.append(dict(batch=len(self.batches), rpm=disc_rpm, flow_kg_s=flow,
+        self.top_removed_kg += top
+        self.retained_kg += pending - top
+        self.batches.append(dict(engine="LAMMPS", batch=len(self.batches), rpm=disc_rpm, flow_kg_s=flow,
                                  sample_signed_rpm=self.sign * rpm, sample_flow_kg_s=rate,
                                  clipped=int(clipped), discharged_kg=discharged_kg,
-                                 emitted_kg=emitted, unresolved_kg=pending))
+                                 emitted_kg=emitted, top_removed_kg=top, retained_kg=pending-top))
         if emitted == 0:
             return 0
         # Reuse A+B parcel weights and random azimuths. Both initial position and

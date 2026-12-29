@@ -1,4 +1,4 @@
-"""T100S V3.2 · 实拍甩盘版. Importing the package never starts a solver."""
+"""T100S V3.3 · LAMMPS 联合版."""
 
 from .geometry import DEFAULT_DIRECTION, MODEL_ID, T100SRotor
 
