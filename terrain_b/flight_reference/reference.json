@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "purpose": "reference_for_synthetic_scenes_only",
+  "new_experiment_run": false,
+  "ground_truth_verified": false,
+  "policy_training_data": false,
+  "units": "m",
+  "observation": "relative flight height minus displayed height, per-flight datum",
+  "delta": "north median minus south median, 3 to 9 m from candidate ridge on each side",
+  "scenes": {
+    "scene_001": {
+      "airframe": "T70P",
+      "use": "sensitivity_reference_only",
+      "work_points": 1090,
+      "crossings": 7,
+      "reflector_delta_m": {
+        "min": 0.1,
+        "median": 0.2,
+        "max": 0.3,
+        "direction_median_gap": 0.15
+      },
+      "estimated_area_pct": 33.79,
+      "median_along_track_spacing_m": 0.456,
+      "largest_cross_date_match": {
+        "held_pairs": 98,
+        "aligned_mae_m": 0.16
+      }
+    },
+    "scene_002": {
+      "airframe": "T60",
+      "use": "exclude_from_calibration",
+      "work_points": 798,
+      "crossings": 5,
+      "reflector_delta_m": {
+        "min": 0.25,
+        "median": 0.3,
+        "max": 2.85,
+        "direction_median_gap": 0.5
+      },
+      "estimated_area_pct": 19.23,
+      "median_along_track_spacing_m": 0.391,
+      "largest_cross_date_match": {
+        "held_pairs": 63,
+        "aligned_mae_m": 1.38
+      }
+    }
+  },
+  "proposed_scenarios": {
+    "status": "not_run",
+    "flat_control_m": 0.0,
+    "assumed_plot_level_differences_m": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "ridge_height_m": null,
+    "ridge_width_m": null,
+    "slope_deg": null,
+    "sampling_probabilities": null
+  }
+}

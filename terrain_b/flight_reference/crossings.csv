@@ -1,0 +1,13 @@
+scene,line,flight_direction,south_samples,north_samples,north_minus_south_m
+scene_001,1,northbound,17,10,0.2
+scene_001,2,southbound,13,13,0.2
+scene_001,3,northbound,12,11,0.1
+scene_001,4,southbound,13,12,0.3
+scene_001,5,northbound,14,13,0.2
+scene_001,6,southbound,13,13,0.3
+scene_001,7,northbound,15,13,0.1
+scene_002,1,northbound,9,26,2.85
+scene_002,3,southbound,9,16,0.3
+scene_002,4,northbound,8,13,0.8
+scene_002,6,southbound,8,9,0.3
+scene_002,7,northbound,9,8,0.25
