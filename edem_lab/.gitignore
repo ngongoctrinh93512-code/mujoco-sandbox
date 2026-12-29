@@ -1,0 +1,8 @@
+# Allow only the test kit. Keep solver files and exported datasets local.
+*
+!.gitignore
+!README.md
+!TEST_PLAN.md
+!check_edem.ps1
+!rebound.py
+!example.csv
