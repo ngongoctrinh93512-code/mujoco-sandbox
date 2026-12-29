@@ -77,6 +77,8 @@ class GranuleCloud3D:
         self.total_emitted_kg = 0.0
         self.total_landed_kg = 0.0
         self.total_expired_kg = 0.0
+        # Material that did not cross the rim during the recorded DEM window.
+        self.unresolved_kg = 0.0
 
     @property
     def airborne_mass_kg(self) -> float:

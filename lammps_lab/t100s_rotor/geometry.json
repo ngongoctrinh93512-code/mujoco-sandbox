@@ -1,0 +1,76 @@
+{
+  "reference_radius_m": 0.11,
+  "vane_lines_R": [
+    [
+      [
+        0.33,
+        -0.32
+      ],
+      [
+        0.485,
+        -0.305
+      ],
+      [
+        0.993,
+        0.043
+      ]
+    ],
+    [
+      [
+        0.11,
+        0.2
+      ],
+      [
+        0.36,
+        0.28
+      ]
+    ],
+    [
+      [
+        0.54,
+        0.17
+      ],
+      [
+        0.968,
+        0.23
+      ]
+    ]
+  ],
+  "height_R": 0.16,
+  "thickness_R": 0.012,
+  "hub_R": 0.16,
+  "eccentric_R": 0.3,
+  "feed_radius_R": 0.13,
+  "feed_z_R": 0.273,
+  "screw_diam_R": 0.7,
+  "screw_pitch_over_D": 0.76,
+  "screw_core_over_D": 0.23,
+  "screw_turns": 3,
+  "granule_m": 0.0025,
+  "density": 1600,
+  "mu": 0.4,
+  "restitution": 0.5,
+  "DJI_DS125L": {
+    "test_rpm": 1100,
+    "test_height_m": 3,
+    "width_m": [
+      3,
+      10
+    ],
+    "cv_limit": 0.3,
+    "max_compound_kg_min": 400,
+    "payload_kg": 90,
+    "XL_granule_mm": [
+      0.5,
+      10
+    ],
+    "source": "https://ag.dji.com/cn/t100s/specs?set_region=CN"
+  },
+  "basis": "Photo and video proportions. Prior V3.1 radius. Absolute dimensions, feed position, hood and contact parameters are provisional.",
+  "cover_throat_R": 0.46,
+  "cover_entry_z_R": 0.43,
+  "cover_edge_z_R": 0.235,
+  "default_direction": "ccw",
+  "direction_basis": "Viewed from above (+Z looking down). Clockwise underside marker in three clips of one working flight. Mirroring unconfirmed.",
+  "vane_groups": 2
+}

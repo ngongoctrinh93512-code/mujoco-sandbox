@@ -286,6 +286,7 @@ class SpreadMuJoCoV3:
         parcels_per_step: int = 140,
         k_auger_override: Optional[float] = None,
         seed: int = 42,
+        rotor=None,
     ) -> None:
         self.airframe = airframe
         self.mode = mode
@@ -299,7 +300,8 @@ class SpreadMuJoCoV3:
         self.feed = ElectromechanicalSpreaderV3(self.feed_cfg, dt_s=self.control_dt)
         self.battery = BatteryV3(airframe=airframe, init_soc_pct=init_soc_pct)
         self.granule_cfg = make_ballistic_cfg_v3(parcels_per_step=parcels_per_step, seed=seed)
-        self.cloud = GranuleCloud3D(self.granule_cfg)
+        self.cloud = (GranuleCloud3D(self.granule_cfg) if rotor is None
+                      else rotor.make_cloud(self.granule_cfg, self.control_dt))
         self.wind = CoupledWindDownwashField(
             wind_cfg=WindConfig(wind_speed_ms=wind_speed_ms, wind_dir_deg=wind_dir_deg, gust_amp_ms=gust_amp_ms),
             rotor_disk_area_m2=float(self.spec['rotor_disk_area_m2']),
@@ -312,6 +314,8 @@ class SpreadMuJoCoV3:
             inertia_diag=self.spec['inertia_empty_diag'],
         )
         xml_str = build_agri_uav_mjcf(airframe=airframe, mode='spread', init_payload_kg=self.feed_cfg.init_mass_kg)
+        if rotor is not None:
+            xml_str = rotor.assemble(xml_str)
         self.mj_model = mujoco.MjModel.from_xml_string(xml_str)
         self.mj_model.opt.timestep = self.physics_dt
         self.mj_data = mujoco.MjData(self.mj_model)
@@ -458,6 +462,7 @@ class SpreadMuJoCoV3:
                 - self.cloud.airborne_mass_kg
                 - self.total_landed_kg
                 - self.cloud.total_expired_kg
+                - self.cloud.unresolved_kg
             )
             if cons_err > 1e-5 * max(1.0, self.feed_cfg.init_mass_kg):
                 raise ArithmeticError(f'3D Ballistic mass conservation violated: {cons_err}')

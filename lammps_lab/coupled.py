@@ -20,9 +20,10 @@ SEED = 42
 TERRAIN = Terrace([-.5, -.2, .2, .5], [0., .35, .35, .15])
 
 
-def aircraft(seed=SEED):
+def aircraft(seed=SEED, *, rotor=None):
     sim = SpreadMuJoCoV3(airframe="T100S", init_payload_kg=PAYLOAD,
-                         parcels_per_step=720, seed=seed, wind_speed_ms=0., gust_amp_ms=0.)
+                         parcels_per_step=720, seed=seed, wind_speed_ms=0., gust_amp_ms=0.,
+                         rotor=rotor)
     sim.reset(pos_xyz=(-12., 0., 4.), vel_xyz=(6., 0., 0.), seed=seed)
     return sim
 

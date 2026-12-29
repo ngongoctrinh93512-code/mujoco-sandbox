@@ -115,23 +115,25 @@ def fly(seed, batches, ceiling):
     return trace
 
 
-def measure(surface, xy, mass):
+def measure(surface, xy, mass, *, unresolved_kg=0.0):
+    total = mass.sum() + unresolved_kg
     if (not np.isfinite(xy).all() or not np.isfinite(mass).all()
-            or np.any(mass <= 0) or abs(mass.sum() - a.PAYLOAD) > 1e-8):
+            or not np.isfinite(unresolved_kg) or unresolved_kg < 0
+            or np.any(mass <= 0) or abs(total - a.PAYLOAD) > 1e-8):
         raise ArithmeticError("Invalid landing or mass ledger")
     x = surface.offset(xy)
     lo, edge1, edge2, hi = surface.x
     mask = (lo <= x) & (x <= hi)
     zones = [x < lo, mask & (x < edge1), (edge1 <= x) & (x <= edge2),
              mask & (x > edge2), x > hi]
-    shares = [float(100 * mass[z].sum() / mass.sum()) for z in zones]
-    if abs(sum(shares) - 100) > 1e-8:
+    shares = [float(100 * mass[z].sum() / total) for z in zones]
+    if abs(sum(shares) + 100 * unresolved_kg / total - 100) > 1e-8:
         raise ArithmeticError("Non-exclusive landing zones")
     return dict(left_m=surface.z[0], right_m=surface.z[-1], crest_m=surface.z[1],
                 width_m=hi-lo, parcels=len(mass), landed_kg=mass.sum(),
                 left_field_pct=shares[0], approach_pct=shares[1], crest_pct=shares[2],
                 departure_pct=shares[3], right_field_pct=shares[4],
-                strip_pct=sum(shares[1:4]), fixed_1m_pct=100 * mass[abs(x) <= .5].sum()/mass.sum())
+                strip_pct=sum(shares[1:4]), fixed_1m_pct=100 * mass[abs(x) <= .5].sum()/total)
 
 
 def simulate(seed, surfaces):
