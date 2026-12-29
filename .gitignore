@@ -1,0 +1,37 @@
+# Local simulation state
+/local/
+/output/
+/runs/
+/checkpoints/
+*.log
+*.zip
+*.tar
+*.tar.gz
+*.parquet
+*.std
+
+# Python
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Credentials and machine settings
+.env
+.env.*
+!.env.example
+.ssh/
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+*密码*
+*登录*
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
