@@ -1,0 +1,35 @@
+{
+  "target": "DJI AGRAS T70P",
+  "source_version": "T70 series CHS v1.2, page 60 and DJI T70P Specs",
+  "official_spreading": {
+    "tank_L": 100,
+    "maximum_payload_near_sea_level_kg": 70,
+    "empty_mass_spreading_CHS_kg": 59.5,
+    "max_takeoff_near_sea_level_CHS_kg": 129.5,
+    "feed": "screw",
+    "distributor": "centrifugal_disc",
+    "max_compound_fertilizer_kg_min": 400,
+    "effective_swath_m": [3, 10],
+    "width_reference": {"height_m": 3, "disc_rpm": 1100, "CV_below_pct": 30, "width_m": 10},
+    "grain_diameter_mm_by_auger": {"XL": [0.5, 10], "L": [4, 10], "M": [4, 6], "S": [0.5, 4]}
+  },
+  "unverified": {
+    "disc_outer_radius_mm": null,
+    "vane_tip_radius_mm": null,
+    "vane_count": null,
+    "vane_height_mm": null,
+    "slot_height_mm": null,
+    "inlet_inner_diameter_mm": null,
+    "outlet_center_xy_mm": null,
+    "actual_auger_type": null,
+    "feeder_channel_to_mechanical_rpm": null,
+    "mechanical_disc_rpm_limits": null,
+    "measured_exit_speed_m_s": null
+  },
+  "legacy_radius_mm_for_comparison_only": {
+    "T70P_airframe": 200,
+    "T100S_V4_effective": 115,
+    "V34_DEM": 110
+  },
+  "apply_to_production": false
+}
