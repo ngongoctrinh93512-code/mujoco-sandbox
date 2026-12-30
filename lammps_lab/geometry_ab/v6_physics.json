@@ -1,0 +1,81 @@
+{
+  "disc_R_m": 0.115,
+  "machine": "T100S",
+  "assembly": "DS125L",
+  "status": "PRE-FIELD_READY",
+  "geometry_evidence": "Single horizontal feed, one lower housing and one spinner with three channel pairs. Exact outlet cross-section, shaft offset, rotation, dimensions and onsite kit unverified.",
+  "dose_kg_mu": [
+    20,
+    40
+  ],
+  "height_m": [
+    3.5,
+    7,
+    15
+  ],
+  "benchmark_v_m_s": 6,
+  "benchmark_spacing_m": 5,
+  "Q": [
+    0.45,
+    0.9,
+    1.35,
+    1.8,
+    2.4
+  ],
+  "rpm": [
+    700,
+    900,
+    1100,
+    1200
+  ],
+  "materials": [
+    "urea",
+    "compound"
+  ],
+  "density_kg_m3": [
+    1320,
+    1800
+  ],
+  "size_mm": [
+    2.0,
+    2.5,
+    3.0,
+    3.5
+  ],
+  "number_fraction": [
+    [
+      0.22,
+      0.43,
+      0.25,
+      0.1
+    ],
+    [
+      0.08,
+      0.19,
+      0.38,
+      0.35
+    ]
+  ],
+  "assumed_materials": true,
+  "gravity_m_s2": 9.81,
+  "min_disc_rpm": 700,
+  "max_over150": 0.03,
+  "max_obstacle_speed_m_s": 7,
+  "screw_R_m": 0.052,
+  "shaft_R_m": 0.007,
+  "feed_radius_m": 0.052,
+  "chute_offset_m": 0.0,
+  "bottom_z_m": 0.032,
+  "disc_feed_z_m": 0.047,
+  "vane_height_m": 0.02,
+  "vane_thickness_m": 0.0025,
+  "geometry_measured": false,
+  "tray_calibrated": false,
+  "screw_shaft_m": 0.0108,
+  "screw_test_diameter_m": 0.003,
+  "screw_pitch_m": 0.06333333333333334,
+  "inlet_drop_m": 0.07,
+  "feed_duration_s": 0.19,
+  "contact_time_s": 2e-05,
+  "friction": 0.35
+}

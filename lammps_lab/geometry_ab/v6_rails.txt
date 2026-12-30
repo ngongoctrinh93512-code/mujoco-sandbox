@@ -1,0 +1,10 @@
+ vector<Rail> rails;
+ for(int j=0;j<3;j++){
+  double c=cos(2*M_PI*j/3),s=sin(2*M_PI*j/3);
+  auto pt=[&](double x,double y){return V{R*(c*x-s*y),R*(s*x+c*y),0};};
+  auto add=[&](V a,V b){rails.push_back({a,b-a,1./(b-a).sq()});};
+  add(pt(.17,-.065),pt(.993,-.065)); V p=pt(.17,.065);
+  for(auto xy:vector<pair<double,double>>{{.30,.125},{.44,.265},{.57,.29},{.785,.245},{.955,.251}}){
+   V q=pt(xy.first,xy.second);add(p,q);p=q;
+  }
+ }
