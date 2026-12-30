@@ -1,0 +1,43 @@
+{
+  "state": "PRE-FIELD_READY",
+  "schema": "sim-1",
+  "cases": 180,
+  "max_policy_over150_pct": 2.848101265822785,
+  "mass_error_kg": 2.842170943040401e-13,
+  "min_rpm": 700.0,
+  "max_speed": 6.0,
+  "held_out": {
+    "base": {
+      "waste_pct": 69.63030873240947,
+      "under50_pct": 45.27855294227358,
+      "over150_pct": 0.18856751591297619,
+      "mean_ratio": 0.5709538647686055,
+      "cv": 0.45793480845684353,
+      "cost": 292.8251056734621
+    },
+    "feedforward": {
+      "waste_pct": 53.13351021267699,
+      "under50_pct": 22.09622237045861,
+      "over150_pct": 0.15610920801299566,
+      "mean_ratio": 0.7082328315333429,
+      "cv": 0.3324351290839116,
+      "cost": 218.77635718269266
+    },
+    "ppo": {
+      "waste_pct": 54.40192613380962,
+      "under50_pct": 21.3437961151183,
+      "over150_pct": 0.05905179498560385,
+      "mean_ratio": 0.7024126748765759,
+      "cv": 0.32376377660091793,
+      "cost": 217.5242521402555
+    }
+  },
+  "height_checks": {
+    "width_m_monotone": 16,
+    "width_m_saturating": 16,
+    "blur_m_monotone": 16,
+    "blur_m_saturating": 15,
+    "cv30_spacing_m_monotone": 14,
+    "cv30_spacing_m_saturating": 14
+  }
+}

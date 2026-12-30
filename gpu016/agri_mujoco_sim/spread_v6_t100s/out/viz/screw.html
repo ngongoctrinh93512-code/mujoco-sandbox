@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>绞龙输送 · T100S V6</title><link rel="stylesheet" href="paper.css">
+<main><header><b>T100S　/　V6　　绞龙近看</b><nav><a href="play.html">回到甩盘和落点</a><a href="report.html">核对计算</a></nav></header>
+<h1>绞龙转快了，出料能跟上吗？</h1><p>同样装入 8,878 颗直径 3 mm 的模拟尿素。拖动时间，比较三档转速下有多少颗通过右端出口。</p>
+<div class="line"><div id="tabs"></div><label><input id="thin" type="checkbox" style="min-width:16px"> 只看中央 ±6 mm 的薄层</label></div>
+<canvas id="scene" width="1950" height="850"></canvas>
+<div class="line"><button id="go" class="on">播放</button><button id="prev" aria-label="上一帧">−1 帧</button><input type="range" id="pos" min="0" max="64" value="30" aria-label="回放时间"><button id="next" aria-label="下一帧">+1 帧</button><select id="speed" aria-label="速度"><option>0.01×</option><option selected>0.05×</option><option>0.1×</option><option>0.25×</option><option>1×</option></select></div>
+<div class="grid"><div class="tile"><small>快照时刻</small><b id="ms"></b></div><div class="tile"><small>累计离开</small><b id="mass"></b></div><div class="tile"><small>尚在绞龙内</small><b id="cnt"></b></div></div>
+<section><h2>三档同步对照</h2><div class="scroll"><table><thead><tr><th>绞龙转速</th><th>当前离开粒数</th><th>当前累计 / g</th><th>60–260 ms 平均 / kg·s⁻¹</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p style="margin-top:14px">在这个短料段里，40 转加到 80 转，后 0.2 秒平均出料约增加 12%。再加到 120 转，约增加 39%。这段试算只给定一次初始装填，无法用来换算真机指令或稳定排量。</p>
+<p class="note">左图是沿轴侧视，右图从出料端看。每 9 个编号显示 1 个，按真实位置投影，粒径按比例。统计用全粒子，曲线由全部离开事件累计。每档 65 个快照，间隔约 4 ms。最后一帧约为 256 ms，统计窗口截至 260 ms。</p></section>
+<footer class="note">这是 V6 单节绞龙的独立 DEM。甩盘从出口样本库取入料状态并按给定流量重新投料，两个阶段不保留连续颗粒编号。转速、单节几何和材料均为模型设定，尚未实机标定。</footer></main>
+<script src="screw.js"></script><script>
+const $=s=>document.getElementById(s),cv=$('scene'),g=cv.getContext('2d'),W=975,H=425,colors=['#66cfd1','#e7b46c','#b2e18b'];g.scale(2,2)
+let k=0,run=false,ts=0,t=0
+SCREW.forEach((a,j)=>{let b=document.createElement('button');b.textContent=a.k+' rpm';b.onclick=()=>{k=j;draw()};$('tabs').append(b);a.frames.forEach(f=>f[3]=new Int16Array(Uint8Array.from(atob(f[3]),c=>c.charCodeAt(0)).buffer))})
+function line(x,y,u,v,color='#43625d',w=1){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.lineWidth=w;g.strokeStyle=color;g.stroke()}
+function txt(s,x,y,c='#b5cfc4',z=14){g.fillStyle=c;g.font='500 '+z+'px -apple-system, sans-serif';g.fillText(s,x,y)}
+function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function draw(){
+ let i=+$('pos').value,o=SCREW[k],f=o.frames[i],a=f[1],p=f[3],r=2.45,L=63.333333,X=241,Y=210,B=443,F=621
+ ;[...$('tabs').children].forEach((b,j)=>b.className=k===j?'on':'')
+ g.fillStyle='#122f2d';g.fillRect(0,0,W,H)
+ txt('侧面　·　向右输送 →',46,42,'white',17);txt('出口端面',360,42,'white',17);txt('累计排出质量  /  g',F,42,'white',17)
+ g.fillStyle='#274542';g.fillRect(X-L*r,Y-52*r,L*r,104*r);dot(B,Y,52*r,'#274542')
+ for(let s of [-1,1])line(X-L*r,Y+52*r*s,X,Y+52*r*s,'#79a095',2)
+ line(X-L*r,Y-52*r,X-L*r,Y+52*r,'#79a095',2)
+ line(X,Y-55*r,X,Y+55*r,'#f3be73',1.5)
+ g.fillStyle='#62857f';g.fillRect(X-L*r,Y-10.8*r,L*r,21.6*r)
+ for(let l=0;l<170;l++){
+  let u=l/169,b=a-2*Math.PI*u,h=Math.sin(b),x=X-L*r*u
+  line(x,Y-10.8*r*h,x,Y-52*r*h,h>0?'#81b6a9':'#4e8179',2)
+ }
+ for(let j=0;j<p.length;j+=3){
+  let x=p[j]*.01,y=p[j+1]*.01,z=p[j+2]*.01
+  if($('thin').checked&&Math.abs(y)>6)continue
+  let c=x>-8?'#f5ba67':y<0?'#c4e9d8':'#9abfb4'
+  dot(X+x*r,Y-z*r,r*1.5,c);dot(B+y*r,Y-z*r,r*1.5,c)
+ }
+ dot(B,Y,10.8*r,'#6c918b');line(B,Y,B+Math.cos(a)*r*52,Y-Math.sin(a)*r*52,'#f6d294',3)
+ txt('入口',X-r*L-10,369);txt('出口',X-16,369,'#f3be73');txt('半径 52 mm',B-38,369)
+ for(let j=0;j<=4;j++){let y=325-60*j;line(F,y,935,y);txt(j*20,F-30,y+4)}
+ SCREW.forEach((s,j)=>{g.lineWidth=j===k?3:1.6;g.strokeStyle=colors[j];g.beginPath();g.moveTo(F,325)
+  let last=325;s.events.forEach((v,h)=>{let x=F+314*v/.26;g.lineTo(x,last);last=325-(h+1)*s.m*3;g.lineTo(x,last)});g.lineTo(935,last);g.stroke()
+  dot(F+314*f[0]/.26,325-s.frames[i][2]*s.m*3,5,colors[j]);txt(s.k+' rpm',F+106*j,387,colors[j])
+ })
+ line(F+314*f[0]/.26,76,F+314*f[0]/.26,325,'#fff9');txt('0',F,347);txt('130',F+145,347);txt('260 ms',882,347)
+ $('ms').textContent=(1000*f[0]).toFixed(1)+' ms';$('cnt').textContent=(8878-f[2])+' 粒';$('mass').textContent=(f[2]*o.m).toFixed(2)+' g'
+ $('rows').innerHTML=SCREW.map((s,j)=>'<tr style="background:'+(k===j?'#e5f4ec':'white')+'"><td>'+s.k+' rpm</td><td>'+s.frames[i][2]+'</td><td>'+(s.frames[i][2]*s.m).toFixed(2)+'</td><td>'+s.flow.toFixed(3)+'</td></tr>').join('')
+}
+function stop(){run=false;$('go').textContent='播放'}
+function step(now){if(!run)return;t+=Math.max(0,now-ts)*parseFloat($('speed').value)/1000;ts=now;let i=Math.min(64,Math.floor(t/SCREW[k].frames[1][0]));if(i!=+$('pos').value){$('pos').value=i;draw()}if(i>=64)stop();else requestAnimationFrame(step)}
+$('go').onclick=()=>{if(run)return stop();run=true;ts=performance.now();t=SCREW[k].frames[+$('pos').value][0];if(+$('pos').value===64)t=0;$('go').textContent='暂停';requestAnimationFrame(step)}
+$('pos').oninput=()=>{stop();draw()};$('thin').onchange=draw;for(let x of ['prev','next'])$(x).onclick=()=>{stop();$('pos').value=+$('pos').value+(x==='prev'?-1:1);draw()};draw()
+</script></html>

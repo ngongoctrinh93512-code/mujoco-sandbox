@@ -1,0 +1,495 @@
+{
+  "status": "PRE-FIELD_READY",
+  "release_authorized": false,
+  "field_validated": false,
+  "independent_review": true,
+  "utc": "2026-12-30T00:41:56.503844+00:00",
+  "scope": "Artifact inspection and independent recalculation. No business code modified. Geometry and fertilizer composition unmeasured. Field evidence unavailable.",
+  "gates": {
+    "1": {
+      "name": "Engineering, mass and DEM convergence",
+      "verdict": "FAIL",
+      "sources": [
+        "baseline",
+        "dem",
+        "sim",
+        "web"
+      ]
+    },
+    "2": {
+      "name": "Grouped telemetry",
+      "verdict": "CONDITIONAL_LIMITS_MET",
+      "sources": [
+        "telemetry"
+      ]
+    },
+    "3": {
+      "name": "Shape and anti-gaming",
+      "verdict": "SIMULATION_LIMITS_MET",
+      "sources": [
+        "sim",
+        "full_grid"
+      ]
+    },
+    "4": {
+      "name": "Field validation",
+      "verdict": "AWAITING_FIELD",
+      "sources": [
+        "web"
+      ],
+      "requirements": [
+        "F1–F4 tray and batch measurements",
+        "External seal before disclosure of F5–F6",
+        "F5 and F6 each within W90 ±15%, centroid ±1 m, tail ±2 m, synchronized video ±0.30 s and tray R² ≥0.75"
+      ]
+    },
+    "5": {
+      "name": "Offline operation and reproducibility",
+      "verdict": "OFFLINE_AND_CONTACT_REPLAY_VERIFIED",
+      "sources": [
+        "web",
+        "chrome",
+        "package",
+        "reproduction"
+      ],
+      "limit": "Checked one-command rerun from contact logs. No independent second run of the upstream DEM integrator."
+    }
+  },
+  "evidence": {
+    "baseline": {
+      "ok": true,
+      "files": 8952,
+      "manifest_sha256": "7b83b868fdc46b99ef76bd170214e3e743ed4bde5301941098d83e0ce4e483de",
+      "unmatched": [],
+      "outside_manifest_by_suffix": {
+        ".log": 848,
+        ".pyc": 18,
+        ".pid": 6
+      },
+      "listeners_same": true,
+      "ports": [
+        "127.0.0.1:8897",
+        "127.0.0.1:8898",
+        "127.0.0.1:8899"
+      ],
+      "limit": "Snapshot equality of manifested files and listening processes only. No evidence for unmanifested logs, caches, PID files, symbolic links or uninterrupted service."
+    },
+    "telemetry": {
+      "ok": true,
+      "scope": "Conditional reconstruction using observed onboard flow, current, SOC and temperature. Endpoint hopper mass proxy. No independent deposited mass, hardware labels or true pilot IDs. OOF predictions scored without retraining mass trees. Voltage refit from frames.",
+      "paired": 5133,
+      "t100s": 1864,
+      "frames": 2277705,
+      "owner_days": 33,
+      "owners": 4,
+      "valid_pairs": 1716,
+      "fold_overlap": 0,
+      "calendar_dates_in_multiple_folds": 2,
+      "owners_in_multiple_folds": 4,
+      "owner_LOGO_with_meter": {
+        "n": 992,
+        "medae_kg": 0.6172226417704074
+      },
+      "owner_LOGO_no_meter": {
+        "n": 992,
+        "medae_kg": 3.5630864658899704
+      },
+      "conditional": {
+        "all": {
+          "n": 992,
+          "medae_kg": 0.6116499511868945
+        },
+        "le5": {
+          "n": 217,
+          "medae_kg": 0.5476612747893626
+        },
+        "3to5": {
+          "n": 202,
+          "medae_kg": 0.501592194204779
+        },
+        "nominal20": {
+          "n": 338,
+          "medae_kg": 0.5031697570283029
+        },
+        "nominal40": {
+          "n": 72,
+          "medae_kg": 0.5919141429240824
+        },
+        "A": {
+          "n": 909,
+          "medae_kg": 0.587009221108886
+        },
+        "B": {
+          "n": 83,
+          "medae_kg": 0.9563121733895308
+        }
+      },
+      "without_flow": {
+        "all": {
+          "n": 992,
+          "medae_kg": 2.6808086068944776
+        },
+        "le5": {
+          "n": 217,
+          "medae_kg": 3.6163352182410833
+        },
+        "3to5": {
+          "n": 202,
+          "medae_kg": 3.755634378974814
+        },
+        "nominal20": {
+          "n": 338,
+          "medae_kg": 2.438918261702211
+        },
+        "nominal40": {
+          "n": 72,
+          "medae_kg": 2.0852207997986625
+        },
+        "A": {
+          "n": 909,
+          "medae_kg": 2.4159759022042238
+        },
+        "B": {
+          "n": 83,
+          "medae_kg": 10.725054143302707
+        }
+      },
+      "without_flow_meets_mass_limits": false,
+      "voltage": {
+        "n": 2004931,
+        "rmse_V": 0.2900979071453346,
+        "r2": 0.9892995934636574
+      }
+    },
+    "dem": {
+      "ok": false,
+      "particles_files": 110,
+      "bank_nodes": 40,
+      "sha256": "74548f3d2ad93f352be4b674ff8af4ffb4379b21eb224d9d28c0a455a2a04240",
+      "max_mass_error_kg": 1.5100143357926754e-12,
+      "max_radius_deviation_m": 5.135150306383174e-05,
+      "physical_geometry_verified": false,
+      "source_uniqueness": "Shared disc radius, sampled response and web width verified. C++ and edge calculator JS duplicate some transport constants. Full repository single-source condition not certified.",
+      "max_residual_pct": 5.463009011511194,
+      "convergence": {
+        "coarse_to_band": {
+          "n": 8,
+          "within": 0,
+          "max_speed_pct": 7.569448747733332,
+          "max_width_pct": 16.744649374383556,
+          "failed": [
+            {
+              "material": "urea",
+              "Q": 0.9,
+              "rpm": 700,
+              "speed_pct": 3.3721127242478888,
+              "width_pct": 13.05355536232784,
+              "within": false
+            },
+            {
+              "material": "urea",
+              "Q": 0.9,
+              "rpm": 1100,
+              "speed_pct": 6.533098668646275,
+              "width_pct": 16.744649374383556,
+              "within": false
+            },
+            {
+              "material": "urea",
+              "Q": 1.8,
+              "rpm": 700,
+              "speed_pct": 2.560526831584631,
+              "width_pct": 11.903754890517238,
+              "within": false
+            },
+            {
+              "material": "urea",
+              "Q": 1.8,
+              "rpm": 1100,
+              "speed_pct": 5.724077039716602,
+              "width_pct": 15.081814683661177,
+              "within": false
+            },
+            {
+              "material": "compound",
+              "Q": 0.9,
+              "rpm": 700,
+              "speed_pct": 0.8130508128278757,
+              "width_pct": 11.460461426714941,
+              "within": false
+            },
+            {
+              "material": "compound",
+              "Q": 0.9,
+              "rpm": 1100,
+              "speed_pct": 7.569448747733332,
+              "width_pct": 13.297118507680295,
+              "within": false
+            },
+            {
+              "material": "compound",
+              "Q": 1.8,
+              "rpm": 700,
+              "speed_pct": 2.68258081581636,
+              "width_pct": 8.936498485922984,
+              "within": false
+            },
+            {
+              "material": "compound",
+              "Q": 1.8,
+              "rpm": 1100,
+              "speed_pct": 6.0180574945049585,
+              "width_pct": 10.95284814456271,
+              "within": false
+            }
+          ]
+        },
+        "band_to_bandhalf": {
+          "n": 8,
+          "within": 8,
+          "max_speed_pct": 1.630422718394553,
+          "max_width_pct": 0.6464422823413418,
+          "failed": []
+        },
+        "coarse_to_full": {
+          "n": 8,
+          "within": 0,
+          "max_speed_pct": 8.20945844667007,
+          "max_width_pct": 16.726819689798266,
+          "failed": [
+            {
+              "material": "urea",
+              "Q": 0.9,
+              "rpm": 700,
+              "speed_pct": 3.6479019967698756,
+              "width_pct": 13.318391998138468,
+              "within": false
+            },
+            {
+              "material": "urea",
+              "Q": 0.9,
+              "rpm": 1100,
+              "speed_pct": 7.278872214892496,
+              "width_pct": 16.726819689798266,
+              "within": false
+            },
+            {
+              "material": "urea",
+              "Q": 1.8,
+              "rpm": 700,
+              "speed_pct": 2.968850497317632,
+              "width_pct": 12.787927453021119,
+              "within": false
+            },
+            {
+              "material": "urea",
+              "Q": 1.8,
+              "rpm": 1100,
+              "speed_pct": 6.232244495109862,
+              "width_pct": 15.658114088877662,
+              "within": false
+            },
+            {
+              "material": "compound",
+              "Q": 0.9,
+              "rpm": 700,
+              "speed_pct": 0.5807937093456839,
+              "width_pct": 11.530735375320056,
+              "within": false
+            },
+            {
+              "material": "compound",
+              "Q": 0.9,
+              "rpm": 1100,
+              "speed_pct": 8.20945844667007,
+              "width_pct": 13.293942850748042,
+              "within": false
+            },
+            {
+              "material": "compound",
+              "Q": 1.8,
+              "rpm": 700,
+              "speed_pct": 2.2674912695780147,
+              "width_pct": 9.226856601246947,
+              "within": false
+            },
+            {
+              "material": "compound",
+              "Q": 1.8,
+              "rpm": 1100,
+              "speed_pct": 5.70443341231377,
+              "width_pct": 11.500506846551396,
+              "within": false
+            }
+          ]
+        },
+        "full_to_half": {
+          "n": 8,
+          "within": 8,
+          "max_speed_pct": 1.2704452637405383,
+          "max_width_pct": 0.6183877826896556,
+          "failed": []
+        }
+      },
+      "geometry_measured": false,
+      "geometry_scope": "Single horizontal feed, one lower housing and one spinner with three channel pairs. Exact outlet cross-section, shaft offset, rotation, dimensions and onsite kit unverified.",
+      "limits": "Speed and conservation recomputed from individual particle records. Width compared using supplied 3.5 m transport output. Band uses 2.5–3.5 mm, full uses 2.0–3.5 mm. No full DEM rerun. Residual material remains on disc. Replay kernel redistributes 100% of meter mass using exits."
+    },
+    "sim": {
+      "ok": true,
+      "mass_error_kg": 2.842170943040401e-13,
+      "scenario_count": 15,
+      "optimized_cases": 360,
+      "constraint_violations": 0,
+      "min_rpm": 700,
+      "max_speed_m_s": 6,
+      "max_over150_pct": 2.848101265822785,
+      "height_checks": 16,
+      "failed_height": [],
+      "width_definition": "single-pass mass P95 minus P05. Saturation = positive declining slope per meter over three prescribed heights, blur = mean of both P1–P5 and P95–P99 intervals.",
+      "delta_40_minus_20_width_m": [
+        0.02206741252905431,
+        3.963841168379023
+      ],
+      "delta_40_minus_20_right_pp": [
+        -12.3046875,
+        -0.48828125
+      ],
+      "heldout": {
+        "base": {
+          "waste_pct": 69.63030873240947,
+          "under50_pct": 45.27855294227358,
+          "mean_ratio": 0.5709538647686055,
+          "over150_pct": 0.18856751591297619,
+          "cv": 0.45793480845684353,
+          "cost": 292.8251056734621
+        },
+        "feedforward": {
+          "waste_pct": 53.13351021267699,
+          "under50_pct": 22.09622237045861,
+          "mean_ratio": 0.7082328315333429,
+          "over150_pct": 0.15610920801299566,
+          "cv": 0.3324351290839116,
+          "cost": 218.77635718269266
+        },
+        "ppo": {
+          "waste_pct": 54.40192613380962,
+          "under50_pct": 21.3437961151183,
+          "mean_ratio": 0.7024126748765759,
+          "over150_pct": 0.05905179498560385,
+          "cv": 0.32376377660091793,
+          "cost": 217.5242521402555
+        }
+      },
+      "supported_mass_pct": {
+        "low": 5.659501609043651,
+        "high": 40.88680992156083,
+        "low_supported": 99.64967559960525,
+        "high_supported": 99.76130458284497
+      },
+      "limits": "Hard mask uses simulated candidate outcomes at execution time. No observed field boundaries, ownership, field loss or counterfactual gain established for replay tracks."
+    },
+    "full_grid": {
+      "ok": true,
+      "s09_rasters_independently_checked": 18,
+      "full_W90_saturating": 16,
+      "full_blur_monotone": 16,
+      "bank_CV30_spacing_saturating": 14,
+      "max_W90_bank_difference_m": 1.6999752468551428,
+      "max_W90_bank_difference_pct": 5.909943685656813,
+      "max_CV30_spacing_bank_difference_m": 6.25,
+      "full_40_minus_20_width_m": [
+        0.07951861406850469,
+        2.2981969658520676
+      ],
+      "full_40_minus_20_right_pp": [
+        -10.954965826991732,
+        -1.9535589300315905
+      ],
+      "limits": "CV30 working spacing is sensitive to compression and is not equivalent to the W90 metric. The edge calculator has a separate JS port of the trajectory integrator. External consistency tests required for future changes."
+    },
+    "reproduction": {
+      "ok": true,
+      "log_sha256": "d21b6cbe6d70aaf18dfee162921080cd1aaaf3acd8fc833811eb25bacbb31620",
+      "supplemental_material_log_sha256": "b8af780ac48ae42af86b8781f27a2972d6cac3960287efdce0b43bd6522a0c05",
+      "compared": 32,
+      "differences": [],
+      "unchanged_timestamps": [],
+      "digests": {
+        "telemetry/metrics.json": "5a7d7b8539480c35c93a1430adf0940c5557c78a4b6659b401f71f9215fd291d",
+        "telemetry/model.json": "dbdfe4bbb5ce7f696b7fecdee791f9a37bb221d395e0fce8e954c16f8555f2ce",
+        "telemetry/mass_oof.csv": "882431e2bb7c81669e6a8a8083404f6fc695339d9edb53009e06e62fef3699d3",
+        "telemetry/battery_oof.csv": "31cf3f99cc71df84f66d2eeb372dc18cb17e57b7ee93fe42b3969a9a6896ab2d",
+        "telemetry/sensitivity_oof.csv": "915d0e1208d76ef3455f2e61627169c2f60d586921e32ad8ba425817aab2c400",
+        "material/signature.json": "7dec72ebe36e52af2d8b1cea23c352afbe804c2c2fef744444e8cead0cd2ac78",
+        "material/unlabelled.csv": "f5d8ef581017f6d05ba754a107bd15929ab54543bcf082302e405b6a2b661c14",
+        "material/candidates.csv": "3b350ada9e02eec3e9b65516207c89a1e24a351826ac972f125ca7a49dbd224b",
+        "dem/response.npz": "74548f3d2ad93f352be4b674ff8af4ffb4379b21eb224d9d28c0a455a2a04240",
+        "dem/contacts.csv": "940d1403a29cb914e3a64a073f7744a1a3f2dc3e9700217c6613bd67e445d8c2",
+        "dem/surface.csv": "8c9c5bde102a8359c34a06b86ed52469b2ab68d0d68e2cff7e3c323adae4e9b1",
+        "dem/convergence.csv": "b522ea990719adbbc7a097925eef82b72e835052a920048743c1e3b690fef57a",
+        "dem/interaction.csv": "0a2221a9bf13ac1eb2a71ee6ca05bc8fbc6964971436797a00b6636ea78ac262",
+        "dem/auger_disc.csv": "1f675bc33c9d8653c4ffe010a5d1468133a0aaec2417fe6df658050b44ff0b80",
+        "dem/sensitivity.csv": "2c0f50dbb785e350a3187201f1b3a6c75a23273d3d14a6bbe2d53b08a623b523",
+        "sim/candidates.csv": "66cf5ac08bf03318919f507c8401f9da8eadc4eebe1fe935e2814f8fae293f27",
+        "sim/results.csv": "fc53751c762b8b0e70c19c049dc906212f4ed88d7ea2b756abaffabfb3be46d1",
+        "sim/width.csv": "977adadbcf48f1a58acd33181a2d1deeb2549228ce2691b119e4fd28d8f40b2e",
+        "sim/dose_effect.csv": "cf8a1151345a147d7ce68cb51218cf546d55c735efdc94eb34a78ba6823fbcaa",
+        "sim/full_check.csv": "b6f26cacda0335f80fe5fca18eda1312cbc6a20804e07cb5c004070b4294e448",
+        "sim/size.csv": "10e609046cd4cf7eda0fb47114a1d85788c8221a993906d621c83a14bbdff582",
+        "sim/matched.csv": "89f410d269073656ca46ae880aa00eaa212e115900229bad9805236a35eb4d33",
+        "sim/checks.json": "97669dfe24dd3b0ce84db152da3331a1ba7398b251b19d2ca61d4ee6ebd222bd",
+        "sim/replayed/summary.csv": "bb540152b213007be21eccb8b0ef06373bd75f29827ee8c3bdb19aadc636eaaf",
+        "sim/tracking/summary.csv": "81676d9713fe0aa0cb2db9b7c7d436a77a269c63afb9ec0fb30370d70284c22a",
+        "sim/height.png": "0cfc0b977de52bd332b44c5660af08f15bc8ca3b9b6c23631ba9d62d87fd5086",
+        "sim/policy.png": "8cecd9bf0672ce6fb9b2c5ff3ebcfdfa3f855ba0ac6784ba7bab84293b7d303f",
+        "sim/S09_20.png": "1563be9cdd35b2eec5b0fcadd03e1958f131473baa20427a8efac1429594694c",
+        "sim/S09_40.png": "560e354f81ca3db24d465e1b03914b553cd9a25582265719376cae403aa76915",
+        "sim/replayed/replay.png": "82a142ac9c5c31539bc28f73511c3969e8596ef325a1d0fe74b472c6dc52697f",
+        "field_web/sim.js": "a7a43eb349bd8bd657565ecf913d083babd86976c344040eb4aec130695966b8",
+        "bench.html": "9fd2a5610e82efae66b5b1aa55fbad123409131d3ee756a1babee711eebb2637"
+      },
+      "limit": "Reproduction via --from-contacts in a separate working copy, started by integration lead. Updated material diagnostics rerun separately. Full contact integration was not repeated. Timings and report prose excluded from byte comparisons."
+    },
+    "web": {
+      "ok": true,
+      "web_max_width_difference_m": 6.869456115055073e-09,
+      "field_data": false,
+      "rehearsal_only": true,
+      "rehearsal_s": 3.421,
+      "negative_controls": 14,
+      "review": "F1–F4 fit, prediction hashes under external SHA256 seal, F5/F6 labels supplied separately. Independent custodian must verify all labels, original camera speed, common clock and timing. No physical field validation, certification or five-minute field result established."
+    },
+    "chrome": {
+      "ok": true,
+      "offline": true,
+      "n": 82,
+      "metric": "dispatch to second animation frame in milliseconds",
+      "max_ms": 33.90000003576279,
+      "p95_ms": 33.700000047683716,
+      "tray": true,
+      "errors": [],
+      "requests": [],
+      "version": "159.0.8154.113"
+    },
+    "package": {
+      "ok": true,
+      "n": 3685,
+      "manifest_sha256": "8db10af14e9ba28835627c32cfda646b5984a728f141e54ae7a72b3f70868791",
+      "direct_remote_verification": true,
+      "syntax_checked": [
+        "reproduce.sh",
+        "telemetry/run.sh",
+        "dem/run_dem.sh",
+        "sim/run.sh",
+        "field_web/run.sh",
+        "field_web/run_field_v6.sh"
+      ],
+      "backup": "ucloud3080ti:/data/agri_mujoco_sim/spread_v6_t100s_20261230",
+      "excluded": "Red-team verdict and backup receipts excluded from the recursive content hash. Seal the final verdict separately."
+    }
+  },
+  "veto_gates": [
+    "1"
+  ]
+}

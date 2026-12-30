@@ -1,0 +1,45 @@
+{
+  "eligible": 992,
+  "max_orig_rebuild_diff_kg": 1.4210854715202004e-14,
+  "low": {
+    "n": 202,
+    "groups": 21,
+    "initial_missing": 32,
+    "median_kg": {
+      "pred_kg": 0.501592194204779,
+      "fixed": 0.5060090479053301,
+      "dynamic": 0.5536281705193815
+    },
+    "p90_kg": {
+      "pred_kg": 1.6536649970790167,
+      "fixed": 1.740123224308245,
+      "dynamic": 1.5948114369105677
+    },
+    "dynamic_better": 98,
+    "dynamic_minus_fixed_95_kg": [
+      -0.07299875046856574,
+      0.0760465662448837
+    ]
+  },
+  "all": {
+    "n": 992,
+    "groups": 33,
+    "initial_missing": 159,
+    "median_kg": {
+      "pred_kg": 0.6116499511868945,
+      "fixed": 0.6042797240626712,
+      "dynamic": 0.5808034148358061
+    },
+    "p90_kg": {
+      "pred_kg": 1.8665152689242255,
+      "fixed": 1.8726787829797458,
+      "dynamic": 1.806190559914519
+    },
+    "dynamic_better": 517,
+    "dynamic_minus_fixed_95_kg": [
+      -0.06273554175403433,
+      0.03011915954330409
+    ]
+  },
+  "method": "5-fold owner-date cross-fitting. Same estimator. Pre-open median of up to first 15 frames; active mean, SD, fraction <15 kg of fixed initial or initial minus prior flow. No endpoint or future load used as feature. Initial sensor is shared with reference. No DEM feedback implied."
+}

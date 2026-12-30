@@ -1,0 +1,9 @@
+out/viz/data/
+out/viz/deploy/testsite/
+sim/flight.so
+dem/results/
+dem/contrast/
+dem/raw/
+dem/disc
+dem/auger
+dem/inlet/*.dat

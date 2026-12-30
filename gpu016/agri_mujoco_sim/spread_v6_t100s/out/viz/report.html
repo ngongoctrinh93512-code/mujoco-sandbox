@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>验收记录 · T100S V6</title><link rel="stylesheet" href="paper.css"><main>
+<header><b>T100S　/　V6　　计算核对</b><nav><a href="play.html">回到模拟器</a><a href="screw.html">绞龙近看</a></nav></header>
+<h1>画面和内核一致，田间误差还待验证</h1>
+<p>这里汇总全库检验。轻量版只装载部分轨迹。模型的出口、导向结构、肥料性质和风场尚未用这台真机逐项确认。</p>
+<div class="grid"><div class="tile"><small>校验轨迹</small><b>1,210,099</b>605 组</div><div class="tile"><small>落点最大差值</small><b>0 m</b>限值 10⁻⁹ m</div><div class="tile"><small>封存清单</small><b>3,685 项</b>全部一致</div></div>
+<section><h2>01　撒幅为何变窄</h2><p>48 组配对中，5 mm 粗粒换成 2.5–3.5 mm 细粒，覆盖中间 90% 质量的横向宽度 W90 平均收窄 4.01 m。空中段在 48 组中贡献都更大。</p>
+<div class="bar"><i style="width:89.67%"></i></div><div class="line"><b style="color:#13826b">空中阻力相关　89.7%</b><b style="color:#926025">盘面碰撞相关　10.3%</b></div>
+<div class="scroll"><table><thead><tr><th>高度</th><th>工况</th><th>平均变化 m</th><th>盘面 m</th><th>空中 m</th><th>交互项 m</th></tr></thead><tbody id="group"></tbody></table></div>
+<p class="note">两条替换顺序各取一半。盘面贡献与空中贡献相加等于总变化。交互项是两种替换顺序下的边际差异，已分摊，不能再加一次。条形长度按 48 组贡献绝对值求和后归一。每档均为 6 m/s，使用全部离盘记录。</p>
+<div class="line"><label>肥料<select id="mat"><option value="urea">尿素</option><option value="compound">复合肥</option></select></label><label>盘速<select id="rpm"><option>700</option><option selected>900</option><option>1100</option><option>1200</option></select> rpm</label><label>高度<select id="h"><option>3.5</option><option>7</option><option>15</option></select> m</label><label>流量<select id="q"><option>0.9</option><option>1.8</option></select> kg/s</label></div>
+<div class="scroll"><table><thead><tr><th>盘面 / 空中</th><th>W90 m</th><th>质心 m</th><th>右侧占比</th></tr></thead><tbody id="factor"></tbody></table></div><p id="effect"></p>
+<p class="note">细粒离盘后换粗粒时只替换气动直径。粗粒离盘后换细粒时，把每条离盘记录分配给三个细粒径，权重来自对应细粒工况的离盘质量谱。这些组合是拆解机制的假设实验。</p></section>
+<section><h2>02　逐帧扣重是否改善低空出料</h2>
+<div class="scroll"><table><thead><tr><th>3–5 m 同组对照</th><th>原版</th><th>固定初重</th><th>逐帧扣重</th></tr></thead><tbody><tr><td>绝对误差中位 kg</td><td>0.502</td><td>0.506</td><td>0.554</td></tr><tr><td>绝对误差 P90 kg</td><td>1.654</td><td>1.740</td><td>1.595</td></tr></tbody></table></div>
+<p>原 992 架次沿用 5 折分组。3–5 m 共 202 架次、21 个机主日组，逐帧扣重有 98 架优于固定初重。中位误差差值的分组自助法 95% 区间为 −0.073 至 +0.076 kg。维持原预测模型。</p><p class="note">开闸前前 15 帧内取初重中位数，缺失的 32 架仍留在比较中。动态状态仅扣除过去的机载流量。按开闸帧求平均、标准差和低于 15 kg 的占比。参照值是同一称重传感器首尾之差，初始读数有共享。该检验没有确定料位对盘负载或离盘速度的因果关系。</p></section>
+<section><h2>03　实飞资料覆盖了哪些部分</h2><div class="scroll"><table><thead><tr><th>10 Hz 样本</th><th>记录帧</th><th>机载 kg</th><th>已模拟 kg</th><th>覆盖</th><th>称重</th></tr></thead><tbody id="real"></tbody></table></div>
+<p>5 架仅为展示选例。气动计算采用尿素、零水平风，航向取平滑航迹切线。按原 V6 的流量和盘速权重从邻近离盘库抽选实际离盘状态，每帧使用实飞高度和速度重算。未对颗粒坐标做插值。超出 0.45–2.4 kg/s 或 400–1200 rpm 时不生成颗粒。低于 700 rpm 仅供历史观察。</p><p class="note">无真实田界，不能把掩膜当作实测损失。单趟模拟是 0.19 秒入料脉冲，十桶克重按匀速稳态横截面估算。10 桶之外的长尾仍可能存在。接肥结果到手前，不能由出料总量误差推断沉积误差。</p></section>
+<section><h2>04　回放保留的精度</h2><p>336 组标准、72 组单因素、192 组粒径拆分、5 条实飞回放。飞行积分步长 2 ms，每 20 ms 保存一个实际位置。画面每轴四舍五入到毫米，最终坐标保留双精度。0 m 差值针对量化前的落点。盘面两档各 196 帧，24,661 条完整离盘记录与原文件逐字节一致。绞龙三档共 9,016 条出口记录同样一致。</p><p>常规画面用 2,000 个等质量代表样本，实际粒数更多。2×2 的数值用全量重算，点云用抽样，存在抽样差异。原阻力系数随雷诺数变动，高雷诺数段为 0.44。粗糙开关只将阻力整体乘 1.2，没有拟合颗粒形状。原 V6 的验收结论保持 PRE-FIELD_READY。</p></section>
+<footer class="note" id="files"><a href="checks/trace_equivalence.json">逐组核对</a>　<a href="checks/decomposition.csv">48 组分解</a>　<a href="checks/factors.csv">192 格全量与抽样</a>　<a href="checks/mass.json">低空检验</a></footer></main>
+<script src="evidence.js"></script><script>
+const $=id=>document.getElementById(id),row=arr=>'<tr>'+arr.map(v=>'<td>'+v+'</td>').join('')+'</tr>',fmt=v=>v.toFixed(3)
+$('real').innerHTML=E.real.map(o=>row([o.label,o.frames,fmt(o.sourceKg),fmt(o.total),o.coverage.toFixed(2)+'%',o.w?'已匹配':'缺失'])).join('')
+$('group').innerHTML=[3.5,7,15,0].map(k=>{let x=E.by[k];return row([k?k+' m':'全部',x.n,...['delta','disc','air','interaction'].map(f=>fmt(x[f]))])}).join('')
+function update(){let vals=['mat','rpm','h','q'],d=E.rows.find(r=>vals.every(v=>r[v]==$(v).value));$('factor').innerHTML=['CC','CF','FC','FF'].map((s,i)=>row([['粗 / 粗','粗 / 细','细 / 粗','细 / 细'][i],fmt(+d['width_m_'+s]),fmt(+d['centroid_m_'+s]),(+d['right_pct_'+s]).toFixed(1)+'%'])).join('');$('effect').textContent='本组宽度变化 '+fmt(+d.width_m_delta)+' m，其中盘面 '+fmt(+d.width_m_disc)+' m，空中 '+fmt(+d.width_m_air)+' m。'}
+document.querySelectorAll('select').forEach(s=>s.onchange=update);update()
+</script></html>

@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接盆称重 · 离线记录</title>
+<style>
+*{box-sizing:border-box}body{max-width:820px;margin:0 auto;padding:0 18px 50px;background:#f5f4ef;color:#153b2e;font:16px/1.5 -apple-system,"PingFang SC",sans-serif}
+header{position:sticky;top:0;background:#f5f4ef;padding:15px 0;border-bottom:1px solid #cdd6cf}nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:21px;margin:3px 0}h2{font-size:17px}p{margin:6px 0;font-size:14px}button,select,input{font:inherit;border:1px solid #afc2b7;border-radius:6px;padding:9px;color:inherit;background:white}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:not(:disabled){color:white;background:#15543e}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px}input{width:100%;display:block}label{font-size:14px}small{color:#854609}input:invalid:not(:placeholder-shown){background:#ffe8e5}
+</style>
+<header><nav><h1>接盆称重</h1><select id="flight" aria-label="架次"></select><span id="count" aria-live="polite"></span><button id="save">导出克重</button></nav><p id="info"></p></header>
+<p>输入去皮后的净重，单位为克。接空填 0。污染、翻倒或漏记请留空并另记原因，不能用零替代。切换架次保留本次录入，刷新或关闭会丢失。每架填齐后立即导出。</p>
+<small>仅支持 58 个标准盆位。现场补盆请在对应 CSV 中单独追加。</small>
+<h2>横排　左负右正</h2><section id="T"></section>
+<h2>纵排　沿飞行方向</h2><section id="L"></section>
+<script>
+const $=i=>document.getElementById(i),values={},dirty=new Set(),ids=[];
+let active;
+for(let i=1;i<=6;i++){$('flight').add(new Option('F'+i,i));values[i]={}}
+for(const [row,start,end] of [['T',-16,16],['L',0,24]]){
+ for(let j=start;j<=end;j++){
+  const id=row+(j>=0?'+':'')+j;
+  let label=document.createElement('label');label.textContent=id+' · g';
+  let b=document.createElement('input');b.type='number';b.min='0';b.step='any';b.inputMode='decimal';b.placeholder='—';b.id=id;b.required=true;
+  b.oninput=()=>{values[active][id]=b.value;dirty.add(active);refresh()};label.appendChild(b);$(row).appendChild(label);ids.push(id)
+ }
+}
+function refresh(){
+ let n=ids.filter(id=>$(id).validity.valid).length;
+ $('count').textContent=n+' / '+ids.length;$('save').disabled=n!==ids.length;
+ $('info').textContent=active>4?'盲测记录。请独立保管，收到封存摘要后再移交。':'校准记录。导出后放入本次试验的输入目录。'
+}
+function select(){active=$('flight').value;for(let id of ids)$(id).value=values[active][id]??'';refresh()}
+$('flight').onchange=select;
+$('save').onclick=()=>{
+ let csv='tray,grams\n'+ids.map(id=>id+','+values[active][id]).join('\n')+'\n';
+ let link=document.createElement('a');link.download='F'+active+'_weights.csv';link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);dirty.delete(active)
+};
+window.addEventListener('beforeunload',e=>{if(dirty.size){e.preventDefault();e.returnValue=true}});
+select();
+</script></html>

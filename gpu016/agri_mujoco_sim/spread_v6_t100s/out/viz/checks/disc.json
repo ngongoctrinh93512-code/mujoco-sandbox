@@ -1,0 +1,18 @@
+[
+  {
+    "rpm": 900,
+    "n": 12383,
+    "csv_identical": true,
+    "sha256": "e6cab75f3e732a912c81e9f02b8a65507740169b7ca3e584bc19aade9e35196c",
+    "frames": 196,
+    "selected": 2000
+  },
+  {
+    "rpm": 1200,
+    "n": 12278,
+    "csv_identical": true,
+    "sha256": "7fc466cceb59faa1e5f7b8545e59b1ddd7fe74825f9827023f65bd90da51580b",
+    "frames": 196,
+    "selected": 2000
+  }
+]
