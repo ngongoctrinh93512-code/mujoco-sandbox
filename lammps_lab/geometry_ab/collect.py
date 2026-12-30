@@ -52,7 +52,7 @@ def collect():
         g=geometry(c)
         result[c]=dict(radius=g["radius"],hub_radius=g["hub_radius"],
                        lines=(sections(g) if c=="original" else rails(g)).tolist())
-    (ROOT/"sections.json").write_text(json.dumps(result,indent=2)+"\n")
+    (ROOT/"sections.json").write_bytes((json.dumps(result,indent=2)+"\n").encode())
     print("Verified matched releases and rim events across all 30 runs.")
 
 
