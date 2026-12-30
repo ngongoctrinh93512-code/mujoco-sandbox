@@ -11,7 +11,7 @@ from .geometry import rails
 
 @njit(cache=True)
 def _v6_machine(step, ids, xyz, out, v, spin, torque, pair_force, ticks, prev, events,
-             stats, segments, params, spec, shaft, repeat):
+             stats, segments, params, spec, shaft, repeat, vane_mu):
     dt, R, h, thick, hub, throat, entry, edge, omega, phase, mass = spec
     rad = params[0]
     cs, sn = math.cos(phase+omega*step*dt), math.sin(phase+omega*step*dt)
@@ -94,7 +94,7 @@ def _v6_machine(step, ids, xyz, out, v, spin, torque, pair_force, ticks, prev, e
             stats[2] = max(stats[2],rr-dist)
             fx,fy,fz = out[i,0],out[i,1],out[i,2]
             _wall(i,nx,ny,nz,rr-dist,-omega*(y-rad*ny),omega*(x-rad*nx),
-                  v,spin,out,torque,params)
+                  v,spin,out,torque,(params[0],params[1],params[2],params[3],vane_mu))
             if not repeat:
                 stats[3] += 1
                 # Net work on grains at the point of contact, including spin.
@@ -105,9 +105,16 @@ def _v6_machine(step, ids, xyz, out, v, spin, torque, pair_force, ticks, prev, e
 
 
 def simulate(rpm=1000, flow=.55, phase_id=0, *, contacts=True, dt=DT,
-             duration=.24, limit=None, g=None, tail=.12, batch=.0005, frames=None, supply=inject):
+             duration=.24, limit=None, g=None, tail=.12, batch=.0005, frames=None, supply=inject,
+             vane_mu=None, pair=PAIR):
     """Feed for duration, then drain. Times in seconds, mass in kg."""
-    machine = _v6_machine if g["v6_body"] else _machine
+    if g["v6_body"]:
+        from functools import partial
+        machine = partial(_v6_machine, vane_mu=g["mu"] if vane_mu is None else vane_mu)
+    else:
+        if vane_mu is not None:
+            raise ValueError("Separate vane friction applies to V6 only")
+        machine = _machine
     R, d = g["radius"], g["diameter"]
     mass, params = _parameters(g)
     if g["v6_body"]:
@@ -139,7 +146,7 @@ def simulate(rpm=1000, flow=.55, phase_id=0, *, contacts=True, dt=DT,
     try:
         if lmp.extract_setting("world_size") != 1:
             raise RuntimeError("Use one MPI rank per job")
-        interaction = ("pair_style granular\npair_coeff * * "+PAIR if contacts
+        interaction = ("pair_style granular\npair_coeff * * "+pair if contacts
                        else f"pair_style zero {d}\npair_coeff * *")
         lmp.commands_string(f"""units si
 atom_style sphere
